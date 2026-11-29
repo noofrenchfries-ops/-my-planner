@@ -3502,10 +3502,10 @@
       if (count) count.textContent = items.filter(item => !item.done).length;
 
       if (!items.length) {
-        container.innerHTML = \`
+        container.innerHTML = `
           <div class="py-6 text-center rounded-xl border border-dashed border-stone-200 bg-cream/60 text-xs text-stone-400">
             ยังไม่มีสิ่งที่อยากทำ ลองจดสิ่งที่อยู่ในหัวไว้ก่อน 🌱
-          </div>\`;
+          </div>`;
         return;
       }
 
@@ -3513,7 +3513,7 @@
         const checklist = Array.isArray(item.checklist) ? item.checklist : [];
         const hasDetails = Boolean((item.details || '').trim()) || checklist.length > 0;
 
-        return \`
+        return `
           <div class="group rounded-xl border border-stone-200/80 bg-cream/60 hover:bg-white transition-all overflow-hidden">
             <div class="flex items-center gap-2.5 p-2.5">
               <button type="button" onclick="toggleSomedayItem('${item.id}')"
@@ -3569,7 +3569,7 @@
                 </div>
 
                 <form onsubmit="addSomedayChecklistItem(event, '${item.id}')" class="flex gap-2 mt-2">
-                  <input type="text" id="someday-check-input-\${item.id}" maxlength="120"
+                  <input type="text" id="someday-check-input-${item.id}" maxlength="120"
                     class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-stone-200 bg-white text-xs focus:outline-none focus:border-sage-400"
                     placeholder="เช่น แท่นวางจอ / แผ่นรองเม้าส์ขนาดใหญ่...">
                   <button type="submit" class="px-3 py-2 rounded-lg bg-sage-100 text-sage-700 text-[11px] font-bold hover:bg-sage-200 cursor-pointer">＋ เพิ่ม</button>
@@ -3577,7 +3577,7 @@
               </div>
             </div>
           </div>
-        \`;
+        `;
       }).join('');
 
       lucide.createIcons();
