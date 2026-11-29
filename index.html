@@ -3857,7 +3857,7 @@
       }
       select.innerHTML = [
         '<option value="">ไม่ระบุ</option>',
-        ...methods.map(method => `<option value="\${escapeHtml(method.id)}">\${escapeHtml(method.name)}</option>`)
+        ...methods.map(method => `<option value="${escapeHtml(method.id)}">${escapeHtml(method.name)}</option>`)
       ].join('');
       if (selectedId && methods.some(method => method.id === selectedId)) {
         select.value = selectedId;
@@ -3901,9 +3901,9 @@
       el.innerHTML = methods.map(method => `
         <div class="flex items-center gap-2 p-2.5 rounded-xl border border-stone-200/80 bg-stone-50/60">
           <div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-sm shrink-0">💳</div>
-          <span class="flex-1 min-w-0 text-xs sm:text-sm font-semibold text-stone-700 truncate">\${escapeHtml(method.name)}</span>
-          <button type="button" onclick="editFinancePaymentMethod('\${method.id}')" class="px-2 py-1.5 rounded-lg bg-white border border-stone-200 text-[10px] text-stone-500 hover:text-sage-700 cursor-pointer">✏️</button>
-          <button type="button" onclick="deleteFinancePaymentMethod('\${method.id}')" class="px-2 py-1.5 rounded-lg bg-white border border-stone-200 text-[10px] text-stone-500 hover:text-rose-600 cursor-pointer">🗑️</button>
+          <span class="flex-1 min-w-0 text-xs sm:text-sm font-semibold text-stone-700 truncate">${escapeHtml(method.name)}</span>
+          <button type="button" onclick="editFinancePaymentMethod('${method.id}')" class="px-2 py-1.5 rounded-lg bg-white border border-stone-200 text-[10px] text-stone-500 hover:text-sage-700 cursor-pointer">✏️</button>
+          <button type="button" onclick="deleteFinancePaymentMethod('${method.id}')" class="px-2 py-1.5 rounded-lg bg-white border border-stone-200 text-[10px] text-stone-500 hover:text-rose-600 cursor-pointer">🗑️</button>
         </div>
       `).join('');
     }
