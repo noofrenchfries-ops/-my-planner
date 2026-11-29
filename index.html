@@ -3552,20 +3552,20 @@
                 </div>
 
                 <div class="space-y-1.5">
-                  \${checklist.map((check, index) => \`
+                  ${checklist.map((check, index) => `
                     <div class="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-white/80 border border-stone-200/70">
-                      <button type="button" onclick="toggleSomedayChecklistItem('\${item.id}', \${index})"
-                        class="w-4 h-4 rounded border flex items-center justify-center shrink-0 cursor-pointer \${check.done ? 'bg-sage-500 border-sage-500 text-white' : 'bg-white border-stone-300'}">
-                        \${check.done ? '<i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>' : ''}
+                      <button type="button" onclick="toggleSomedayChecklistItem('${item.id}', ${index})"
+                        class="w-4 h-4 rounded border flex items-center justify-center shrink-0 cursor-pointer ${check.done ? 'bg-sage-500 border-sage-500 text-white' : 'bg-white border-stone-300'}">
+                        ${check.done ? '<i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>' : ''}
                       </button>
-                      <input type="text" value="\${escapeHtml(check.text || '')}"
-                        oninput="updateSomedayChecklistItem('\${item.id}', \${index}, this.value)"
-                        class="flex-1 min-w-0 bg-transparent text-xs text-stone-700 focus:outline-none \${check.done ? 'line-through text-stone-400' : ''}"
+                      <input type="text" value="${escapeHtml(check.text || '')}"
+                        oninput="updateSomedayChecklistItem('${item.id}', ${index}, this.value)"
+                        class="flex-1 min-w-0 bg-transparent text-xs text-stone-700 focus:outline-none ${check.done ? 'line-through text-stone-400' : ''}"
                         placeholder="รายการ...">
-                      <button type="button" onclick="deleteSomedayChecklistItem('\${item.id}', \${index})"
+                      <button type="button" onclick="deleteSomedayChecklistItem('${item.id}', ${index})"
                         class="text-stone-300 hover:text-rose-500 cursor-pointer" aria-label="Delete checklist item">×</button>
                     </div>
-                  \`).join('')}
+                  `).join('')}
                 </div>
 
                 <form onsubmit="addSomedayChecklistItem(event, '${item.id}')" class="flex gap-2 mt-2">
