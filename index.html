@@ -1404,6 +1404,17 @@
               </select>
             </div>
 
+            <!-- Payment Method -->
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label class="block text-xs font-bold text-stone-700">Payment Method</label>
+                <button type="button" onclick="openFinancePaymentMethodModal()" class="text-[10px] font-bold text-sage-600 hover:text-sage-700 cursor-pointer">⚙️ จัดการ</button>
+              </div>
+              <select id="fin-payment-method-select" class="w-full px-3.5 py-2.5 text-xs sm:text-sm font-semibold bg-cream rounded-xl border border-stone-200 focus:bg-white focus:outline-none focus:border-sage-500">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+
             <!-- Note / Description -->
             <div>
               <label class="block text-xs font-bold text-stone-700 mb-1">Additional Note</label>
@@ -1477,6 +1488,29 @@
     </section>
 
 </main>
+
+  <!-- FINANCE PAYMENT METHOD MODAL -->
+  <div id="finance-payment-method-modal" class="hidden fixed inset-0 z-[95] bg-stone-900/35 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-stone-100 animate-modal">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <p class="text-[10px] font-bold text-sage-600 uppercase tracking-wider">Finance</p>
+          <h3 class="text-base sm:text-lg font-extrabold text-stone-800 mt-0.5">💳 Payment Methods</h3>
+          <p class="text-[11px] text-stone-400 mt-1">เพิ่มและจัดการช่องทางที่คุณใช้จ่ายด้วยตัวเอง</p>
+        </div>
+        <button type="button" onclick="closeFinancePaymentMethodModal()" class="w-8 h-8 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-500 font-bold cursor-pointer">×</button>
+      </div>
+      <div id="finance-payment-method-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+      <form onsubmit="saveFinancePaymentMethod(event)" class="mt-4 flex gap-2">
+        <input type="hidden" id="finance-payment-method-edit-id">
+        <input id="finance-payment-method-input" type="text" maxlength="40" autocomplete="off" placeholder="เช่น เงินสด, KBank, KTC..."
+          class="min-w-0 flex-1 px-3.5 py-2.5 text-sm bg-cream rounded-xl border border-stone-200 focus:bg-white focus:outline-none focus:border-sage-500">
+        <button type="submit" class="shrink-0 px-4 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold cursor-pointer">
+          <span id="finance-payment-method-save-label">＋ เพิ่ม</span>
+        </button>
+      </form>
+    </div>
+  </div>
 
   <!-- KITCHEN ITEM EDIT MODAL -->
   <div id="kitchen-item-modal" class="hidden fixed inset-0 z-[90] bg-stone-900/35 backdrop-blur-sm flex items-center justify-center p-4">
@@ -2031,6 +2065,7 @@
       workRoutines: [],
       somedayItems: [],
       ideaSectionState: { dreams: true, kitchen: true, content: false },
+      financePaymentMethods: [],
       workProfile: { position: 'Product Marketing (BD)', jd: '', actual: '' }
     };
 
@@ -2507,6 +2542,7 @@
             store.transactions = getSeedData().transactions;
           }
           if (!Array.isArray(store.workTasks)) store.workTasks = [];
+          if (!Array.isArray(store.financePaymentMethods)) store.financePaymentMethods = [];
           if (!Array.isArray(store.somedayItems)) {
             store.somedayItems = [
               { id: 'sd-1', text: 'อยากไลฟ์สดใน TikTok', done: false },
@@ -2668,6 +2704,7 @@
           store = data.data;
           normalizeHabits();
           normalizeDebts();
+          if (!Array.isArray(store.financePaymentMethods)) store.financePaymentMethods = [];
           ensureIdeaStore();
           ensureWorkStore();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
@@ -3805,6 +3842,124 @@
       return Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
     }
 
+    function ensureFinancePaymentMethods() {
+      if (!Array.isArray(store.financePaymentMethods)) store.financePaymentMethods = [];
+      return store.financePaymentMethods;
+    }
+
+    function renderFinancePaymentMethodSelect(selectedId = '') {
+      const select = document.getElementById('fin-payment-method-select');
+      if (!select) return;
+      const methods = ensureFinancePaymentMethods();
+      if (!methods.length) {
+        select.innerHTML = '<option value="">ยังไม่มีช่องทาง — กด ⚙️ จัดการเพื่อเพิ่ม</option>';
+        return;
+      }
+      select.innerHTML = [
+        '<option value="">ไม่ระบุ</option>',
+        ...methods.map(method => `<option value="\${escapeHtml(method.id)}">\${escapeHtml(method.name)}</option>`)
+      ].join('');
+      if (selectedId && methods.some(method => method.id === selectedId)) {
+        select.value = selectedId;
+      }
+    }
+
+    function openFinancePaymentMethodModal() {
+      const modal = document.getElementById('finance-payment-method-modal');
+      if (!modal) return;
+      document.getElementById('finance-payment-method-edit-id').value = '';
+      document.getElementById('finance-payment-method-input').value = '';
+      document.getElementById('finance-payment-method-save-label').textContent = '＋ เพิ่ม';
+      renderFinancePaymentMethodList();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('finance-payment-method-input')?.focus(), 30);
+    }
+
+    function closeFinancePaymentMethodModal() {
+      const modal = document.getElementById('finance-payment-method-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('finance-payment-method-edit-id').value = '';
+      document.getElementById('finance-payment-method-input').value = '';
+      document.getElementById('finance-payment-method-save-label').textContent = '＋ เพิ่ม';
+      renderFinancePaymentMethodSelect();
+    }
+
+    function renderFinancePaymentMethodList() {
+      const el = document.getElementById('finance-payment-method-list');
+      if (!el) return;
+      const methods = ensureFinancePaymentMethods();
+      if (!methods.length) {
+        el.innerHTML = `
+          <div class="py-5 text-center rounded-xl border border-dashed border-stone-200 bg-cream/60 text-xs text-stone-400">
+            ยังไม่มีช่องทางการชำระเงิน 🌱
+          </div>`;
+        return;
+      }
+      el.innerHTML = methods.map(method => `
+        <div class="flex items-center gap-2 p-2.5 rounded-xl border border-stone-200/80 bg-stone-50/60">
+          <div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-sm shrink-0">💳</div>
+          <span class="flex-1 min-w-0 text-xs sm:text-sm font-semibold text-stone-700 truncate">\${escapeHtml(method.name)}</span>
+          <button type="button" onclick="editFinancePaymentMethod('\${method.id}')" class="px-2 py-1.5 rounded-lg bg-white border border-stone-200 text-[10px] text-stone-500 hover:text-sage-700 cursor-pointer">✏️</button>
+          <button type="button" onclick="deleteFinancePaymentMethod('\${method.id}')" class="px-2 py-1.5 rounded-lg bg-white border border-stone-200 text-[10px] text-stone-500 hover:text-rose-600 cursor-pointer">🗑️</button>
+        </div>
+      `).join('');
+    }
+
+    function saveFinancePaymentMethod(event) {
+      event.preventDefault();
+      const input = document.getElementById('finance-payment-method-input');
+      const editId = document.getElementById('finance-payment-method-edit-id').value;
+      const name = input.value.trim();
+      if (!name) return;
+      const methods = ensureFinancePaymentMethods();
+      const duplicate = methods.some(method =>
+        method.id !== editId && method.name.trim().toLowerCase() === name.toLowerCase()
+      );
+      if (duplicate) {
+        showToast('มีช่องทางนี้อยู่แล้ว');
+        return;
+      }
+      if (editId) {
+        const method = methods.find(item => item.id === editId);
+        if (method) method.name = name;
+      } else {
+        methods.push({
+          id: 'pm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+          name
+        });
+      }
+      saveStore();
+      renderFinancePaymentMethodList();
+      renderFinancePaymentMethodSelect();
+      document.getElementById('finance-payment-method-edit-id').value = '';
+      input.value = '';
+      document.getElementById('finance-payment-method-save-label').textContent = '＋ เพิ่ม';
+      showToast(editId ? 'อัปเดตช่องทางแล้ว' : 'เพิ่มช่องทางแล้ว ✨');
+    }
+
+    function editFinancePaymentMethod(id) {
+      const method = ensureFinancePaymentMethods().find(item => item.id === id);
+      if (!method) return;
+      document.getElementById('finance-payment-method-edit-id').value = method.id;
+      document.getElementById('finance-payment-method-input').value = method.name;
+      document.getElementById('finance-payment-method-save-label').textContent = 'บันทึก';
+      document.getElementById('finance-payment-method-input').focus();
+    }
+
+    function deleteFinancePaymentMethod(id) {
+      const methods = ensureFinancePaymentMethods();
+      const method = methods.find(item => item.id === id);
+      if (!method) return;
+      methods.splice(methods.indexOf(method), 1);
+      saveStore();
+      renderFinancePaymentMethodList();
+      renderFinancePaymentMethodSelect();
+      showToast('ลบช่องทางแล้ว');
+    }
+
     function setFinanceEntryType(type) {
       financeEntryType = type;
       const btnExpense = document.getElementById('fin-type-btn-expense');
@@ -3821,6 +3976,7 @@
       const selectEl = document.getElementById('fin-category-select');
       const list = FINANCE_CATEGORIES[type] || [];
       selectEl.innerHTML = list.map(c => `<option value="${c.id}">${c.emoji} ${c.label}</option>`).join('');
+      renderFinancePaymentMethodSelect();
     }
 
     function changeFinanceMonth(delta) {
@@ -3849,6 +4005,7 @@
       const amountVal = parseFloat(document.getElementById('fin-amount-input').value);
       const dateVal = document.getElementById('fin-date-input').value || getTodayISO();
       const categoryId = document.getElementById('fin-category-select').value;
+      const paymentMethodId = document.getElementById('fin-payment-method-select')?.value || '';
       const noteVal = document.getElementById('fin-note-input').value.trim();
 
       if (!amountVal || amountVal <= 0) return;
@@ -3858,6 +4015,7 @@
         type: financeEntryType,
         amount: amountVal,
         categoryId,
+        paymentMethodId,
         note: noteVal,
         date: dateVal
       });
@@ -3977,6 +4135,7 @@
       document.getElementById('finance-month-display').textContent = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(monthDateObj);
       renderFinanceMonthTabs();
       renderFinanceFixedBudget();
+      renderFinancePaymentMethodSelect();
 
       // Filter transactions for the selected month
       const monthTx = (store.transactions || []).filter(t => t.date && t.date.startsWith(financeMonthStr));
@@ -4063,6 +4222,7 @@
       listEl.innerHTML = filteredTx.map(tx => {
         const catList = FINANCE_CATEGORIES[tx.type] || [];
         const catMeta = catList.find(c => c.id === tx.categoryId) || { emoji: '✨', label: 'General' };
+        const paymentMethod = (store.financePaymentMethods || []).find(m => m.id === tx.paymentMethodId);
         const isIncome = tx.type === 'income';
         const dObj = parseISO(tx.date);
         const englishShortDate = dObj.toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
@@ -4083,6 +4243,7 @@
                   <span>${englishShortDate}</span>
                   <span>•</span>
                   <span>${catMeta.label}</span>
+                  ${paymentMethod ? `<span>•</span><span>💳 ${escapeHtml(paymentMethod.name)}</span>` : ''}
                 </div>
               </div>
             </div>
