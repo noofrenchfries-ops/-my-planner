@@ -7021,7 +7021,7 @@
             <div class="flex items-center justify-between gap-1 min-w-0">
               <div class="flex items-center gap-1.5 min-w-0 flex-1">
                 <span class="monthly-calendar-day-number text-xs sm:text-sm font-extrabold shrink-0 ${isToday || isSelected ? 'text-sage-700' : 'text-stone-700'}">${day}</span>
-                <span class="monthly-important-date-slot flex items-center gap-1 min-w-0"></span>
+                <span class="monthly-important-date-slot flex flex-1 items-center gap-1 min-w-0"></span>
               </div>
               ${isToday ? '<span class="hidden sm:inline text-[8px] sm:text-[9px] font-bold text-sage-600 shrink-0">Today</span><span class="sm:hidden w-1.5 h-1.5 rounded-full bg-sage-500 shrink-0"></span>' : ''}
             </div>
@@ -7048,7 +7048,7 @@
         const first = items[0];
         const chip = document.createElement('button');
         chip.type = 'button';
-        chip.className = 'monthly-important-date-item min-w-0 max-w-[70%] truncate rounded-md bg-white/75 px-1 py-0.5 text-[8px] sm:text-[9px] leading-tight font-bold text-rose-700 hover:bg-white';
+        chip.className = 'monthly-important-date-item flex-1 min-w-0 truncate rounded-md bg-white/75 px-1 py-0.5 text-[8px] sm:text-[9px] leading-tight font-bold text-rose-700 hover:bg-white';
         chip.textContent = '🎉 ' + first.title;
         chip.title = first.title + (first.notes ? ' — ' + first.notes : '');
         chip.setAttribute('aria-label', 'View important date: ' + first.title);
