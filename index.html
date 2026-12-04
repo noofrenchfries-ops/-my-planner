@@ -456,9 +456,9 @@
 
   /* Monthly Budget Plan header: balance sync, monthly total and collapse control */
   #view-tab-finance .finance-monthly-budget-summary{
-    display:grid;
-    grid-template-columns:auto minmax(0,1fr) auto;
+    display:flex;
     align-items:center;
+    justify-content:flex-end;
     gap:12px;
     min-width:0;
   }
@@ -475,28 +475,27 @@
     flex-shrink:0;
   }
   #finance-fixed-group-living .finance-budget-item-row > div.w-full{
-    display:grid !important;
-    grid-template-columns:minmax(0,1fr) auto;
+    display:flex !important;
+    flex-wrap:wrap;
     align-items:center !important;
-    column-gap:12px;
-    row-gap:4px;
+    justify-content:flex-start !important;
+    gap:8px 10px;
     padding-left:42px !important;
   }
   #finance-fixed-group-living .finance-budget-item-row > div.w-full > span:first-child{
     min-width:0;
-    justify-self:start;
+    margin-right:2px;
   }
   #finance-fixed-group-living .finance-budget-item-row > div.w-full > span:last-child,
   #finance-fixed-group-living .finance-budget-item-row > div.w-full > button{
-    justify-self:end;
+    margin-left:0;
   }
   @media (max-width:640px){
     #view-tab-finance .finance-monthly-budget-summary{
-      grid-template-columns:auto minmax(0,1fr) auto;
       gap:8px;
     }
     #finance-fixed-group-living .finance-budget-item-row > div.w-full{
-      column-gap:8px;
+      gap:6px 8px;
       padding-left:42px !important;
     }
   }
