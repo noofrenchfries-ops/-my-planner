@@ -481,6 +481,16 @@
     line-height:1.45 !important;
   }
 
+  /* Finance collapsible cards: chevron-only indicators */
+  #view-tab-finance .finance-collapse-chevron::before{
+    content:"⌃";
+    display:inline-block;
+    line-height:1;
+  }
+  #view-tab-finance details:not([open]) .finance-collapse-chevron::before{
+    content:"⌄";
+  }
+
   /* Finance typography: scoped readability pass for desktop and mobile */
   #view-tab-finance [class~="text-[9px]"],
   #view-tab-finance [class~="text-[10px]"]{
@@ -1558,7 +1568,7 @@
       <details>
         <summary class="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 mb-3">
           <div><h2 class="text-base font-bold text-stone-800 flex items-center gap-2"><span>💰</span><span>Money Insights</span></h2><p class="text-xs text-stone-400 mt-1">วิเคราะห์รายละเอียดและรายงานประจำเดือน</p></div>
-          <span class="text-[10px] text-stone-400">＋ เปิดดู</span>
+          <span class="finance-collapse-chevron text-stone-400 text-sm" aria-hidden="true"></span>
         </summary>
         <div class="flex flex-wrap justify-end gap-2 mb-3">
           <button type="button" onclick="exportFinanceMonthlyCSV()" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-[11px] font-bold text-stone-600 hover:bg-stone-100">📊 Export Excel (CSV)</button>
@@ -1608,7 +1618,7 @@
     <details class="bg-white rounded-2xl border border-stone-200/80 shadow-card p-4 sm:p-5">
       <summary class="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2">
         <div><h3 class="text-sm font-extrabold text-stone-800">🎯 Financial Goals</h3><p class="text-[11px] text-stone-400 mt-0.5">เป้าหมายเก็บเงิน — เปิดเมื่อพร้อมเริ่มวางแผน</p></div>
-        <span class="text-[10px] text-stone-400">＋ เปิดดู</span>
+        <span class="finance-collapse-chevron text-stone-400 text-sm" aria-hidden="true"></span>
       </summary>
       <div class="flex justify-end mt-3 mb-3">
         <button type="button" onclick="openFinanceGoalForm()" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-100 text-[11px] font-bold hover:bg-rose-100">＋ เพิ่มเป้าหมาย</button>
