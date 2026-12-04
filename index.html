@@ -390,8 +390,17 @@
     border-color:#D5C2E8 !important;
   }
   .monthly-day-rose{
-    background:linear-gradient(145deg,#F8DDE7,#FDEEF3) !important;
-    border-color:#F0C7D6 !important;
+    background:linear-gradient(145deg,#F6D5D8,#FCEAEC) !important;
+    border-color:#EABAC0 !important;
+  }
+
+  #monthly-calendar > button.monthly-calendar-day-today{
+    background:#FFFDF9 !important;
+    border-color:var(--calendar-weekday-border) !important;
+  }
+  #monthly-calendar > button.monthly-calendar-day-holiday:not(.monthly-calendar-day-today){
+    background:var(--calendar-holiday-background) !important;
+    border-color:var(--calendar-holiday-border) !important;
   }
 
   /* Small colorful badges/pills */
@@ -6993,9 +7002,14 @@
       if (labelEl) labelEl.textContent = monthLabel;
 
       const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-      const pastel = [
-        'monthly-day-pink', 'monthly-day-peach', 'monthly-day-yellow',
-        'monthly-day-mint', 'monthly-day-blue', 'monthly-day-lilac', 'monthly-day-rose'
+      const weekdayThemes = [
+        { color: 'monthly-day-rose', border: '#D88692', holiday: '#FFF3F4', holidayBorder: '#F0CDD1' },
+        { color: 'monthly-day-yellow', border: '#C8A844', holiday: '#FFFAE6', holidayBorder: '#F0E4B8' },
+        { color: 'monthly-day-pink', border: '#CB829D', holiday: '#FDF0F5', holidayBorder: '#EFCBD8' },
+        { color: 'monthly-day-mint', border: '#70A982', holiday: '#F0F8F2', holidayBorder: '#CEE4D3' },
+        { color: 'monthly-day-peach', border: '#CC895B', holiday: '#FFF5ED', holidayBorder: '#F0D8C5' },
+        { color: 'monthly-day-blue', border: '#7298BE', holiday: '#F0F6FC', holidayBorder: '#CBDCED' },
+        { color: 'monthly-day-lilac', border: '#9879BA', holiday: '#F6F1FB', holidayBorder: '#DDD1EE' }
       ];
       const firstDay = new Date(year, month, 1);
       const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -7016,21 +7030,21 @@
         const key = formatISO(date);
         const isToday = key === todayKey;
         const isSelected = key === currentDateStr;
+        const weekdayTheme = weekdayThemes[date.getDay()];
+        const hasCustomHoliday = getImportantDatesForDate(key).some(item => item.type === 'holiday');
         const daily = store.days?.[key] || {};
         const todos = Array.isArray(daily.todos) ? daily.todos : [];
         const done = todos.filter(t => t.done).length;
         const total = todos.length;
         const hasPlan = Boolean((daily.priorities && daily.priorities.some(p => p && p.text)) || total || (daily.mood && daily.mood !== ''));
-        const pastelClass = date.getDay() === 6 ? 'monthly-day-blue'
-          : date.getDay() === 0 ? 'monthly-day-rose'
-          : pastel[(day - 1) % pastel.length];
-
-        let stateClass = `${pastelClass} border-white/80 hover:scale-[1.01] hover:shadow-sm`;
-        if (isSelected) stateClass = `monthly-day-selected border-sage-400 ring-2 ring-sage-200 ${pastelClass}`;
-        else if (isToday) stateClass = `monthly-day-today border-sage-300 ring-1 ring-sage-200 ${pastelClass}`;
+        let stateClass = `${weekdayTheme.color} border-white/80 hover:scale-[1.01] hover:shadow-sm`;
+        if (isSelected) stateClass += ' monthly-day-selected ring-2 ring-sage-200';
+        if (hasCustomHoliday) stateClass += ' monthly-calendar-day-holiday';
+        if (isToday) stateClass += ' monthly-calendar-day-today';
 
         html += `
           <button type="button" data-calendar-date="${key}" onclick="selectCalendarDate('${key}')"
+            style="--calendar-weekday-border:${weekdayTheme.border};--calendar-holiday-background:${weekdayTheme.holiday};--calendar-holiday-border:${weekdayTheme.holidayBorder}"
             class="min-h-[58px] sm:min-h-[72px] rounded-xl border text-left p-2 transition-all cursor-pointer ${stateClass}">
             <div class="flex items-center justify-between gap-1 min-w-0">
               <div class="flex items-center gap-1.5 min-w-0 flex-1">
@@ -7063,7 +7077,7 @@
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'monthly-important-date-item flex-1 min-w-0 truncate rounded-md px-1.5 py-0.5 text-[10px] sm:text-xs leading-tight font-extrabold text-left ' +
-          (first.type === 'holiday' ? 'bg-violet-200 text-violet-900 hover:bg-violet-300' : 'bg-white/85 text-rose-900 hover:bg-white');
+          (first.type === 'holiday' ? 'bg-white/70 text-stone-800 hover:bg-white/90' : 'bg-white/85 text-rose-900 hover:bg-white');
         chip.textContent = (first.type === 'holiday' ? '🏖️ ' : '🎉 ') + first.title;
         chip.title = first.title + (first.notes ? ' — ' + first.notes : '');
         chip.setAttribute('aria-label', 'View important date: ' + first.title);
