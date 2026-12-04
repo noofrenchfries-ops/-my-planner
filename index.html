@@ -1511,10 +1511,14 @@
     </div>
       <!-- Money Insights -->
     <section class="bg-stone-50/70 rounded-2xl border border-stone-200/80 shadow-soft p-4 sm:p-5">
-      <div class="flex items-center justify-between gap-3 mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
           <h2 class="text-base font-bold text-stone-800 flex items-center gap-2"><span>💰</span><span>Money Insights</span></h2>
           <p class="text-xs text-stone-400 mt-1">A simple look at your spending this month</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="exportFinanceMonthlyCSV()" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-[11px] font-bold text-stone-600 hover:bg-stone-100">📊 Export Excel (CSV)</button>
+          <button type="button" onclick="printFinanceMonthlyReport()" class="px-3 py-2 rounded-xl bg-rose-50 border border-rose-100 text-[11px] font-bold text-rose-700 hover:bg-rose-100">🖨️ Save as PDF</button>
         </div>
       </div>
       <div id="money-insights" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
@@ -4435,6 +4439,92 @@
       ].join('');
     }
 
+
+    function getFinanceMonthlyReportData() {
+      const monthTx = (store.transactions || [])
+        .filter(tx => tx.date && tx.date.slice(0, 7) === financeMonthStr)
+        .slice()
+        .sort((a, b) => a.date.localeCompare(b.date));
+      const income = monthTx.filter(tx => tx.type === 'income').reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
+      const expense = monthTx.filter(tx => tx.type === 'expense').reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
+      const categoryName = id => (FINANCE_CATEGORIES.expense || []).concat(FINANCE_CATEGORIES.income || []).find(cat => cat.id === id)?.label || 'Other';
+      const paymentName = id => ensureFinancePaymentMethods().find(method => method.id === id)?.name || '';
+      const [year, month] = financeMonthStr.split('-').map(Number);
+      return {
+        monthLabel: new Date(year, month - 1, 1).toLocaleDateString('th-TH', { month: 'long', year: 'numeric' }),
+        monthTx, income, expense, balance: income - expense, categoryName, paymentName
+      };
+    }
+
+    function exportFinanceMonthlyCSV() {
+      const report = getFinanceMonthlyReportData();
+      const rows = [
+        ['Monthly Financial Report', report.monthLabel],
+        ['Total Income', report.income],
+        ['Total Expense', report.expense],
+        ['Net Balance', report.balance],
+        [],
+        ['Date', 'Type', 'Category', 'Amount (THB)', 'Payment Method', 'Note'],
+        ...report.monthTx.map(tx => [
+          tx.date, tx.type === 'income' ? 'Income' : 'Expense',
+          report.categoryName(tx.categoryId), Number(tx.amount || 0),
+          report.paymentName(tx.paymentMethodId), tx.note || ''
+        ])
+      ];
+      const csv = '\uFEFF' + rows.map(row => row.map(value => {
+        const text = String(value ?? '');
+        return '"' + text.replace(/"/g, '""') + '"';
+      }).join(',')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'Finance-' + financeMonthStr + '.csv';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showToast('Export รายงาน CSV เรียบร้อยแล้ว');
+    }
+
+    function printFinanceMonthlyReport() {
+      const report = getFinanceMonthlyReportData();
+      const popup = window.open('', '_blank');
+      if (!popup) {
+        showToast('กรุณาอนุญาต Pop-up เพื่อบันทึกรายงาน PDF');
+        return;
+      }
+      const money = value => '฿' + formatTHB(value);
+      const rows = report.monthTx.map(tx => `<tr>
+        <td>${escapeHtml(tx.date || '')}</td>
+        <td>${tx.type === 'income' ? 'Income' : 'Expense'}</td>
+        <td>${escapeHtml(report.categoryName(tx.categoryId))}</td>
+        <td class="amount">${money(tx.amount)}</td>
+        <td>${escapeHtml(report.paymentName(tx.paymentMethodId))}</td>
+        <td>${escapeHtml(tx.note || '')}</td>
+      </tr>`).join('');
+      popup.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>Finance ${report.monthLabel}</title>
+        <style>
+          body{font-family:Arial,sans-serif;color:#292524;margin:32px;font-size:12px}
+          h1{font-size:22px;margin:0 0 5px} .sub{color:#78716c;margin-bottom:22px}
+          .summary{display:flex;gap:12px;margin:18px 0 24px}.card{flex:1;padding:13px;border:1px solid #e7e5e4;border-radius:10px}
+          .label{font-size:10px;color:#78716c;margin-bottom:6px}.value{font-size:18px;font-weight:bold}
+          table{width:100%;border-collapse:collapse}th,td{padding:9px 7px;border-bottom:1px solid #e7e5e4;text-align:left;vertical-align:top}
+          th{background:#f5f5f4;font-size:10px}.amount{text-align:right;white-space:nowrap}
+          @media print{body{margin:15mm}.summary{break-inside:avoid}tr{break-inside:avoid}}
+        </style></head><body>
+        <h1>Monthly Financial Report</h1><div class="sub">${escapeHtml(report.monthLabel)} · My Planner</div>
+        <div class="summary">
+          <div class="card"><div class="label">TOTAL INCOME</div><div class="value">${money(report.income)}</div></div>
+          <div class="card"><div class="label">TOTAL EXPENSE</div><div class="value">${money(report.expense)}</div></div>
+          <div class="card"><div class="label">NET BALANCE</div><div class="value">${money(report.balance)}</div></div>
+        </div>
+        <h2>Transaction History</h2>
+        <table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th class="amount">Amount</th><th>Payment Method</th><th>Note</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="6">No transactions for this month.</td></tr>'}</tbody></table>
+        <script>window.onload=()=>window.print();<\/script></body></html>`);
+      popup.document.close();
+    }
 
     function renderMoneyInsights(monthTx, totalIncome, totalExpense, netBalance, expenseByCat) {
       const el = document.getElementById('money-insights');
