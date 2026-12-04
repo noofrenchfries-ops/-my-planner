@@ -2399,6 +2399,12 @@
     let cloudUser = null;
     let cloudSaveTimer = null;
     let isCloudHydrating = false;
+    let hasUserScopedLocalData = false;
+    let cloudIdentityVersion = 0;
+
+    function getPlannerStorageKey(userId = cloudUser?.id) {
+      return userId ? `${STORAGE_KEY}:user:${userId}` : STORAGE_KEY;
+    }
 
 
     const MOOD_OPTIONS = [
@@ -3048,9 +3054,9 @@
       }));
     }
 
-    function loadStore() {
+    function loadStore(storageKey = getPlannerStorageKey()) {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        const saved = localStorage.getItem(storageKey);
         if (saved) {
           store = JSON.parse(saved);
           if (!Array.isArray(store.importantDates)) store.importantDates = [];
@@ -3089,21 +3095,23 @@
           normalizeDebts();
           ensureIdeaStore();
           ensureKitchenNotes();
+          return true;
         } else {
           store = getSeedData();
           if (!Array.isArray(store.importantDates)) store.importantDates = [];
           ensureIdeaStore();
-          saveStore();
+          return false;
         }
       } catch (e) {
         console.error('Error loading localStorage:', e);
         store = getSeedData();
+        return false;
       }
     }
 
     function saveStore() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        localStorage.setItem(getPlannerStorageKey(), JSON.stringify(store));
       } catch (e) {
         console.error('Error saving localStorage:', e);
         return false;
@@ -3150,23 +3158,59 @@
       document.getElementById('auth-modal').classList.remove('hidden');
     }
 
-    function initCloud() {
+    function renderPlannerApp() {
+      setFinanceEntryType('expense');
+      renderDailyPlanner();
+      renderContentStudio();
+      renderFinanceTracker();
+      renderWorkDashboard();
+      lucide.createIcons();
+    }
+
+    async function activateCloudUser(user, { initial = false } = {}) {
+      const nextUserId = user?.id || null;
+      if (!initial && (cloudUser?.id || null) === nextUserId) return;
+
+      const identityVersion = ++cloudIdentityVersion;
+      clearTimeout(cloudSaveTimer);
+      cloudUser = user || null;
+      store = getSeedData();
+      hasUserScopedLocalData = false;
+      updateAuthButton();
+
+      if (cloudUser) {
+        hasUserScopedLocalData = loadStore(getPlannerStorageKey(cloudUser.id));
+        await hydrateFromCloud({ identityVersion });
+        if (identityVersion !== cloudIdentityVersion) return;
+      } else if (!cloudConfigured()) {
+        loadStore(STORAGE_KEY);
+        setCloudStatus('Offline', 'offline');
+      } else {
+        // Do not reopen the legacy shared cache after logout. Keep it untouched for recovery.
+        setCloudStatus('Signed out', 'offline');
+      }
+
+      if (identityVersion === cloudIdentityVersion) renderPlannerApp();
+    }
+
+    async function initCloud() {
       const client = ensureSupabaseClient();
       if (!client) {
-        setCloudStatus('Offline', 'offline');
+        await activateCloudUser(null, { initial: true });
         return;
       }
-      client.auth.onAuthStateChange(async (_event, session) => {
-        cloudUser = session?.user || null;
-        updateAuthButton();
-        if (cloudUser) await hydrateFromCloud();
-        else setCloudStatus('Signed out', 'offline');
-      });
-      client.auth.getSession().then(async ({ data }) => {
-        cloudUser = data.session?.user || null;
-        updateAuthButton();
-        if (cloudUser) await hydrateFromCloud();
-        else setCloudStatus('Ready to login', 'offline');
+
+      try {
+        const { data, error } = await client.auth.getSession();
+        if (error) throw error;
+        await activateCloudUser(data.session?.user || null, { initial: true });
+      } catch (err) {
+        console.error('Error checking cloud session:', err);
+        await activateCloudUser(null, { initial: true });
+      }
+
+      client.auth.onAuthStateChange((_event, session) => {
+        void activateCloudUser(session?.user || null);
       });
     }
 
@@ -3213,13 +3257,15 @@
       }
     }
 
-    async function hydrateFromCloud() {
+    async function hydrateFromCloud({ identityVersion = cloudIdentityVersion } = {}) {
       if (!supabaseClient || !cloudUser) return;
+      const userId = cloudUser.id;
       isCloudHydrating = true;
       setCloudStatus('Syncing...', 'syncing');
       try {
         const { data, error } = await supabaseClient.from(CLOUD_TABLE).select('data, updated_at').eq('user_id', cloudUser.id).maybeSingle();
         if (error) throw error;
+        if (identityVersion !== cloudIdentityVersion || cloudUser?.id !== userId) return;
         if (data?.data) {
           store = data.data;
           if (!Array.isArray(store.importantDates)) store.importantDates = [];
@@ -3228,19 +3274,21 @@
           if (!Array.isArray(store.financePaymentMethods)) store.financePaymentMethods = [];
           ensureIdeaStore();
           ensureWorkStore();
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-          renderDailyPlanner(); renderMonthlyOverview(); renderContentStudio(); renderFinanceTracker(); renderWorkDashboard();
+          localStorage.setItem(getPlannerStorageKey(userId), JSON.stringify(store));
           showToast('Cloud data loaded ☁️');
-        } else {
+        } else if (hasUserScopedLocalData) {
           await pushStoreToCloud();
+        } else {
+          // Start this account independently; never seed it from another account's legacy cache.
+          localStorage.setItem(getPlannerStorageKey(userId), JSON.stringify(store));
         }
-        setCloudStatus('Synced', 'online');
+        if (identityVersion === cloudIdentityVersion && cloudUser?.id === userId) setCloudStatus('Synced', 'online');
       } catch (err) {
         console.error(err);
         setCloudStatus('Sync error', 'error');
         showToast('Could not sync cloud data');
       } finally {
-        isCloudHydrating = false;
+        if (identityVersion === cloudIdentityVersion) isCloudHydrating = false;
       }
     }
 
@@ -3251,14 +3299,16 @@
 
     async function pushStoreToCloud() {
       if (!supabaseClient || !cloudUser || isCloudHydrating) return;
+      const userId = cloudUser.id;
+      const identityVersion = cloudIdentityVersion;
       setCloudStatus('Saving...', 'syncing');
       try {
-        const { error } = await supabaseClient.from(CLOUD_TABLE).upsert({ user_id: cloudUser.id, data: store, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+        const { error } = await supabaseClient.from(CLOUD_TABLE).upsert({ user_id: userId, data: store, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
         if (error) throw error;
-        setCloudStatus('Synced', 'online');
+        if (identityVersion === cloudIdentityVersion && cloudUser?.id === userId) setCloudStatus('Synced', 'online');
       } catch (err) {
         console.error(err);
-        setCloudStatus('Sync error', 'error');
+        if (identityVersion === cloudIdentityVersion && cloudUser?.id === userId) setCloudStatus('Sync error', 'error');
       }
     }
 
@@ -3269,11 +3319,12 @@
     }
 
     async function signOutCloud() {
-      if (supabaseClient) await supabaseClient.auth.signOut();
-      cloudUser = null;
+      if (supabaseClient) {
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) throw error;
+      }
+      await activateCloudUser(null);
       closeModal('account-modal');
-      updateAuthButton();
-      setCloudStatus('Signed out', 'offline');
       showToast('Logged out');
     }
 
@@ -6554,14 +6605,7 @@
     });
 
     window.addEventListener('DOMContentLoaded', () => {
-      loadStore();
-      initCloud();
-      setFinanceEntryType('expense');
-      renderDailyPlanner();
-      renderContentStudio();
-      renderFinanceTracker();
-      renderWorkDashboard();
-      lucide.createIcons();
+      void initCloud();
     });
 
     // Restored v2.9 planner functions preserved for v3.0
