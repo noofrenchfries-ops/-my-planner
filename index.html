@@ -1220,7 +1220,7 @@
         <div class="min-w-0">
           <p class="text-xs font-bold text-stone-600 mb-1">Budget Remaining</p>
           <p id="fin-summary-budget-remaining" class="text-2xl sm:text-3xl font-extrabold text-stone-700">—</p>
-          <p id="fin-summary-budget-note" class="text-[10px] text-stone-400 mt-1">เทียบงบรายจ่าย Living + Fun</p>
+          <p id="fin-summary-budget-note" class="text-[10px] text-stone-400 mt-1">เทียบงบรายจ่าย Living & Personal Budget</p>
         </div>
         <div class="w-12 h-12 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center text-2xl shrink-0">🧾</div>
       </div>
@@ -4615,8 +4615,10 @@
 
       // Financial Health Overview: actual monthly cash flow plus separately labeled savings target.
       const healthPlan = ensureFinanceFixedPlan();
-      const plannedSavings = Object.values(healthPlan.wealth || {}).reduce((sum, amount) =>
-        sum + Math.max(0, Number(amount || 0)), 0);
+      // Personal Budget items without an expense category are savings/investment targets.
+      const plannedSavings = (healthPlan.items?.personal || [])
+        .filter(item => !item.categoryId)
+        .reduce((sum, item) => sum + Math.max(0, Number(healthPlan.personal?.[item.id] || 0)), 0);
       const expenseRatio = totalIncome > 0 ? Math.round(totalExpense / totalIncome * 100) : null;
       const balanceStatus = totalIncome === 0 && totalExpense === 0
         ? { label: 'รอข้อมูล', tone: 'text-stone-500', bg: 'bg-stone-100' }
@@ -4691,7 +4693,7 @@
       }
       cards.push(`<div class="rounded-xl bg-white/75 border border-stone-200/70 p-4"><p class="text-xs font-bold text-stone-700 mb-1">📈 vs Last Month</p><p class="text-xs text-stone-600 leading-relaxed">${compareText}</p></div>`);
 
-      // Budget Insights: compare actual expenses with category budgets from Living + Fun.
+      // Budget Insights: compare actual expenses with category budgets from Living & Personal Budget.
       const budgetPlan = ensureFinanceFixedPlan();
       const categoryBudgets = {};
       ['living', 'personal'].forEach(group => {
@@ -5134,7 +5136,7 @@
 
       const netBalance = totalIncome - totalExpense;
 
-      // Budget remaining uses the existing Living + Fun monthly plan and actual expenses.
+      // Budget remaining uses Living & Personal Budget expense allocations and actual expenses.
       const budgetPlan = ensureFinanceFixedPlan();
       const expenseBudget = Object.values(budgetPlan.living || {}).reduce((sum, amount) => sum + Math.max(0, Number(amount || 0)), 0) +
         (budgetPlan.items?.personal || []).reduce((sum, item) => sum + (item.categoryId ? Math.max(0, Number(budgetPlan.personal?.[item.id] || 0)) : 0), 0);
@@ -5150,7 +5152,7 @@
         } else {
           budgetRemainingEl.textContent = '—';
           budgetRemainingEl.className = 'text-2xl sm:text-3xl font-extrabold text-stone-400';
-          budgetNoteEl.textContent = 'ยังไม่ได้ตั้งงบ Living + Fun';
+          budgetNoteEl.textContent = 'ยังไม่ได้ตั้งงบรายจ่ายใน Living & Personal Budget';
         }
       }
 
