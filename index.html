@@ -1310,12 +1310,13 @@
               class="mt-1 w-full px-3 py-2.5 text-sm font-semibold bg-cream rounded-xl border border-stone-200 focus:bg-white focus:outline-none focus:border-sage-500">
           </label>
         </div>
-        <div id="finance-fixed-recurring-fields" class="hidden mt-4 p-3 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
+        <div id="finance-fixed-category-field" class="mt-4">
+          <label class="block text-[11px] font-bold text-stone-600">Expense Category<select id="finance-fixed-category" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-sm"></select></label>
+          <p class="mt-1 text-[10px] text-stone-400">ใช้จับคู่กับรายจ่ายจริงใน Budget Alert</p>
+        </div>
+        <div id="finance-fixed-recurring-fields" class="hidden mt-3 p-3 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
           <p class="text-xs font-extrabold text-stone-700">🔁 ข้อมูลรายจ่ายประจำ</p>
-          <div class="grid grid-cols-2 gap-2">
-            <label class="block text-[11px] font-bold text-stone-600">วันครบกำหนด<input id="finance-fixed-due-day" type="number" min="1" max="31" value="1" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-sm"></label>
-            <label class="block text-[11px] font-bold text-stone-600">Category<select id="finance-fixed-category" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-sm"></select></label>
-          </div>
+          <label class="block text-[11px] font-bold text-stone-600">วันครบกำหนด<input id="finance-fixed-due-day" type="number" min="1" max="31" value="1" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-sm"></label>
           <label class="block text-[11px] font-bold text-stone-600">Payment Method<select id="finance-fixed-payment" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-sm"></select></label>
           <p class="text-[10px] text-stone-400">ข้อมูลนี้ใช้สร้าง Transaction เมื่อกดยืนยันว่าจ่ายแล้ว</p>
         </div>
@@ -2461,11 +2462,13 @@
       document.getElementById('finance-fixed-item-label').value = item?.label || '';
       const recurringFields = document.getElementById('finance-fixed-recurring-fields');
       recurringFields.classList.toggle('hidden', group !== 'living');
+      const categoryField = document.getElementById('finance-fixed-category-field');
+      categoryField.classList.toggle('hidden', group === 'wealth');
+      const categorySelect = document.getElementById('finance-fixed-category');
+      categorySelect.innerHTML = '<option value="">เลือก Category</option>' + (FINANCE_CATEGORIES.expense || []).map(cat => `<option value="${escapeHtml(cat.id)}">${cat.emoji} ${escapeHtml(cat.label)}</option>`).join('');
+      categorySelect.value = item?.categoryId || '';
       if (group === 'living') {
         document.getElementById('finance-fixed-due-day').value = item?.dueDay || 1;
-        const categorySelect = document.getElementById('finance-fixed-category');
-        categorySelect.innerHTML = '<option value="">เลือก Category</option>' + (FINANCE_CATEGORIES.expense || []).map(cat => `<option value="${escapeHtml(cat.id)}">${cat.emoji} ${escapeHtml(cat.label)}</option>`).join('');
-        categorySelect.value = item?.categoryId || '';
         const paymentSelect = document.getElementById('finance-fixed-payment');
         paymentSelect.innerHTML = '<option value="">เลือก Payment Method</option>' + ensureFinancePaymentMethods().map(method => `<option value="${escapeHtml(method.id)}">${escapeHtml(method.name)}</option>`).join('');
         paymentSelect.value = item?.paymentMethodId || '';
@@ -2497,14 +2500,18 @@
       const itemId = document.getElementById('finance-fixed-item-id').value;
       const emoji = document.getElementById('finance-fixed-item-emoji').value.trim() || '💰';
       const label = document.getElementById('finance-fixed-item-label').value.trim();
+      const categoryId = group === 'wealth' ? '' : document.getElementById('finance-fixed-category').value;
       const recurringData = group === 'living' ? {
         dueDay: Math.min(31, Math.max(1, Number(document.getElementById('finance-fixed-due-day').value || 1))),
-        categoryId: document.getElementById('finance-fixed-category').value,
+        categoryId,
         paymentMethodId: document.getElementById('finance-fixed-payment').value
-      } : {};
+      } : (group === 'fun' ? { categoryId } : {});
       if (!group || !label) return;
-      if (group === 'living' && (!recurringData.categoryId || !recurringData.paymentMethodId)) {
-        showToast('กรุณาเลือก Category และ Payment Method'); return;
+      if ((group === 'living' || group === 'fun') && !categoryId) {
+        showToast('กรุณาเลือก Expense Category'); return;
+      }
+      if (group === 'living' && !recurringData.paymentMethodId) {
+        showToast('กรุณาเลือก Payment Method'); return;
       }
       const plan = ensureFinanceFixedPlan();
       if (!Array.isArray(plan.items[group])) plan.items[group] = [];
@@ -4557,10 +4564,12 @@
           ยังไม่ได้กำหนดงบรายจ่ายใน Monthly Budget Plan — เพิ่มงบในกลุ่มค่าจำเป็นหรือความสุขก่อน เพื่อเริ่มติดตาม Budget Alert
         </div>`;
       const categoryBudgets = {};
-      (plan.items?.living || []).forEach(item => {
-        const budget = Math.max(0, Number(plan.living?.[item.id] || 0));
-        if (!item.categoryId || budget <= 0) return;
-        categoryBudgets[item.categoryId] = (categoryBudgets[item.categoryId] || 0) + budget;
+      ['living', 'fun'].forEach(group => {
+        (plan.items?.[group] || []).forEach(item => {
+          const budget = Math.max(0, Number(plan[group]?.[item.id] || 0));
+          if (!item.categoryId || budget <= 0) return;
+          categoryBudgets[item.categoryId] = (categoryBudgets[item.categoryId] || 0) + budget;
+        });
       });
       const categoryRows = Object.entries(categoryBudgets).map(([categoryId, budget]) => {
         const actual = (store.transactions || []).filter(tx =>
