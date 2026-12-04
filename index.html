@@ -453,6 +453,49 @@
   .text-stone-800{color:#403A40 !important}
   .text-stone-700{color:#554D55 !important}
   .text-stone-600{color:#685F68 !important}
+
+  /* Finance typography: scoped readability pass for desktop and mobile */
+  #view-tab-finance [class~="text-[9px]"],
+  #view-tab-finance [class~="text-[10px]"]{
+    font-size:12px !important;
+    line-height:1.5 !important;
+  }
+  #view-tab-finance [class~="text-[11px]"]{
+    font-size:13px !important;
+    line-height:1.5 !important;
+  }
+  #view-tab-finance [class~="text-xs"]{
+    font-size:13px !important;
+    line-height:1.5 !important;
+  }
+  #view-tab-finance [class~="text-sm"]{
+    font-size:15px !important;
+    line-height:1.5 !important;
+  }
+  #view-tab-finance [class~="text-base"]{
+    font-size:17px !important;
+    line-height:1.4 !important;
+  }
+  #view-tab-finance #fin-summary-income,
+  #view-tab-finance #fin-summary-expense,
+  #view-tab-finance #fin-summary-net{
+    font-size:clamp(24px, 2vw, 28px) !important;
+    line-height:1.2 !important;
+  }
+  #view-tab-finance input,
+  #view-tab-finance select,
+  #view-tab-finance textarea{
+    font-size:14px;
+    line-height:1.4;
+  }
+  @media (max-width: 640px){
+    #view-tab-finance input,
+    #view-tab-finance select,
+    #view-tab-finance textarea{
+      font-size:16px !important;
+    }
+  }
+
 </style>
 
 </head>
