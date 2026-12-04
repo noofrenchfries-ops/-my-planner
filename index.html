@@ -655,18 +655,6 @@
           <div id="monthly-calendar" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
         </div>
 
-        <div class="rounded-2xl bg-cream border border-stone-200/80 p-4 mb-5">
-          <div class="flex items-start justify-between gap-3 mb-3">
-            <div>
-              <h3 class="font-bold text-sm text-stone-800 mb-1">🎯 Weekly Goals</h3>
-              <p id="weekly-goals-range" class="text-[11px] text-stone-400">This week</p>
-            </div>
-            <span class="text-[10px] font-bold text-sage-700 bg-sage-100 px-2 py-1 rounded-full">This Week</span>
-          </div>
-          <div id="weekly-goals-list" class="space-y-2"></div>
-          <button type="button" onclick="addWeeklyGoal()" class="mt-3 px-3 py-1.5 rounded-xl text-xs font-bold text-sage-700 bg-sage-100 hover:bg-sage-200 cursor-pointer">＋ Add Goal</button>
-        </div>
-
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div class="rounded-2xl bg-cream border border-stone-200/80 p-4">
             <h3 class="font-bold text-sm text-stone-800 mb-1">🎯 Monthly Goals</h3>
@@ -7043,7 +7031,6 @@
 
       document.getElementById('monthly-overview-label').textContent = label;
       renderMonthlyMonthTabs();
-      renderWeeklyGoals();
       document.getElementById('monthly-focus-input').value = monthData.focus || '';
       renderMonthlyCalendar();
       renderMonthlyHabitInsights();
