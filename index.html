@@ -3173,6 +3173,7 @@
 
       const identityVersion = ++cloudIdentityVersion;
       clearTimeout(cloudSaveTimer);
+      isCloudHydrating = false;
       cloudUser = user || null;
       store = getSeedData();
       hasUserScopedLocalData = false;
@@ -3260,6 +3261,7 @@
     async function hydrateFromCloud({ identityVersion = cloudIdentityVersion } = {}) {
       if (!supabaseClient || !cloudUser) return;
       const userId = cloudUser.id;
+      let shouldUploadLocalCache = false;
       isCloudHydrating = true;
       setCloudStatus('Syncing...', 'syncing');
       try {
@@ -3277,7 +3279,7 @@
           localStorage.setItem(getPlannerStorageKey(userId), JSON.stringify(store));
           showToast('Cloud data loaded ☁️');
         } else if (hasUserScopedLocalData) {
-          await pushStoreToCloud();
+          shouldUploadLocalCache = true;
         } else {
           // Start this account independently; never seed it from another account's legacy cache.
           localStorage.setItem(getPlannerStorageKey(userId), JSON.stringify(store));
@@ -3285,10 +3287,15 @@
         if (identityVersion === cloudIdentityVersion && cloudUser?.id === userId) setCloudStatus('Synced', 'online');
       } catch (err) {
         console.error(err);
-        setCloudStatus('Sync error', 'error');
-        showToast('Could not sync cloud data');
+        if (identityVersion === cloudIdentityVersion && cloudUser?.id === userId) {
+          setCloudStatus('Sync error', 'error');
+          showToast('Could not sync cloud data');
+        }
       } finally {
         if (identityVersion === cloudIdentityVersion) isCloudHydrating = false;
+      }
+      if (shouldUploadLocalCache && identityVersion === cloudIdentityVersion && cloudUser?.id === userId) {
+        await pushStoreToCloud();
       }
     }
 
