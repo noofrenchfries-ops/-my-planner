@@ -1303,8 +1303,8 @@
             <p id="finance-fixed-total" class="text-lg font-extrabold text-stone-800">฿0</p>
             <p id="finance-fixed-total-note" class="text-[10px] text-stone-400 mt-0.5">งบรายจ่าย ฿0 · เงินออม ฿0</p>
           </div>
-          <button type="button" id="finance-monthly-budget-toggle" onclick="toggleFinanceMonthlyBudget()" aria-expanded="true" aria-controls="finance-monthly-budget-content" aria-label="พับหรือขยาย Monthly Budget Plan" class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-xl border border-stone-200 bg-stone-50 text-base font-bold text-stone-600 hover:bg-stone-100" title="พับหรือขยาย Monthly Budget Plan">
-            <span id="finance-monthly-budget-toggle-icon" aria-hidden="true">^</span>
+          <button type="button" id="finance-monthly-budget-toggle" onclick="toggleFinanceMonthlyBudget()" aria-expanded="true" aria-controls="finance-monthly-budget-content" aria-label="พับหรือขยาย Monthly Budget Plan" class="shrink-0 text-stone-400 text-sm" title="พับหรือขยาย Monthly Budget Plan">
+            <span id="finance-monthly-budget-toggle-icon" aria-hidden="true">⌃</span>
           </button>
         </div>
       </div>
@@ -2769,7 +2769,7 @@
 
       const isCollapsed = content.classList.toggle('hidden');
       button.setAttribute('aria-expanded', String(!isCollapsed));
-      if (icon) icon.textContent = isCollapsed ? '⌄' : '^';
+      if (icon) icon.textContent = isCollapsed ? '⌄' : '⌃';
     }
 
     function renderFinanceFixedBudget() {
