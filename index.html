@@ -2884,9 +2884,10 @@
             const dueDay = Math.min(Number(item.dueDay || 1), new Date(Number(financeMonthStr.slice(0,4)), Number(financeMonthStr.slice(5,7)), 0).getDate());
             return `
               <div class="finance-budget-item-row flex flex-wrap items-center gap-2 p-2.5 rounded-xl border border-stone-200/80 bg-stone-50/60">
+                ${isRecurring ? (paid ? '<span class="finance-budget-payment-status px-2 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-[10px] font-bold shrink-0">✓ จ่ายแล้ว</span>' : `<button type="button" onclick="window.markFinanceBudgetItemPaid('${item.id}')" class="finance-budget-payment-status px-3 py-1.5 rounded-lg bg-sage-600 text-white text-[10px] font-bold shrink-0">ยืนยันว่าจ่ายแล้ว</button>`) : ''}
                 <div class="w-7 h-7 rounded-lg bg-white flex items-center justify-center text-sm shrink-0">${item.emoji}</div>
                 <span class="text-[10px] sm:text-[11px] font-semibold text-stone-700 min-w-0 truncate finance-budget-item-name" title="${item.label}">${item.label}</span>
-                ${isRecurring ? `<div class="finance-budget-item-meta"><span class="finance-budget-due-date">ครบกำหนดวันที่ ${dueDay}</span>${paid ? '<span class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-[10px] font-bold">✓ จ่ายแล้ว</span>' : `<button type="button" onclick="window.markFinanceBudgetItemPaid('${item.id}')" class="px-3 py-1.5 rounded-lg bg-sage-600 text-white text-[10px] font-bold">ยืนยันว่าจ่ายแล้ว</button>`}</div>` : ''}
+                ${isRecurring ? `<div class="finance-budget-item-meta"><span class="finance-budget-due-date">ครบกำหนดวันที่ ${dueDay}</span></div>` : ''}
 
                 <div class="relative w-[82px] shrink-0">
                   <span class="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-stone-400">฿</span>
