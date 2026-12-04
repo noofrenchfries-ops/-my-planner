@@ -1286,9 +1286,9 @@
     </div>
 
 
-    <!-- Monthly Budget Plan — ADD-ON ONLY -->
-    <section class="bg-white rounded-2xl border border-stone-200/80 shadow-soft p-4 sm:p-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+    <!-- Monthly Budget Plan — compact and collapsible -->
+    <section class="bg-white rounded-2xl border border-stone-200/80 shadow-soft p-3 sm:p-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
         <div>
           <h2 class="text-base font-bold text-stone-800 flex items-center gap-2">
             <span>🗓️</span>
@@ -1296,30 +1296,33 @@
           </h2>
           <p class="text-xs text-stone-400 mt-1">กำหนดงบหลักครั้งเดียว รายการและจำนวนเงินจะเชื่อมต่อทุกเดือน แยกจาก Transaction ด้านล่าง</p>
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex items-center justify-between sm:justify-end gap-2 sm:gap-3">
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[9px] font-bold">🔄 เชื่อมทุกเดือน</span>
           <div class="text-right">
-          <p class="text-[10px] font-semibold text-stone-400">จัดสรรเงินรวมต่อเดือน</p>
-          <p id="finance-fixed-total" class="text-lg font-extrabold text-stone-800">฿0</p>
-          <p id="finance-fixed-total-note" class="text-[10px] text-stone-400 mt-0.5">งบรายจ่าย ฿0 · เงินออม ฿0</p>
+            <p class="text-[10px] font-semibold text-stone-400">จัดสรรเงินรวมต่อเดือน</p>
+            <p id="finance-fixed-total" class="text-lg font-extrabold text-stone-800">฿0</p>
+            <p id="finance-fixed-total-note" class="text-[10px] text-stone-400 mt-0.5">งบรายจ่าย ฿0 · เงินออม ฿0</p>
           </div>
+          <button type="button" id="finance-monthly-budget-toggle" onclick="toggleFinanceMonthlyBudget()" aria-expanded="true" aria-controls="finance-monthly-budget-content" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs font-bold text-stone-600 hover:bg-stone-100" title="พับหรือขยาย Monthly Budget Plan">
+            <span id="finance-monthly-budget-toggle-label">พับเก็บ</span><span id="finance-monthly-budget-toggle-icon" aria-hidden="true">⌃</span>
+          </button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-        <div class="rounded-2xl border border-stone-200 bg-white p-3.5">
-          <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-stone-100">
+      <div id="finance-monthly-budget-content" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="rounded-2xl border border-stone-200 bg-white p-3">
+          <div class="flex items-start justify-between gap-2 pb-2 border-b border-stone-100">
             <div><h3 class="text-xs sm:text-sm font-extrabold text-stone-800">🏠 Living & Monthly Expenses</h3><p class="text-[10px] text-stone-400 mt-1">ค่าจำเป็นและรายจ่ายประจำ</p></div>
             <div class="flex items-center gap-2"><span id="finance-fixed-total-living" class="text-xs font-extrabold text-stone-800">รวม ฿0</span><button type="button" onclick="window.openFinanceFixedItemModal('living')" class="finance-budget-add-btn" title="เพิ่มรายการ">＋</button></div>
           </div>
-          <div id="finance-fixed-group-living" class="space-y-2 mt-3"></div>
+          <div id="finance-fixed-group-living" class="space-y-1.5 mt-2.5"></div>
         </div>
-        <div class="rounded-2xl border border-stone-200 bg-white p-3.5">
-          <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-stone-100">
+        <div class="rounded-2xl border border-stone-200 bg-white p-3">
+          <div class="flex items-start justify-between gap-2 pb-2 border-b border-stone-100">
             <div><h3 class="text-xs sm:text-sm font-extrabold text-stone-800">🌱 Personal Budget</h3><p class="text-[10px] text-stone-400 mt-1">รวมเงินออม ลงทุน และงบความสุข</p></div>
             <div class="flex items-center gap-2"><span id="finance-fixed-total-personal" class="text-xs font-extrabold text-stone-800">รวม ฿0</span><button type="button" onclick="window.openFinanceFixedItemModal('personal')" class="finance-budget-add-btn" title="เพิ่มรายการ">＋</button></div>
           </div>
-          <div id="finance-fixed-group-personal" class="space-y-2 mt-3"></div>
+          <div id="finance-fixed-group-personal" class="space-y-1.5 mt-2.5"></div>
         </div>
       </div>
     </section>
@@ -2756,6 +2759,19 @@
 
       saveStore();
       renderFinanceFixedBudget();
+    }
+
+    function toggleFinanceMonthlyBudget() {
+      const content = document.getElementById('finance-monthly-budget-content');
+      const button = document.getElementById('finance-monthly-budget-toggle');
+      const label = document.getElementById('finance-monthly-budget-toggle-label');
+      const icon = document.getElementById('finance-monthly-budget-toggle-icon');
+      if (!content || !button) return;
+
+      const isCollapsed = content.classList.toggle('hidden');
+      button.setAttribute('aria-expanded', String(!isCollapsed));
+      if (label) label.textContent = isCollapsed ? 'ขยาย' : 'พับเก็บ';
+      if (icon) icon.textContent = isCollapsed ? '⌄' : '⌃';
     }
 
     function renderFinanceFixedBudget() {
