@@ -185,11 +185,16 @@
   #monthly-calendar > button{
     padding:9px !important;
     border-radius:15px !important;
+    position:relative;
   }
   #monthly-calendar > button > div:first-child{
-    position:relative;
-    top:-24px;
-    left:0;
+    position:absolute;
+    top:6px;
+    left:8px;
+    right:8px;
+  }
+  #monthly-calendar > button > div:nth-child(2){
+    margin-top:24px !important;
   }
   #monthly-calendar > button .monthly-work-deadline-badge{
     margin-top:auto !important;
@@ -216,8 +221,9 @@
       border-radius:14px !important;
     }
     #monthly-calendar > button > div:first-child{
-      top:-22px;
-      left:0;
+      top:5px;
+      left:6px;
+      right:6px;
     }
     #monthly-calendar > button .monthly-work-deadline-preview{
       display:none !important;
