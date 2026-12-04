@@ -4454,6 +4454,51 @@
 
       const cards = [];
 
+      // Financial Health Overview: actual monthly cash flow plus separately labeled savings target.
+      const healthPlan = ensureFinanceFixedPlan();
+      const plannedSavings = Object.values(healthPlan.wealth || {}).reduce((sum, amount) =>
+        sum + Math.max(0, Number(amount || 0)), 0);
+      const expenseRatio = totalIncome > 0 ? Math.round(totalExpense / totalIncome * 100) : null;
+      const balanceStatus = totalIncome === 0 && totalExpense === 0
+        ? { label: 'รอข้อมูล', tone: 'text-stone-500', bg: 'bg-stone-100' }
+        : netBalance < 0
+          ? { label: 'รายจ่ายสูงกว่ารายรับ', tone: 'text-rose-700', bg: 'bg-rose-100' }
+          : netBalance === 0
+            ? { label: 'สมดุลพอดี', tone: 'text-amber-700', bg: 'bg-amber-100' }
+            : { label: 'มีเงินเหลือ', tone: 'text-emerald-700', bg: 'bg-emerald-100' };
+      const healthCards = [
+        { label: 'รายรับจริง', value: totalIncome, color: 'text-emerald-700', note: 'จาก Transactions' },
+        { label: 'รายจ่ายจริง', value: totalExpense, color: 'text-rose-600', note: 'จาก Transactions' },
+        { label: 'เงินเหลือสุทธิ', value: netBalance, color: netBalance < 0 ? 'text-rose-700' : 'text-stone-800', note: 'รายรับ − รายจ่าย' }
+      ];
+      const healthCardHtml = healthCards.map(item => `
+        <div class="rounded-xl bg-white border border-stone-200/80 p-3">
+          <p class="text-[10px] text-stone-500 mb-1">${item.label}</p>
+          <p class="text-base sm:text-lg font-extrabold ${item.color}">${item.value < 0 ? '-' : ''}฿${formatTHB(Math.abs(item.value))}</p>
+          <p class="text-[10px] text-stone-400 mt-1">${item.note}</p>
+        </div>`).join('');
+      const healthRatioText = expenseRatio === null
+        ? 'ยังไม่มีรายรับสำหรับคำนวณสัดส่วนรายจ่าย'
+        : `ใช้รายรับไปแล้ว <b>${expenseRatio}%</b>`;
+      const healthProgressWidth = expenseRatio === null ? 0 : Math.min(100, Math.max(0, expenseRatio));
+      const healthProgressColor = expenseRatio !== null && expenseRatio > 100 ? 'bg-rose-400' : expenseRatio !== null && expenseRatio >= 80 ? 'bg-amber-400' : 'bg-emerald-400';
+      cards.push(`<div class="rounded-xl bg-stone-50/80 border border-stone-200/80 p-4 md:col-span-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <p class="text-xs font-bold text-stone-700">💚 Financial Health Overview</p>
+          <span class="px-2 py-1 rounded-full text-[10px] font-bold ${balanceStatus.bg} ${balanceStatus.tone}">${balanceStatus.label}</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">${healthCardHtml}</div>
+        <div class="mt-3 rounded-xl bg-white border border-stone-200/80 p-3">
+          <div class="flex items-center justify-between gap-2 text-[10px] mb-2"><span class="font-semibold text-stone-600">สัดส่วนรายจ่ายต่อรายรับ</span><span class="text-stone-500">${healthRatioText}</span></div>
+          <div class="h-2 rounded-full bg-stone-100 overflow-hidden"><div class="h-full rounded-full ${healthProgressColor}" style="width:${healthProgressWidth}%"></div></div>
+          ${expenseRatio !== null && expenseRatio > 100 ? '<p class="mt-2 text-[10px] text-rose-600">รายจ่ายสูงกว่ารายรับในเดือนที่เลือก</p>' : ''}
+        </div>
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10px] text-stone-500">
+          <span>🎯 เป้าหมายเงินออมที่วางแผนไว้: <b class="text-stone-700">฿${formatTHB(plannedSavings)}</b></span>
+          <span>เป็นเป้าหมายจาก Monthly Budget Plan ไม่ใช่ยอดเงินออมจริง</span>
+        </div>
+      </div>`);
+
       // Spending Overview
       let overviewText = 'เดือนนี้ยังไม่มีรายจ่ายที่บันทึกไว้';
       if (totalIncome > 0 && totalExpense > 0) {
