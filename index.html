@@ -2305,6 +2305,13 @@
           <label for="important-date-date" class="block text-xs font-bold text-stone-600 mb-1">Date</label>
           <input id="important-date-date" type="date" required class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm focus:outline-none focus:border-sage-500">
         </div>
+        <div>
+          <label for="important-date-type" class="block text-xs font-bold text-stone-600 mb-1">Type</label>
+          <select id="important-date-type" class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm focus:outline-none focus:border-sage-500">
+            <option value="important">Important Date</option>
+            <option value="holiday">Holiday</option>
+          </select>
+        </div>
         <label class="flex items-start gap-2.5 rounded-xl border border-stone-200 bg-white p-3 cursor-pointer">
           <input id="important-date-yearly" type="checkbox" class="mt-0.5 accent-purple-400">
           <span><span class="block text-xs font-bold text-stone-700">Repeat every year</span><span class="block text-[11px] text-stone-500 mt-0.5">Great for birthdays and anniversaries</span></span>
@@ -2329,6 +2336,7 @@
           <div class="text-2xl mb-1">🎉</div>
           <h3 id="important-date-detail-title" class="text-lg font-extrabold text-stone-800 break-words"></h3>
           <p id="important-date-detail-date" class="mt-1 text-xs font-semibold text-sage-700"></p>
+          <p id="important-date-detail-type" class="hidden mt-2 inline-flex rounded-full bg-violet-200 px-2.5 py-1 text-[10px] font-extrabold text-violet-900">Holiday</p>
         </div>
         <button type="button" onclick="closeModal('important-date-detail-modal')" aria-label="Close" class="p-1 text-stone-400 hover:text-stone-700">✕</button>
       </div>
@@ -6857,7 +6865,7 @@
       return store.importantDates.filter(item => {
         if (!item || typeof item.title !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(item.date || '')) return false;
         return item.date === dateKey || (item.yearly === true && item.date.slice(5) === dateKey.slice(5));
-      });
+      }).sort((a, b) => Number(b.type === 'holiday') - Number(a.type === 'holiday'));
     }
 
     function renderImportantDateDetail(id) {
@@ -6869,6 +6877,7 @@
         month: 'long', day: 'numeric', year: 'numeric'
       }).format(parseISO(item.date));
       document.getElementById('important-date-detail-repeat').classList.toggle('hidden', item.yearly !== true);
+      document.getElementById('important-date-detail-type').classList.toggle('hidden', item.type !== 'holiday');
       const notes = document.getElementById('important-date-detail-notes');
       notes.textContent = item.notes || '';
       notes.classList.toggle('hidden', !item.notes);
@@ -6887,6 +6896,7 @@
         month: 'long', day: 'numeric', year: 'numeric'
       }).format(parseISO(dateKey));
       document.getElementById('important-date-detail-repeat').classList.add('hidden');
+      document.getElementById('important-date-detail-type').classList.add('hidden');
       document.getElementById('important-date-detail-notes').classList.add('hidden');
       const list = document.getElementById('important-date-detail-list');
       list.innerHTML = '';
@@ -6899,7 +6909,7 @@
         title.textContent = '🎉 ' + item.title;
         const detail = document.createElement('span');
         detail.className = 'mt-1 block text-[11px] text-stone-500 truncate';
-        detail.textContent = item.yearly ? 'Repeats every year' : (item.notes || 'One-time date');
+        detail.textContent = (item.type === 'holiday' ? 'Holiday • ' : '') + (item.yearly ? 'Repeats every year' : (item.notes || 'One-time date'));
         button.append(title, detail);
         button.addEventListener('click', () => renderImportantDateDetail(item.id));
         list.appendChild(button);
@@ -6914,13 +6924,14 @@
       const item = id ? (store.importantDates || []).find(entry => entry.id === id) : null;
       if (id && !item) return;
       editingImportantDateId = item ? item.id : null;
-      document.getElementById('important-date-form-heading').textContent = item ? 'Edit Important Date' : 'Add Important Date';
+      document.getElementById('important-date-form-heading').textContent = item ? (item.type === 'holiday' ? 'Edit Holiday' : 'Edit Important Date') : 'Add Important Date';
       document.getElementById('important-date-save-button').textContent = item ? 'Save changes' : 'Save date';
       document.getElementById('important-date-title').value = item?.title || '';
       const defaultDate = dateKey || (monthlyViewDate.getFullYear() === new Date().getFullYear() && monthlyViewDate.getMonth() === new Date().getMonth()
         ? getTodayISO()
         : formatISO(new Date(monthlyViewDate.getFullYear(), monthlyViewDate.getMonth(), 1)));
       document.getElementById('important-date-date').value = item?.date || defaultDate;
+      document.getElementById('important-date-type').value = item?.type === 'holiday' ? 'holiday' : 'important';
       document.getElementById('important-date-yearly').checked = item?.yearly === true;
       document.getElementById('important-date-notes').value = item?.notes || '';
       document.getElementById('important-date-form-modal').classList.remove('hidden');
@@ -6937,6 +6948,7 @@
         id: editingImportantDateId || ('id-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8)),
         title,
         date,
+        type: document.getElementById('important-date-type').value === 'holiday' ? 'holiday' : 'important',
         yearly: document.getElementById('important-date-yearly').checked,
         notes: document.getElementById('important-date-notes').value.trim()
       };
@@ -7009,11 +7021,13 @@
         const done = todos.filter(t => t.done).length;
         const total = todos.length;
         const hasPlan = Boolean((daily.priorities && daily.priorities.some(p => p && p.text)) || total || (daily.mood && daily.mood !== ''));
-        const pastelClass = pastel[(day - 1) % pastel.length];
+        const pastelClass = date.getDay() === 6 ? 'monthly-day-blue'
+          : date.getDay() === 0 ? 'monthly-day-rose'
+          : pastel[(day - 1) % pastel.length];
 
         let stateClass = `${pastelClass} border-white/80 hover:scale-[1.01] hover:shadow-sm`;
-        if (isSelected) stateClass = 'monthly-day-selected border-sage-400 bg-sage-100 ring-2 ring-sage-200';
-        else if (isToday) stateClass = 'monthly-day-today border-sage-300 bg-white ring-1 ring-sage-200';
+        if (isSelected) stateClass = `monthly-day-selected border-sage-400 ring-2 ring-sage-200 ${pastelClass}`;
+        else if (isToday) stateClass = `monthly-day-today border-sage-300 ring-1 ring-sage-200 ${pastelClass}`;
 
         html += `
           <button type="button" data-calendar-date="${key}" onclick="selectCalendarDate('${key}')"
@@ -7048,8 +7062,9 @@
         const first = items[0];
         const chip = document.createElement('button');
         chip.type = 'button';
-        chip.className = 'monthly-important-date-item flex-1 min-w-0 truncate rounded-md bg-white/85 px-1.5 py-0.5 text-[10px] sm:text-xs leading-tight font-extrabold text-left text-rose-900 hover:bg-white';
-        chip.textContent = '🎉 ' + first.title;
+        chip.className = 'monthly-important-date-item flex-1 min-w-0 truncate rounded-md px-1.5 py-0.5 text-[10px] sm:text-xs leading-tight font-extrabold text-left ' +
+          (first.type === 'holiday' ? 'bg-violet-200 text-violet-900 hover:bg-violet-300' : 'bg-white/85 text-rose-900 hover:bg-white');
+        chip.textContent = (first.type === 'holiday' ? '🏖️ ' : '🎉 ') + first.title;
         chip.title = first.title + (first.notes ? ' — ' + first.notes : '');
         chip.setAttribute('aria-label', 'View important date: ' + first.title);
         chip.addEventListener('click', event => {
