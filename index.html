@@ -1176,31 +1176,6 @@
       <div id="finance-month-tabs" class="grid grid-cols-3 gap-2"></div>
     </div>
 
-    <!-- Financial Recovery Dashboard -->
-    <section class="rounded-2xl border border-rose-100 bg-gradient-to-br from-rose-50/80 to-white shadow-card p-4 sm:p-5">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div>
-          <h3 class="text-sm font-extrabold text-stone-800">🧭 Financial Recovery</h3>
-          <p class="text-[11px] text-stone-500 mt-0.5">ดูภาพรวมกระแสเงินสด ภาระหนี้ และรายการที่ใกล้ถึงกำหนด</p>
-        </div>
-        <span id="recovery-status" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-stone-100 text-stone-600">กำลังประมวลผล</span>
-      </div>
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
-        <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">Cash Flow เดือนนี้</p><p id="recovery-cashflow" class="text-base sm:text-lg font-extrabold text-stone-800 mt-1">฿0</p><p id="recovery-cashflow-note" class="text-[10px] text-stone-400 mt-1">รายรับ - รายจ่ายจริง</p></div>
-        <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">หนี้คงเหลือทั้งหมด</p><p id="recovery-debt-total" class="text-base sm:text-lg font-extrabold text-stone-800 mt-1">฿0</p><p id="recovery-debt-count" class="text-[10px] text-stone-400 mt-1">0 รายการที่ยังค้าง</p></div>
-        <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">ยอดผ่อนต่อเดือน</p><p id="recovery-monthly-debt" class="text-base sm:text-lg font-extrabold text-stone-800 mt-1">฿0</p><p class="text-[10px] text-stone-400 mt-1">รวมยอดผ่อนหนี้ที่บันทึกไว้</p></div>
-        <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">รายการหนี้ใกล้ครบกำหนด</p><p id="recovery-upcoming-count" class="text-base sm:text-lg font-extrabold text-stone-800 mt-1">0</p><p id="recovery-upcoming-note" class="text-[10px] text-stone-400 mt-1">เดือนที่เลือก</p></div>
-      </div>
-      <div class="mt-3 rounded-xl bg-white/80 border border-stone-100 p-3">
-        <p class="text-[10px] font-bold text-stone-600 mb-1">Recovery Check-in</p>
-        <p id="recovery-guidance" class="text-[11px] leading-relaxed text-stone-600">กำลังสรุปสถานะการเงิน...</p>
-      </div>
-      <div class="flex flex-wrap gap-2 mt-3">
-        <button type="button" onclick="showTab('debts')" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-[10px] font-bold text-stone-600 hover:bg-stone-50">เปิด Debt Manager ↗</button>
-        <span class="self-center text-[10px] text-stone-400">ตัวเลขคำนวณจาก Transactions และ Debt Manager ที่บันทึกไว้</span>
-      </div>
-    </section>
-
     <!-- Financial Goals: collapsed by default while focusing on recovery -->
     <details class="bg-white rounded-2xl border border-stone-200/80 shadow-card p-4 sm:p-5">
       <summary class="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2">
@@ -1561,6 +1536,31 @@
       </section>
 
     </div>
+    <!-- Financial Recovery Dashboard -->
+    <section class="rounded-2xl border border-rose-100 bg-gradient-to-br from-rose-50/80 to-white shadow-card p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h3 class="text-sm font-extrabold text-stone-800">🧭 Financial Recovery</h3>
+          <p class="text-[11px] text-stone-500 mt-0.5">ดูภาพรวมกระแสเงินสด ภาระหนี้ และรายการที่ใกล้ถึงกำหนด</p>
+        </div>
+        <span id="recovery-status" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-stone-100 text-stone-600">กำลังประมวลผล</span>
+      </div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">Cash Flow เดือนนี้</p><p id="recovery-cashflow" class="text-base sm:text-lg font-extrabold text-stone-800 mt-1">฿0</p><p id="recovery-cashflow-note" class="text-[10px] text-stone-400 mt-1">รายรับ - รายจ่ายจริง</p></div>
+        <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">หนี้คงเหลือทั้งหมด</p><p id="recovery-debt-total" class="text-base sm:text-lg font-extrabold text-stone-800 mt-1">฿0</p><p id="recovery-debt-count" class="text-[10px] text-stone-400 mt-1">0 รายการที่ยังค้าง</p></div>
+        <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">ยอดผ่อนต่อเดือน</p><p id="recovery-monthly-debt" class="text-base sm:text-lg font-extrabold text-stone-800 mt-1">฿0</p><p class="text-[10px] text-stone-400 mt-1">รวมยอดผ่อนหนี้ที่บันทึกไว้</p></div>
+        <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">รายการหนี้ใกล้ครบกำหนด</p><p id="recovery-upcoming-count" class="text-base sm:text-lg font-extrabold text-stone-800 mt-1">0</p><p id="recovery-upcoming-note" class="text-[10px] text-stone-400 mt-1">เดือนที่เลือก</p></div>
+      </div>
+      <div class="mt-3 rounded-xl bg-white/80 border border-stone-100 p-3">
+        <p class="text-[10px] font-bold text-stone-600 mb-1">Recovery Check-in</p>
+        <p id="recovery-guidance" class="text-[11px] leading-relaxed text-stone-600">กำลังสรุปสถานะการเงิน...</p>
+      </div>
+      <div class="flex flex-wrap gap-2 mt-3">
+        <button type="button" onclick="showTab('debts')" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-[10px] font-bold text-stone-600 hover:bg-stone-50">เปิด Debt Manager ↗</button>
+        <span class="self-center text-[10px] text-stone-400">ตัวเลขคำนวณจาก Transactions และ Debt Manager ที่บันทึกไว้</span>
+      </div>
+    </section>
+
       <!-- Money Insights -->
     <section class="bg-stone-50/70 rounded-2xl border border-stone-200/80 shadow-soft p-4 sm:p-5">
       <details>
