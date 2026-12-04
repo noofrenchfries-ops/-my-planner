@@ -1240,8 +1240,9 @@
         <div class="flex items-center gap-3">
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[9px] font-bold">🔄 เชื่อมทุกเดือน</span>
           <div class="text-right">
-          <p class="text-[10px] font-semibold text-stone-400">งบประจำรวม</p>
+          <p class="text-[10px] font-semibold text-stone-400">จัดสรรเงินรวมต่อเดือน</p>
           <p id="finance-fixed-total" class="text-lg font-extrabold text-stone-800">฿0</p>
+          <p id="finance-fixed-total-note" class="text-[10px] text-stone-400 mt-0.5">งบรายจ่าย ฿0 · เงินออม ฿0</p>
           </div>
         </div>
       </div>
@@ -2656,6 +2657,8 @@
     function renderFinanceFixedBudget() {
       const plan = ensureFinanceFixedPlan();
       let grandTotal = 0;
+      let wealthTotal = 0;
+      let expenseBudgetTotal = 0;
 
       Object.keys(FINANCE_FIXED_BUDGET).forEach(group => {
         const container = document.getElementById(`finance-fixed-group-${group}`);
@@ -2702,12 +2705,16 @@
         }
 
         grandTotal += groupTotal;
+        if (group === 'wealth') wealthTotal += groupTotal;
+        else expenseBudgetTotal += groupTotal;
         const groupTotalEl = document.getElementById(`finance-fixed-total-${group}`);
         if (groupTotalEl) groupTotalEl.textContent = `รวม ฿${formatTHB(groupTotal)}`;
       });
 
       const totalEl = document.getElementById('finance-fixed-total');
       if (totalEl) totalEl.textContent = `฿${formatTHB(grandTotal)}`;
+      const totalNoteEl = document.getElementById('finance-fixed-total-note');
+      if (totalNoteEl) totalNoteEl.textContent = `งบรายจ่าย ฿${formatTHB(expenseBudgetTotal)} · เงินออม ฿${formatTHB(wealthTotal)}`;
     }
 
     // Expose Finance Budget actions explicitly for inline HTML buttons.
