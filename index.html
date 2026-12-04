@@ -4893,8 +4893,8 @@
       if (!el) return;
       const plan = ensureFinanceFixedPlan();
       // Expense budget includes living and fun allocations, not savings targets.
-      const totalBudget = ['living', 'fun'].reduce((sum, group) =>
-        sum + Object.values(plan[group] || {}).reduce((v, amount) => v + Math.max(0, Number(amount || 0)), 0), 0);
+      const totalBudget = Object.values(plan.living || {}).reduce((sum, amount) => sum + Math.max(0, Number(amount || 0)), 0) +
+        (plan.items?.personal || []).reduce((sum, item) => sum + (item.categoryId ? Math.max(0, Number(plan.personal?.[item.id] || 0)) : 0), 0);
       const actualExpense = Math.max(0, Number(monthExpense || 0));
       const totalPct = totalBudget > 0 ? Math.round(actualExpense / totalBudget * 100) : 0;
       const getStatus = pct => {
@@ -4922,7 +4922,7 @@
           ยังไม่ได้กำหนดงบรายจ่ายใน Monthly Budget Plan — เพิ่มงบในกลุ่มค่าจำเป็นหรือความสุขก่อน เพื่อเริ่มติดตาม Budget Alert
         </div>`;
       const categoryBudgets = {};
-      ['living', 'fun'].forEach(group => {
+      ['living', 'personal'].forEach(group => {
         (plan.items?.[group] || []).forEach(item => {
           const budget = Math.max(0, Number(plan[group]?.[item.id] || 0));
           if (!item.categoryId || budget <= 0) return;
@@ -5136,8 +5136,8 @@
 
       // Budget remaining uses the existing Living + Fun monthly plan and actual expenses.
       const budgetPlan = ensureFinanceFixedPlan();
-      const expenseBudget = ['living', 'fun'].reduce((sum, group) =>
-        sum + Object.values(budgetPlan[group] || {}).reduce((value, amount) => value + Math.max(0, Number(amount || 0)), 0), 0);
+      const expenseBudget = Object.values(budgetPlan.living || {}).reduce((sum, amount) => sum + Math.max(0, Number(amount || 0)), 0) +
+        (budgetPlan.items?.personal || []).reduce((sum, item) => sum + (item.categoryId ? Math.max(0, Number(budgetPlan.personal?.[item.id] || 0)) : 0), 0);
       const budgetRemainingEl = document.getElementById('fin-summary-budget-remaining');
       const budgetNoteEl = document.getElementById('fin-summary-budget-note');
       if (budgetRemainingEl && budgetNoteEl) {
