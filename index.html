@@ -7041,10 +7041,15 @@
         if (isSelected) stateClass += ' monthly-day-selected ring-2 ring-sage-200';
         if (hasCustomHoliday) stateClass += ' monthly-calendar-day-holiday';
         if (isToday) stateClass += ' monthly-calendar-day-today';
+        const calendarCellStyle = isToday
+          ? 'background:#FFFDF9 !important;border-color:' + weekdayTheme.border + ' !important;'
+          : hasCustomHoliday
+            ? 'background:' + weekdayTheme.holiday + ' !important;border-color:' + weekdayTheme.holidayBorder + ' !important;'
+            : '';
 
         html += `
           <button type="button" data-calendar-date="${key}" onclick="selectCalendarDate('${key}')"
-            style="--calendar-weekday-border:${weekdayTheme.border};--calendar-holiday-background:${weekdayTheme.holiday};--calendar-holiday-border:${weekdayTheme.holidayBorder}"
+            style="--calendar-weekday-border:${weekdayTheme.border};--calendar-holiday-background:${weekdayTheme.holiday};--calendar-holiday-border:${weekdayTheme.holidayBorder};${calendarCellStyle}"
             class="min-h-[58px] sm:min-h-[72px] rounded-xl border text-left p-2 transition-all cursor-pointer ${stateClass}">
             <div class="flex items-center justify-between gap-1 min-w-0">
               <div class="flex items-center gap-1.5 min-w-0 flex-1">
