@@ -1331,6 +1331,33 @@
       </div>
     </div>
 
+    <!-- Recurring Bills -->
+    <section class="bg-white rounded-2xl border border-stone-200/80 shadow-soft p-4 sm:p-5 mb-5">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <div><h2 class="text-base font-bold text-stone-800">🔁 รายจ่ายประจำ</h2><p class="text-xs text-stone-400 mt-1">รายการที่ต้องจ่ายในเดือนนี้ — กดยืนยันเมื่อจ่ายเงินจริง</p></div>
+        <button type="button" onclick="openRecurringBillModal()" class="px-3 py-2 rounded-xl bg-sage-600 text-white text-xs font-bold">＋ เพิ่มบิล</button>
+      </div>
+      <div id="finance-recurring-bills-list" class="space-y-2"></div>
+    </section>
+
+    <!-- Recurring Bill Modal -->
+    <div id="finance-recurring-bill-modal" class="hidden fixed inset-0 z-[85] bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center mb-4"><h3 id="recurring-bill-modal-title" class="font-extrabold text-stone-800">🔁 เพิ่มรายจ่ายประจำ</h3><button type="button" onclick="closeModal('finance-recurring-bill-modal')" class="text-stone-400 text-xl">×</button></div>
+        <form onsubmit="saveRecurringBill(event)" class="space-y-3">
+          <input type="hidden" id="recurring-bill-id">
+          <label class="block text-xs font-bold text-stone-700">ชื่อรายการ *<input id="recurring-bill-name" required maxlength="80" placeholder="เช่น ค่าเช่าห้อง" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 bg-cream text-sm"></label>
+          <label class="block text-xs font-bold text-stone-700">จำนวนเงิน (บาท) *<input id="recurring-bill-amount" required type="number" min="0.01" step="any" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 bg-cream text-sm"></label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block text-xs font-bold text-stone-700">วันครบกำหนด *<input id="recurring-bill-day" required type="number" min="1" max="31" value="1" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 bg-cream text-sm"></label>
+            <label class="block text-xs font-bold text-stone-700">Category *<select id="recurring-bill-category" required class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 bg-cream text-sm"></select></label>
+          </div>
+          <label class="block text-xs font-bold text-stone-700">Payment Method *<select id="recurring-bill-payment" required class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 bg-cream text-sm"></select></label>
+          <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal('finance-recurring-bill-modal')" class="px-4 py-2.5 rounded-xl bg-stone-100 text-xs font-bold">ยกเลิก</button><button type="submit" class="px-4 py-2.5 rounded-xl bg-sage-600 text-white text-xs font-bold">บันทึก</button></div>
+        </form>
+      </div>
+    </div>
+
     <!-- Two-Column Workspace: Left (Entry Form + Category Breakdown) | Right (Transaction History) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
@@ -4449,6 +4476,96 @@
       el.innerHTML = cards.join('');
     }
 
+    function getRecurringBills() {
+      if (!Array.isArray(store.financeRecurringBills)) store.financeRecurringBills = [];
+      return store.financeRecurringBills;
+    }
+
+    function openRecurringBillModal(id = '') {
+      const bill = getRecurringBills().find(item => item.id === id);
+      document.getElementById('recurring-bill-id').value = bill?.id || '';
+      document.getElementById('recurring-bill-name').value = bill?.name || '';
+      document.getElementById('recurring-bill-amount').value = bill?.amount || '';
+      document.getElementById('recurring-bill-day').value = bill?.day || 1;
+      const cats = FINANCE_CATEGORIES.expense || [];
+      document.getElementById('recurring-bill-category').innerHTML = '<option value="">เลือก Category</option>' + cats.map(cat => `<option value="${escapeHtml(cat.id)}">${cat.emoji} ${escapeHtml(cat.label)}</option>`).join('');
+      document.getElementById('recurring-bill-category').value = bill?.categoryId || '';
+      const methods = ensureFinancePaymentMethods();
+      document.getElementById('recurring-bill-payment').innerHTML = '<option value="">เลือก Payment Method</option>' + methods.map(method => `<option value="${escapeHtml(method.id)}">${escapeHtml(method.name)}</option>`).join('');
+      document.getElementById('recurring-bill-payment').value = bill?.paymentMethodId || '';
+      document.getElementById('recurring-bill-modal-title').textContent = bill ? '✏️ แก้ไขรายจ่ายประจำ' : '🔁 เพิ่มรายจ่ายประจำ';
+      document.getElementById('finance-recurring-bill-modal').classList.remove('hidden');
+      document.getElementById('finance-recurring-bill-modal').classList.add('flex');
+    }
+
+    function saveRecurringBill(event) {
+      event.preventDefault();
+      const id = document.getElementById('recurring-bill-id').value;
+      const data = {
+        name: document.getElementById('recurring-bill-name').value.trim(),
+        amount: Number(document.getElementById('recurring-bill-amount').value),
+        day: Math.min(31, Math.max(1, Number(document.getElementById('recurring-bill-day').value))),
+        categoryId: document.getElementById('recurring-bill-category').value,
+        paymentMethodId: document.getElementById('recurring-bill-payment').value
+      };
+      if (!data.name || !(data.amount > 0) || !data.categoryId || !data.paymentMethodId) return;
+      const bills = getRecurringBills();
+      if (id) Object.assign(bills.find(item => item.id === id) || {}, data);
+      else bills.push({ id: 'rb-' + Date.now(), ...data, paidMonths: [] });
+      saveStore();
+      closeModal('finance-recurring-bill-modal');
+      renderRecurringBills();
+      showToast('บันทึกรายจ่ายประจำแล้ว');
+    }
+
+    function renderRecurringBills() {
+      const el = document.getElementById('finance-recurring-bills-list');
+      if (!el) return;
+      const month = financeMonthStr;
+      const bills = getRecurringBills();
+      if (!bills.length) {
+        el.innerHTML = '<p class="text-xs text-stone-400 text-center py-4 border border-dashed border-stone-200 rounded-xl">ยังไม่มีรายการประจำ กด ＋ เพิ่มบิล เพื่อเริ่มต้น</p>';
+        return;
+      }
+      el.innerHTML = bills.map(bill => {
+        const paid = (bill.paidMonths || []).includes(month);
+        const due = Math.min(bill.day || 1, new Date(Number(month.slice(0,4)), Number(month.slice(5,7)), 0).getDate());
+        const cat = (FINANCE_CATEGORIES.expense || []).find(item => item.id === bill.categoryId);
+        return `<div class="flex flex-wrap items-center gap-2 p-3 rounded-xl border border-stone-200 bg-stone-50/60">
+          <div class="min-w-0 flex-1"><p class="text-xs font-bold text-stone-800">${escapeHtml(bill.name)}</p><p class="text-[10px] text-stone-400 mt-1">ครบกำหนดวันที่ ${due} · ${cat?.label || 'Expense'}</p></div>
+          <strong class="text-sm text-stone-800">฿${formatTHB(bill.amount)}</strong>
+          ${paid ? '<span class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-[10px] font-bold">✓ จ่ายแล้ว</span>' : `<button type="button" onclick="markRecurringBillPaid('${bill.id}')" class="px-3 py-2 rounded-lg bg-sage-600 text-white text-[10px] font-bold">ยืนยันว่าจ่ายแล้ว</button>`}
+          <button type="button" onclick="openRecurringBillModal('${bill.id}')" class="p-2 text-stone-400" title="แก้ไข">✏️</button>
+          <button type="button" onclick="deleteRecurringBill('${bill.id}')" class="p-2 text-stone-400" title="ลบ">🗑️</button>
+        </div>`;
+      }).join('');
+    }
+
+    function markRecurringBillPaid(id) {
+      const bill = getRecurringBills().find(item => item.id === id);
+      if (!bill) return;
+      const month = financeMonthStr;
+      if (!Array.isArray(bill.paidMonths)) bill.paidMonths = [];
+      if (bill.paidMonths.includes(month)) return;
+      const year = Number(month.slice(0,4)), monthNum = Number(month.slice(5,7));
+      const day = Math.min(bill.day || 1, new Date(year, monthNum, 0).getDate());
+      store.transactions.unshift({
+        id: 'tx-' + Date.now(), type: 'expense', amount: Number(bill.amount),
+        categoryId: bill.categoryId, paymentMethodId: bill.paymentMethodId,
+        note: bill.name, date: `${month}-${String(day).padStart(2,'0')}`, recurringBillId: bill.id
+      });
+      bill.paidMonths.push(month);
+      saveStore();
+      renderFinanceTracker();
+      showToast('บันทึกการจ่ายและเพิ่ม Transaction แล้ว');
+    }
+
+    function deleteRecurringBill(id) {
+      store.financeRecurringBills = getRecurringBills().filter(item => item.id !== id);
+      saveStore();
+      renderRecurringBills();
+    }
+
     function renderFinanceTracker() {
       // Set default date input if empty
       const dateInput = document.getElementById('fin-date-input');
@@ -4463,6 +4580,7 @@
       renderFinanceMonthTabs();
       renderFinanceFixedBudget();
       renderFinancePaymentMethodSelect();
+      renderRecurringBills();
 
       // Populate category filter while preserving the current selection.
       const categoryFilter = document.getElementById('fin-history-category');
@@ -5547,7 +5665,7 @@
     }
 
     window.addEventListener('click', (e) => {
-      ['timeblock-modal', 'surprise-modal', 'content-edit-modal', 'someday-add-modal', 'finance-transaction-edit-modal', 'finance-transaction-delete-modal', 'reset-confirm-modal', 'auth-modal', 'work-task-modal', 'work-routine-modal'].forEach(id => {
+      ['timeblock-modal', 'surprise-modal', 'content-edit-modal', 'someday-add-modal', 'finance-transaction-edit-modal', 'finance-transaction-delete-modal', 'finance-recurring-bill-modal', 'reset-confirm-modal', 'auth-modal', 'work-task-modal', 'work-routine-modal'].forEach(id => {
         if (e.target === document.getElementById(id)) closeModal(id);
       });
     });
