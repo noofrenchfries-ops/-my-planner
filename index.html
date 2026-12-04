@@ -4337,6 +4337,10 @@
       document.getElementById('fin-note-input').value = '';
       saveStore();
       renderFinanceTracker();
+      // The history is an independently scrollable panel; return it to the top
+      // so the newly inserted transaction is immediately visible.
+      const historyList = document.getElementById('fin-transactions-list');
+      if (historyList) historyList.scrollTop = 0;
       lucide.createIcons();
       showToast(financeEntryType === 'income' ? '💰 Income saved!' : '💸 Expense saved!');
     }
