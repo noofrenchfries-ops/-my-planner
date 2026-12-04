@@ -2815,8 +2815,10 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
       } catch (e) {
         console.error('Error saving localStorage:', e);
+        return false;
       }
       if (cloudUser && !isCloudHydrating) scheduleCloudSave();
+      return true;
     }
 
     function cloudConfigured() {
@@ -6177,27 +6179,44 @@
       reader.onload = function(evt) {
         try {
           const parsed = JSON.parse(evt.target.result);
-          if (parsed && parsed.days && Array.isArray(parsed.habits) && Array.isArray(parsed.contents)) {
-            if (!Array.isArray(parsed.transactions)) parsed.transactions = [];
-            if (!parsed.months) parsed.months = {};
-            if (!Array.isArray(parsed.workTasks)) parsed.workTasks = [];
-            if (!Array.isArray(parsed.workRoutines)) parsed.workRoutines = [];
-            store = parsed;
-            normalizeHabits();
-            normalizeDebts();
-            saveStore();
-            renderDailyPlanner();
-            renderContentStudio();
-            renderFinanceTracker();
-            renderWorkDashboard();
-            lucide.createIcons();
-            showToast('Data imported successfully!');
-          } else {
+          if (!(parsed && parsed.days && Array.isArray(parsed.habits) && Array.isArray(parsed.contents))) {
             showToast('Invalid JSON file format');
+            return;
           }
+
+          if (!confirm(`นำเข้าข้อมูลจาก "${file.name}" ใช่ไหม?\n\nการ Import จะเขียนทับข้อมูลปัจจุบันทั้งหมด\nระบบจะดาวน์โหลด Backup ของข้อมูลปัจจุบันให้ก่อนดำเนินการ`)) return;
+
+          if (!Array.isArray(parsed.transactions)) parsed.transactions = [];
+          if (!parsed.months) parsed.months = {};
+          if (!Array.isArray(parsed.workTasks)) parsed.workTasks = [];
+          if (!Array.isArray(parsed.workRoutines)) parsed.workRoutines = [];
+
+          // Download a safety copy before replacing the current planner data.
+          exportAllData();
+          const previousStore = store;
+          store = parsed;
+          normalizeHabits();
+          normalizeDebts();
+          if (!saveStore()) {
+            store = previousStore;
+            showToast('Import stopped: could not save data. Your previous data is still active.');
+            return;
+          }
+          renderDailyPlanner();
+          renderContentStudio();
+          renderFinanceTracker();
+          renderWorkDashboard();
+          lucide.createIcons();
+          showToast('Data imported successfully! Backup of previous data downloaded.');
         } catch (err) {
-          showToast('Could not read the file');
+          console.error('Import failed:', err);
+          showToast('Could not read or import the file');
+        } finally {
+          e.target.value = '';
         }
+      };
+      reader.onerror = function() {
+        showToast('Could not read the selected file');
         e.target.value = '';
       };
       reader.readAsText(file);
