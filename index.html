@@ -4483,6 +4483,38 @@
       }
       cards.push(`<div class="rounded-xl bg-white/75 border border-stone-200/70 p-4"><p class="text-xs font-bold text-stone-700 mb-1">📈 vs Last Month</p><p class="text-xs text-stone-600 leading-relaxed">${compareText}</p></div>`);
 
+      // Budget Insights: compare actual expenses with category budgets from Living + Fun.
+      const budgetPlan = ensureFinanceFixedPlan();
+      const categoryBudgets = {};
+      ['living', 'fun'].forEach(group => {
+        (budgetPlan.items?.[group] || []).forEach(item => {
+          const budget = Math.max(0, Number(budgetPlan[group]?.[item.id] || 0));
+          if (!item.categoryId || budget <= 0) return;
+          categoryBudgets[item.categoryId] = (categoryBudgets[item.categoryId] || 0) + budget;
+        });
+      });
+      const budgetChecks = Object.entries(categoryBudgets).map(([categoryId, budget]) => {
+        const actual = Number((expenseByCat || {})[categoryId] || 0);
+        const pct = Math.round(actual / budget * 100);
+        const meta = FINANCE_CATEGORIES.expense.find(c => c.id === categoryId) || { emoji: '💸', label: 'Other' };
+        return { budget, actual, pct, meta };
+      }).sort((a, b) => b.pct - a.pct);
+      const overBudget = budgetChecks.filter(item => item.pct > 100);
+      const nearBudget = budgetChecks.filter(item => item.pct >= 80 && item.pct <= 100);
+      let budgetInsightText;
+      if (budgetChecks.length === 0) {
+        budgetInsightText = 'ยังไม่มีงบแยกตามหมวดหมู่ ลองกำหนด Category ให้รายการใน Monthly Budget Plan เพื่อเริ่มวิเคราะห์ได้เลย';
+      } else if (overBudget.length > 0) {
+        const first = overBudget[0];
+        budgetInsightText = `มี <b>${overBudget.length} หมวด</b> ที่ใช้เกินงบ โดยหมวดที่เกินมากที่สุดคือ <b>${first.meta.emoji} ${escapeHtml(first.meta.label)}</b> ใช้ไป ฿${formatTHB(first.actual)} จากงบ ฿${formatTHB(first.budget)} (${first.pct}%)`;
+      } else if (nearBudget.length > 0) {
+        const first = nearBudget[0];
+        budgetInsightText = `ยังไม่มีหมวดที่เกินงบ แต่มี <b>${nearBudget.length} หมวด</b> ที่ใช้ใกล้เต็มงบ โดย <b>${first.meta.emoji} ${escapeHtml(first.meta.label)}</b> ใช้ไปแล้ว ${first.pct}%`;
+      } else {
+        budgetInsightText = 'ทุกหมวดที่ตั้งงบไว้ยังอยู่ในเกณฑ์ปกติ 🌱';
+      }
+      cards.push(`<div class="rounded-xl bg-white/75 border border-stone-200/70 p-4"><p class="text-xs font-bold text-stone-700 mb-1">🎯 Budget Insights</p><p class="text-xs text-stone-600 leading-relaxed">${budgetInsightText}</p></div>`);
+
       // Thai money summary
       let summaryText;
       if (totalIncome === 0 && totalExpense === 0) {
