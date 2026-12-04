@@ -1201,13 +1201,13 @@
       </div>
     </section>
 
-    <!-- Financial Goals -->
-    <section class="bg-white rounded-2xl border border-stone-200/80 shadow-card p-4 sm:p-5">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div>
-          <h3 class="text-sm font-extrabold text-stone-800">🎯 Financial Goals</h3>
-          <p class="text-[11px] text-stone-400 mt-0.5">ตั้งเป้าหมายและติดตามเงินที่เก็บได้</p>
-        </div>
+    <!-- Financial Goals: collapsed by default while focusing on recovery -->
+    <details class="bg-white rounded-2xl border border-stone-200/80 shadow-card p-4 sm:p-5">
+      <summary class="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2">
+        <div><h3 class="text-sm font-extrabold text-stone-800">🎯 Financial Goals</h3><p class="text-[11px] text-stone-400 mt-0.5">เป้าหมายเก็บเงิน — เปิดเมื่อพร้อมเริ่มวางแผน</p></div>
+        <span class="text-[10px] text-stone-400">＋ เปิดดู</span>
+      </summary>
+      <div class="flex justify-end mt-3 mb-3">
         <button type="button" onclick="openFinanceGoalForm()" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-100 text-[11px] font-bold hover:bg-rose-100">＋ เพิ่มเป้าหมาย</button>
       </div>
       <div id="finance-goals-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
@@ -1224,7 +1224,9 @@
           <button type="button" onclick="saveFinanceGoal()" class="px-4 py-2 rounded-xl bg-stone-800 text-white text-[11px] font-bold hover:bg-stone-700">บันทึกเป้าหมาย</button>
         </div>
       </div>
-    </section>
+    </details>
+
+    
 
     <!-- 3 Summary Cards (Income, Expense, Net Balance) -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -1561,17 +1563,17 @@
     </div>
       <!-- Money Insights -->
     <section class="bg-stone-50/70 rounded-2xl border border-stone-200/80 shadow-soft p-4 sm:p-5">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div>
-          <h2 class="text-base font-bold text-stone-800 flex items-center gap-2"><span>💰</span><span>Money Insights</span></h2>
-          <p class="text-xs text-stone-400 mt-1">A simple look at your spending this month</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
+      <details>
+        <summary class="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div><h2 class="text-base font-bold text-stone-800 flex items-center gap-2"><span>💰</span><span>Money Insights</span></h2><p class="text-xs text-stone-400 mt-1">วิเคราะห์รายละเอียดและรายงานประจำเดือน</p></div>
+          <span class="text-[10px] text-stone-400">＋ เปิดดู</span>
+        </summary>
+        <div class="flex flex-wrap justify-end gap-2 mb-3">
           <button type="button" onclick="exportFinanceMonthlyCSV()" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-[11px] font-bold text-stone-600 hover:bg-stone-100">📊 Export Excel (CSV)</button>
           <button type="button" onclick="printFinanceMonthlyReport()" class="px-3 py-2 rounded-xl bg-rose-50 border border-rose-100 text-[11px] font-bold text-rose-700 hover:bg-rose-100">🖨️ Save as PDF</button>
         </div>
-      </div>
-      <div id="money-insights" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+        <div id="money-insights" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </details>
     </section>
 
 </main>
