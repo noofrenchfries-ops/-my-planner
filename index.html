@@ -1484,7 +1484,10 @@
             class="w-full min-w-0 px-3 py-2.5 text-xs bg-cream rounded-xl border border-stone-200 focus:bg-white focus:outline-none focus:border-sage-500">
             <option value="">ทุก Category</option>
           </select>
+          <label class="text-[10px] font-semibold text-stone-500">ตั้งแต่วันที่<input id="fin-history-date-from" type="date" onchange="renderFinanceTracker()" class="mt-1 w-full min-w-0 px-3 py-2.5 text-xs bg-cream rounded-xl border border-stone-200 focus:bg-white focus:outline-none focus:border-sage-500"></label>
+          <label class="text-[10px] font-semibold text-stone-500">ถึงวันที่<input id="fin-history-date-to" type="date" onchange="renderFinanceTracker()" class="mt-1 w-full min-w-0 px-3 py-2.5 text-xs bg-cream rounded-xl border border-stone-200 focus:bg-white focus:outline-none focus:border-sage-500"></label>
         </div>
+        <div id="fin-history-filter-summary" class="mt-3 p-3 rounded-xl bg-stone-50 border border-stone-100 text-[11px] text-stone-600"></div>
 
         <div id="fin-transactions-list" class="mt-4 space-y-2.5 max-h-[620px] overflow-y-auto pr-1">
           <!-- Rendered by JS -->
@@ -5219,9 +5222,12 @@
       // Filter & Sort History List (Newest date first)
       const searchTerm = (document.getElementById('fin-history-search')?.value || '').trim().toLowerCase();
       const categoryTerm = document.getElementById('fin-history-category')?.value || '';
+      const dateFrom = document.getElementById('fin-history-date-from')?.value || '';
+      const dateTo = document.getElementById('fin-history-date-to')?.value || '';
       const filteredTx = monthTx
         .filter(t => financeFilter === 'all' || t.type === financeFilter)
         .filter(t => !categoryTerm || t.categoryId === categoryTerm)
+        .filter(t => (!dateFrom || t.date >= dateFrom) && (!dateTo || t.date <= dateTo))
         .filter(t => {
           if (!searchTerm) return true;
           const cat = [...(FINANCE_CATEGORIES.expense || []), ...(FINANCE_CATEGORIES.income || [])].find(x => x.id === t.categoryId);
@@ -5231,6 +5237,19 @@
         .sort((a, b) => b.date.localeCompare(a.date));
 
       document.getElementById('fin-history-count').textContent = `Showing ${filteredTx.length} of ${monthTx.length} transactions this month`;
+      const filteredIncome = filteredTx.filter(t => t.type === 'income').reduce((sum, t) => sum + Number(t.amount || 0), 0);
+      const filteredExpense = filteredTx.filter(t => t.type !== 'income').reduce((sum, t) => sum + Number(t.amount || 0), 0);
+      const filterSummary = document.getElementById('fin-history-filter-summary');
+      if (filterSummary) {
+        const rangeLabel = dateFrom || dateTo ? `ช่วงวันที่: ${dateFrom || 'เริ่มต้นเดือน'} – ${dateTo || 'สิ้นเดือน'}` : 'ยอดรวมตามตัวกรองที่เลือก';
+        filterSummary.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2"><span class="font-bold text-stone-700">${rangeLabel}</span><span>${filteredTx.length} รายการ</span></div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div><div class="text-[9px] text-stone-400">Income</div><div class="font-extrabold text-emerald-600">+${formatTHB(filteredIncome)}</div></div>
+            <div><div class="text-[9px] text-stone-400">Expense</div><div class="font-extrabold text-rose-600">-${formatTHB(filteredExpense)}</div></div>
+            <div><div class="text-[9px] text-stone-400">Net</div><div class="font-extrabold ${filteredIncome - filteredExpense >= 0 ? 'text-stone-800' : 'text-rose-600'}">${filteredIncome - filteredExpense < 0 ? '-' : ''}${formatTHB(Math.abs(filteredIncome - filteredExpense))}</div></div>
+          </div>`;
+      }
 
       const listEl = document.getElementById('fin-transactions-list');
       if (filteredTx.length === 0) {
