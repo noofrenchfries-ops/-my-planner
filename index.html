@@ -1539,7 +1539,7 @@
         <p id="recovery-guidance" class="text-[11px] leading-relaxed text-stone-600">กำลังสรุปสถานะการเงิน...</p>
       </div>
       <div class="flex flex-wrap gap-2 mt-3">
-        <button type="button" onclick="showTab('debts')" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-[10px] font-bold text-stone-600 hover:bg-stone-50">เปิด Debt Manager ↗</button>
+        <button type="button" onclick="openDebtManager()" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-[10px] font-bold text-stone-600 hover:bg-stone-50">เปิด Debt Manager ↗</button>
         <span class="self-center text-[10px] text-stone-400">ตัวเลขคำนวณจาก Transactions และ Debt Manager ที่บันทึกไว้</span>
       </div>
     </section>
@@ -1572,6 +1572,54 @@
     </details>
 
 </main>
+
+ 
+  <!-- DEBT MANAGER -->
+  <div id="debt-manager-modal" class="hidden fixed inset-0 z-[94] bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-4 sm:p-6 shadow-2xl border border-stone-100">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <div><p class="text-[10px] font-bold text-violet-600 uppercase tracking-wider">Finance</p><h2 class="text-lg font-extrabold text-stone-800">💳 Debt Manager</h2><p class="text-[11px] text-stone-400 mt-1">จัดการยอดหนี้ ยอดผ่อน และประวัติการชำระ</p></div>
+        <button type="button" onclick="closeModal('debt-manager-modal')" class="w-9 h-9 rounded-xl bg-stone-100 text-stone-500">×</button>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+        <div class="rounded-xl bg-cream p-3"><p class="text-[10px] text-stone-400">ยอดหนี้คงเหลือ</p><p id="debt-stat-total" class="text-sm font-extrabold text-violet-700">฿0</p></div>
+        <div class="rounded-xl bg-cream p-3"><p class="text-[10px] text-stone-400">ยอดผ่อน/เดือน</p><p id="debt-stat-monthly" class="text-sm font-extrabold text-stone-800">฿0</p></div>
+        <div class="rounded-xl bg-cream p-3"><p class="text-[10px] text-stone-400">หนี้ที่ยังค้าง</p><p id="debt-stat-active" class="text-sm font-extrabold text-stone-800">0</p></div>
+        <div class="rounded-xl bg-cream p-3"><p class="text-[10px] text-stone-400">ปิดหนี้แล้ว</p><p id="debt-stat-paid" class="text-sm font-extrabold text-emerald-700">0</p></div>
+      </div>
+      <div class="flex justify-end mb-3"><button type="button" onclick="openDebtModal()" class="px-3 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold">＋ เพิ่มรายการหนี้</button></div>
+      <div id="debt-list" class="space-y-3"></div>
+      <div class="mt-5 p-4 rounded-2xl bg-stone-50 border border-stone-200">
+        <h3 class="text-sm font-extrabold text-stone-800 mb-3">บันทึกการชำระหนี้</h3>
+        <form onsubmit="recordDebtPayment(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <select id="debt-payment-select" class="px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-xs"></select>
+          <input id="debt-payment-amount" type="number" min="0.01" step="any" required placeholder="จำนวนเงินที่ชำระ" class="px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-xs">
+          <input id="debt-payment-date" type="date" class="px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-xs">
+          <input id="debt-payment-note" type="text" placeholder="หมายเหตุ (ไม่บังคับ)" class="px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-xs">
+          <button type="submit" class="sm:col-span-2 px-4 py-2.5 rounded-xl bg-sage-600 text-white text-xs font-bold">บันทึกการชำระ</button>
+        </form>
+      </div>
+      <div class="mt-4"><h3 class="text-sm font-extrabold text-stone-800 mb-2">ประมาณการปิดหนี้</h3><div id="debt-projection" class="space-y-2"></div></div>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT DEBT -->
+  <div id="debt-modal" class="hidden fixed inset-0 z-[95] bg-stone-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4"><h3 id="debt-modal-heading" class="text-base font-extrabold text-stone-800">💳 Add Debt</h3><button type="button" onclick="closeModal('debt-modal')" class="w-8 h-8 rounded-xl bg-stone-100">×</button></div>
+      <form onsubmit="saveDebt(event)" class="space-y-3">
+        <input id="debt-id-value" type="hidden">
+        <label class="block text-xs font-bold text-stone-600">ชื่อหนี้<input id="debt-name-input" required maxlength="80" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm" placeholder="เช่น First Choice"></label>
+        <label class="block text-xs font-bold text-stone-600">Emoji<input id="debt-emoji-input" maxlength="8" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm" value="💳"></label>
+        <label class="block text-xs font-bold text-stone-600">ยอดหนี้ตั้งต้น<input id="debt-original-input" type="number" min="0" step="any" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm"></label>
+        <label class="block text-xs font-bold text-stone-600">ยอดหนี้คงเหลือ<input id="debt-balance-input" type="number" min="0" step="any" required class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm"></label>
+        <label class="block text-xs font-bold text-stone-600">ยอดผ่อนต่อเดือน<input id="debt-monthly-input" type="number" min="0" step="any" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm"></label>
+        <label class="block text-xs font-bold text-stone-600">วันครบกำหนดชำระ (1–31)<input id="debt-due-input" type="number" min="1" max="31" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm"></label>
+        <label class="block text-xs font-bold text-stone-600">หมายเหตุ<textarea id="debt-notes-input" rows="2" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm"></textarea></label>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal('debt-modal')" class="px-4 py-2 rounded-xl bg-stone-100 text-stone-600 text-xs font-bold">ยกเลิก</button><button type="submit" class="px-4 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold">บันทึก</button></div>
+      </form>
+    </div>
+  </div>
 
   <!-- FINANCE TRANSACTION EDIT MODAL -->
   <div id="finance-transaction-edit-modal" class="hidden fixed inset-0 z-[96] bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4">
@@ -5317,6 +5365,14 @@
     // =========================================================
     // 5.6 DEBT / LOAN MANAGER
     // =========================================================
+    function openDebtManager() {
+      const modal = document.getElementById('debt-manager-modal');
+      if (!modal) return showToast('Debt Manager is unavailable');
+      modal.classList.remove('hidden');
+      renderDebtDashboard();
+      lucide.createIcons();
+    }
+
     function getDebtById(id) {
       return (store.debts || []).find(d => d.id === id);
     }
@@ -5379,6 +5435,8 @@
 
       saveStore();
       closeModal('debt-modal');
+      renderDebtDashboard();
+      renderFinanceTracker();
       lucide.createIcons();
       showToast(id ? 'Debt updated 💳' : 'Debt added 💳');
     }
@@ -5389,6 +5447,8 @@
       if (!confirm(`Delete ${debt.name}? This removes the debt record and its payment history, but does not delete Money transactions.`)) return;
       store.debts = store.debts.filter(d => d.id !== id);
       saveStore();
+      renderDebtDashboard();
+      renderFinanceTracker();
       lucide.createIcons();
       showToast('Debt deleted');
     }
@@ -5427,6 +5487,7 @@
       document.getElementById('debt-payment-note').value = '';
       saveStore();
       renderFinanceTracker();
+      renderDebtDashboard();
       lucide.createIcons();
       showToast(debt.balance <= 0 ? `🎉 ${debt.name} paid off!` : '💳 Debt payment recorded');
     }
