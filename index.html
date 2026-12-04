@@ -2334,10 +2334,11 @@
       </div>
       <p id="important-date-detail-repeat" class="hidden mt-3 inline-flex rounded-full bg-sage-100 px-2.5 py-1 text-[10px] font-bold text-sage-700">Repeats every year</p>
       <p id="important-date-detail-notes" class="hidden mt-3 rounded-xl border border-stone-200 bg-white p-3 text-sm text-stone-600 whitespace-pre-wrap break-words"></p>
+      <div id="important-date-detail-list" class="hidden mt-3 space-y-2"></div>
       <div class="flex justify-end gap-2 mt-5">
-        <button type="button" onclick="deleteImportantDate()" class="mr-auto px-3 py-2 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100">Delete</button>
+        <button id="important-date-delete-button" type="button" onclick="deleteImportantDate()" class="mr-auto px-3 py-2 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100">Delete</button>
         <button type="button" onclick="closeModal('important-date-detail-modal')" class="px-3 py-2 rounded-xl text-xs font-bold text-stone-600 bg-stone-100 hover:bg-stone-200">Close</button>
-        <button type="button" onclick="editImportantDate()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-sage-600 hover:bg-sage-700">Edit</button>
+        <button id="important-date-edit-button" type="button" onclick="editImportantDate()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-sage-600 hover:bg-sage-700">Edit</button>
       </div>
     </div>
   </div>
@@ -6871,6 +6872,41 @@
       const notes = document.getElementById('important-date-detail-notes');
       notes.textContent = item.notes || '';
       notes.classList.toggle('hidden', !item.notes);
+      document.getElementById('important-date-detail-list').classList.add('hidden');
+      document.getElementById('important-date-delete-button').classList.remove('hidden');
+      document.getElementById('important-date-edit-button').classList.remove('hidden');
+      document.getElementById('important-date-detail-modal').classList.remove('hidden');
+    }
+
+    function showMoreImportantDates(dateKey) {
+      const items = getImportantDatesForDate(dateKey);
+      if (items.length < 2) return;
+      activeImportantDateId = null;
+      document.getElementById('important-date-detail-title').textContent = 'Important Dates';
+      document.getElementById('important-date-detail-date').textContent = new Intl.DateTimeFormat('en-US', {
+        month: 'long', day: 'numeric', year: 'numeric'
+      }).format(parseISO(dateKey));
+      document.getElementById('important-date-detail-repeat').classList.add('hidden');
+      document.getElementById('important-date-detail-notes').classList.add('hidden');
+      const list = document.getElementById('important-date-detail-list');
+      list.innerHTML = '';
+      items.slice(1).forEach(item => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'w-full rounded-xl border border-stone-200 bg-white p-3 text-left hover:border-sage-400';
+        const title = document.createElement('span');
+        title.className = 'block text-sm font-bold text-stone-700 truncate';
+        title.textContent = '🎉 ' + item.title;
+        const detail = document.createElement('span');
+        detail.className = 'mt-1 block text-[11px] text-stone-500 truncate';
+        detail.textContent = item.yearly ? 'Repeats every year' : (item.notes || 'One-time date');
+        button.append(title, detail);
+        button.addEventListener('click', () => renderImportantDateDetail(item.id));
+        list.appendChild(button);
+      });
+      list.classList.remove('hidden');
+      document.getElementById('important-date-delete-button').classList.add('hidden');
+      document.getElementById('important-date-edit-button').classList.add('hidden');
       document.getElementById('important-date-detail-modal').classList.remove('hidden');
     }
 
@@ -6982,9 +7018,12 @@
         html += `
           <button type="button" data-calendar-date="${key}" onclick="selectCalendarDate('${key}')"
             class="min-h-[58px] sm:min-h-[72px] rounded-xl border text-left p-2 transition-all cursor-pointer ${stateClass}">
-            <div class="flex items-start justify-between gap-1">
-              <span class="text-xs sm:text-sm font-extrabold ${isToday || isSelected ? 'text-sage-700' : 'text-stone-700'}">${day}</span>
-              ${isToday ? '<span class="hidden sm:inline text-[8px] sm:text-[9px] font-bold text-sage-600">Today</span><span class="sm:hidden w-1.5 h-1.5 rounded-full bg-sage-500 shrink-0"></span>' : ''}
+            <div class="flex items-center justify-between gap-1 min-w-0">
+              <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                <span class="monthly-calendar-day-number text-xs sm:text-sm font-extrabold shrink-0 ${isToday || isSelected ? 'text-sage-700' : 'text-stone-700'}">${day}</span>
+                <span class="monthly-important-date-slot flex items-center gap-1 min-w-0"></span>
+              </div>
+              ${isToday ? '<span class="hidden sm:inline text-[8px] sm:text-[9px] font-bold text-sage-600 shrink-0">Today</span><span class="sm:hidden w-1.5 h-1.5 rounded-full bg-sage-500 shrink-0"></span>' : ''}
             </div>
             <div class="mt-2 flex items-center gap-1">
               
@@ -7004,28 +7043,33 @@
       Object.entries(importantDatesByDate).forEach(([dateKey, items]) => {
         const dayButton = calendar.querySelector('[data-calendar-date="' + dateKey + '"]');
         if (!dayButton) return;
-        const preview = document.createElement('div');
-        preview.className = 'monthly-important-date-preview mt-1 space-y-0.5';
-        items.slice(0, 2).forEach(item => {
-          const chip = document.createElement('button');
-          chip.type = 'button';
-          chip.className = 'monthly-important-date-item block max-w-full truncate rounded-md bg-white/75 px-1 py-0.5 text-[8px] sm:text-[9px] leading-tight font-bold text-rose-700 hover:bg-white';
-          chip.textContent = '🎉 ' + item.title;
-          chip.title = item.title + (item.notes ? ' — ' + item.notes : '');
-          chip.setAttribute('aria-label', 'View important date: ' + item.title);
-          chip.addEventListener('click', event => {
-            event.stopPropagation();
-            renderImportantDateDetail(item.id);
-          });
-          preview.appendChild(chip);
+        const slot = dayButton.querySelector('.monthly-important-date-slot');
+        if (!slot) return;
+        const first = items[0];
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'monthly-important-date-item min-w-0 max-w-[70%] truncate rounded-md bg-white/75 px-1 py-0.5 text-[8px] sm:text-[9px] leading-tight font-bold text-rose-700 hover:bg-white';
+        chip.textContent = '🎉 ' + first.title;
+        chip.title = first.title + (first.notes ? ' — ' + first.notes : '');
+        chip.setAttribute('aria-label', 'View important date: ' + first.title);
+        chip.addEventListener('click', event => {
+          event.stopPropagation();
+          renderImportantDateDetail(first.id);
         });
-        if (items.length > 2) {
-          const more = document.createElement('div');
-          more.className = 'text-[8px] text-rose-500 font-bold';
-          more.textContent = '+' + (items.length - 2) + ' more';
-          preview.appendChild(more);
+        slot.appendChild(chip);
+        if (items.length > 1) {
+          const more = document.createElement('button');
+          more.type = 'button';
+          more.className = 'shrink-0 text-[8px] sm:text-[9px] font-extrabold text-rose-600 hover:text-rose-800';
+          more.textContent = '+' + (items.length - 1);
+          more.title = items.length - 1 + ' more important date' + (items.length > 2 ? 's' : '');
+          more.setAttribute('aria-label', 'View ' + (items.length - 1) + ' more important dates');
+          more.addEventListener('click', event => {
+            event.stopPropagation();
+            showMoreImportantDates(dateKey);
+          });
+          slot.appendChild(more);
         }
-        dayButton.appendChild(preview);
       });
 
       // Work deadlines are shown on the calendar independently from Today at Work.
