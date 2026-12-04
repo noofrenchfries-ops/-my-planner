@@ -1472,6 +1472,15 @@
           </div>
         </div>
 
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+          <input id="fin-history-search" type="search" oninput="renderFinanceTracker()" placeholder="🔍 ค้นหาจากรายละเอียดหรือจำนวนเงิน..."
+            class="w-full min-w-0 px-3 py-2.5 text-xs bg-cream rounded-xl border border-stone-200 focus:bg-white focus:outline-none focus:border-sage-500">
+          <select id="fin-history-category" onchange="renderFinanceTracker()"
+            class="w-full min-w-0 px-3 py-2.5 text-xs bg-cream rounded-xl border border-stone-200 focus:bg-white focus:outline-none focus:border-sage-500">
+            <option value="">ทุก Category</option>
+          </select>
+        </div>
+
         <div id="fin-transactions-list" class="mt-4 space-y-2.5 max-h-[620px] overflow-y-auto pr-1">
           <!-- Rendered by JS -->
         </div>
@@ -1490,6 +1499,44 @@
     </section>
 
 </main>
+
+  <!-- FINANCE TRANSACTION EDIT MODAL -->
+  <div id="finance-transaction-edit-modal" class="hidden fixed inset-0 z-[96] bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-stone-100 animate-modal max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-3 pb-3 border-b border-stone-100">
+        <div><p class="text-[10px] font-bold text-sage-600 uppercase tracking-wider">Finance</p><h3 class="text-base font-extrabold text-stone-800">✏️ Edit Transaction</h3></div>
+        <button type="button" onclick="closeModal('finance-transaction-edit-modal')" class="w-8 h-8 rounded-xl bg-stone-100 text-stone-500">×</button>
+      </div>
+      <form onsubmit="saveFinanceTransactionEdit(event)" class="mt-4 space-y-3">
+        <input type="hidden" id="fin-edit-id">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="fin-edit-type-expense" onclick="setFinanceEditType('expense')" class="py-2 rounded-xl text-xs font-bold">💸 Expense</button>
+          <button type="button" id="fin-edit-type-income" onclick="setFinanceEditType('income')" class="py-2 rounded-xl text-xs font-bold">💰 Income</button>
+        </div>
+        <div><label class="block text-xs font-bold text-stone-700 mb-1">Amount (THB) *</label><input id="fin-edit-amount" type="number" min="0.01" step="any" required class="w-full px-3.5 py-2.5 text-sm bg-cream rounded-xl border border-stone-200"></div>
+        <div><label class="block text-xs font-bold text-stone-700 mb-1">Transaction Date *</label><input id="fin-edit-date" type="date" required class="w-full px-3.5 py-2.5 text-sm bg-cream rounded-xl border border-stone-200"></div>
+        <div><label class="block text-xs font-bold text-stone-700 mb-1">Category *</label><select id="fin-edit-category" required class="w-full px-3.5 py-2.5 text-sm bg-cream rounded-xl border border-stone-200"></select></div>
+        <div><label class="block text-xs font-bold text-stone-700 mb-1">Payment Method *</label><select id="fin-edit-payment" required class="w-full px-3.5 py-2.5 text-sm bg-cream rounded-xl border border-stone-200"></select></div>
+        <div><label class="block text-xs font-bold text-stone-700 mb-1">Additional Note *</label><input id="fin-edit-note" type="text" maxlength="160" required class="w-full px-3.5 py-2.5 text-sm bg-cream rounded-xl border border-stone-200"></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('finance-transaction-edit-modal')" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-stone-600 bg-stone-100">ยกเลิก</button>
+          <button type="submit" class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-sage-600">บันทึกการแก้ไข</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FINANCE TRANSACTION DELETE CONFIRM -->
+  <div id="finance-transaction-delete-modal" class="hidden fixed inset-0 z-[97] bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-stone-100 animate-modal">
+      <div class="text-2xl mb-2">🗑️</div><h3 class="text-base font-extrabold text-stone-800">ลบ Transaction นี้?</h3>
+      <p id="fin-delete-description" class="text-xs text-stone-500 mt-2 leading-relaxed"></p>
+      <div class="flex justify-end gap-2 mt-5">
+        <button type="button" onclick="closeModal('finance-transaction-delete-modal')" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-stone-100 text-stone-600">ยกเลิก</button>
+        <button type="button" onclick="confirmDeleteFinanceTransaction()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-rose-500 text-white">ยืนยันลบ</button>
+      </div>
+    </div>
+  </div>
 
   <!-- FINANCE PAYMENT METHOD MODAL -->
   <div id="finance-payment-method-modal" class="hidden fixed inset-0 z-[95] bg-stone-900/35 backdrop-blur-sm flex items-center justify-center p-4">
@@ -4244,9 +4291,76 @@
       showToast(financeEntryType === 'income' ? '💰 Income saved!' : '💸 Expense saved!');
     }
 
-    function deleteFinanceTransaction(id) {
-      store.transactions = store.transactions.filter(t => t.id !== id);
+    function openFinanceTransactionEdit(id) {
+      const tx = (store.transactions || []).find(item => item.id === id);
+      if (!tx) return;
+      document.getElementById('fin-edit-id').value = tx.id;
+      document.getElementById('fin-edit-amount').value = tx.amount;
+      document.getElementById('fin-edit-date').value = tx.date || getTodayISO();
+      document.getElementById('fin-edit-note').value = tx.note || '';
+      setFinanceEditType(tx.type || 'expense');
+      renderFinancePaymentMethodSelect();
+      const payment = document.getElementById('fin-edit-payment');
+      const methods = ensureFinancePaymentMethods();
+      payment.innerHTML = '<option value="">เลือก Payment Method</option>' + methods.map(method => `<option value="${escapeHtml(method.id)}">${escapeHtml(method.name)}</option>`).join('');
+      payment.value = tx.paymentMethodId || '';
+      document.getElementById('fin-edit-category').value = tx.categoryId || '';
+      document.getElementById('finance-transaction-edit-modal').classList.remove('hidden');
+      document.getElementById('finance-transaction-edit-modal').classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function setFinanceEditType(type) {
+      const expense = document.getElementById('fin-edit-type-expense');
+      const income = document.getElementById('fin-edit-type-income');
+      expense.className = type === 'expense' ? 'py-2 rounded-xl text-xs font-bold bg-rose-500 text-white' : 'py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-600';
+      income.className = type === 'income' ? 'py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white' : 'py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-600';
+      document.getElementById('fin-edit-type-expense').dataset.selected = type === 'expense' ? 'true' : 'false';
+      document.getElementById('fin-edit-type-income').dataset.selected = type === 'income' ? 'true' : 'false';
+      const category = document.getElementById('fin-edit-category');
+      const previous = category.value;
+      const cats = FINANCE_CATEGORIES[type] || [];
+      category.innerHTML = '<option value="">เลือก Category</option>' + cats.map(cat => `<option value="${escapeHtml(cat.id)}">${cat.emoji} ${escapeHtml(cat.label)}</option>`).join('');
+      if (cats.some(cat => cat.id === previous)) category.value = previous;
+    }
+
+    function saveFinanceTransactionEdit(event) {
+      event.preventDefault();
+      const id = document.getElementById('fin-edit-id').value;
+      const tx = (store.transactions || []).find(item => item.id === id);
+      if (!tx) return;
+      const amount = Number(document.getElementById('fin-edit-amount').value);
+      const date = document.getElementById('fin-edit-date').value;
+      const categoryId = document.getElementById('fin-edit-category').value;
+      const paymentMethodId = document.getElementById('fin-edit-payment').value;
+      const note = document.getElementById('fin-edit-note').value.trim();
+      const type = document.getElementById('fin-edit-type-income').dataset.selected === 'true' ? 'income' : 'expense';
+      if (!(amount > 0) || !date || !categoryId || !paymentMethodId || !note) return;
+      Object.assign(tx, { amount, date, categoryId, paymentMethodId, note, type });
+      financeMonthStr = date.slice(0, 7);
       saveStore();
+      closeModal('finance-transaction-edit-modal');
+      renderFinanceTracker();
+      lucide.createIcons();
+      showToast('บันทึกการแก้ไขแล้ว');
+    }
+
+    let financeTransactionToDelete = null;
+    function deleteFinanceTransaction(id) {
+      const tx = (store.transactions || []).find(item => item.id === id);
+      if (!tx) return;
+      financeTransactionToDelete = id;
+      document.getElementById('fin-delete-description').textContent = `${tx.note || 'Transaction'} · ฿${formatTHB(tx.amount)} · ${tx.date}`;
+      document.getElementById('finance-transaction-delete-modal').classList.remove('hidden');
+      document.getElementById('finance-transaction-delete-modal').classList.add('flex');
+    }
+
+    function confirmDeleteFinanceTransaction() {
+      if (!financeTransactionToDelete) return;
+      store.transactions = (store.transactions || []).filter(t => t.id !== financeTransactionToDelete);
+      financeTransactionToDelete = null;
+      saveStore();
+      closeModal('finance-transaction-delete-modal');
       renderFinanceTracker();
       lucide.createIcons();
       showToast('Deleted successfully');
@@ -4350,6 +4464,15 @@
       renderFinanceFixedBudget();
       renderFinancePaymentMethodSelect();
 
+      // Populate category filter while preserving the current selection.
+      const categoryFilter = document.getElementById('fin-history-category');
+      if (categoryFilter) {
+        const selectedCategory = categoryFilter.value;
+        const allCategories = [...(FINANCE_CATEGORIES.expense || []), ...(FINANCE_CATEGORIES.income || [])];
+        categoryFilter.innerHTML = '<option value="">ทุก Category</option>' + allCategories.map(cat => `<option value="${escapeHtml(cat.id)}">${cat.emoji} ${escapeHtml(cat.label)}</option>`).join('');
+        categoryFilter.value = selectedCategory;
+      }
+
       // Filter transactions for the selected month
       const monthTx = (store.transactions || []).filter(t => t.date && t.date.startsWith(financeMonthStr));
 
@@ -4414,8 +4537,17 @@
       });
 
       // Filter & Sort History List (Newest date first)
+      const searchTerm = (document.getElementById('fin-history-search')?.value || '').trim().toLowerCase();
+      const categoryTerm = document.getElementById('fin-history-category')?.value || '';
       const filteredTx = monthTx
         .filter(t => financeFilter === 'all' || t.type === financeFilter)
+        .filter(t => !categoryTerm || t.categoryId === categoryTerm)
+        .filter(t => {
+          if (!searchTerm) return true;
+          const cat = [...(FINANCE_CATEGORIES.expense || []), ...(FINANCE_CATEGORIES.income || [])].find(x => x.id === t.categoryId);
+          const method = (store.financePaymentMethods || []).find(x => x.id === t.paymentMethodId);
+          return [t.note, t.amount, t.date, cat?.label, method?.name].some(value => String(value || '').toLowerCase().includes(searchTerm));
+        })
         .sort((a, b) => b.date.localeCompare(a.date));
 
       document.getElementById('fin-history-count').textContent = `Showing ${filteredTx.length} of ${monthTx.length} transactions this month`;
@@ -4467,12 +4599,12 @@
               }">
                 ${isIncome ? '+' : '-'}฿${formatTHB(tx.amount)}
               </span>
-              <button
-                type="button"
-                onclick="deleteFinanceTransaction('${tx.id}')"
-                title="Delete transaction"
-                class="p-1.5 rounded-lg text-stone-300 hover:text-rose-600 hover:bg-rose-50 opacity-70 sm:opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
-              >
+              <button type="button" onclick="openFinanceTransactionEdit('${tx.id}')" title="Edit transaction"
+                class="p-1.5 rounded-lg text-stone-400 hover:text-sage-700 hover:bg-sage-50 cursor-pointer" aria-label="Edit transaction">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </button>
+              <button type="button" onclick="deleteFinanceTransaction('${tx.id}')" title="Delete transaction"
+                class="p-1.5 rounded-lg text-stone-300 hover:text-rose-600 hover:bg-rose-50 cursor-pointer" aria-label="Delete transaction">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
             </div>
@@ -5415,7 +5547,7 @@
     }
 
     window.addEventListener('click', (e) => {
-      ['timeblock-modal', 'surprise-modal', 'content-edit-modal', 'someday-add-modal', 'reset-confirm-modal', 'auth-modal', 'work-task-modal', 'work-routine-modal'].forEach(id => {
+      ['timeblock-modal', 'surprise-modal', 'content-edit-modal', 'someday-add-modal', 'finance-transaction-edit-modal', 'finance-transaction-delete-modal', 'reset-confirm-modal', 'auth-modal', 'work-task-modal', 'work-routine-modal'].forEach(id => {
         if (e.target === document.getElementById(id)) closeModal(id);
       });
     });
