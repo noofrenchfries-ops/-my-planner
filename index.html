@@ -2528,7 +2528,7 @@
       const recurringFields = document.getElementById('finance-fixed-recurring-fields');
       recurringFields.classList.toggle('hidden', group !== 'living');
       const categoryField = document.getElementById('finance-fixed-category-field');
-      categoryField.classList.toggle('hidden', group === 'personal');
+      categoryField.classList.toggle('hidden', false);
       const categorySelect = document.getElementById('finance-fixed-category');
       categorySelect.innerHTML = '<option value="">เลือก Category</option>' + (FINANCE_CATEGORIES.expense || []).map(cat => `<option value="${escapeHtml(cat.id)}">${cat.emoji} ${escapeHtml(cat.label)}</option>`).join('');
       categorySelect.value = item?.categoryId || '';
