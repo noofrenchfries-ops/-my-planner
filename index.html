@@ -2421,6 +2421,46 @@
         });
       });
 
+      // One-time migration: fold the former standalone recurring bills into Budget Plan items.
+      if (!store.financeRecurringBillsMigratedToBudgetV1) {
+        const legacyBills = Array.isArray(store.financeRecurringBills) ? store.financeRecurringBills : [];
+        legacyBills.forEach(bill => {
+          const linkedGroup = bill.budgetGroup && plan.items[bill.budgetGroup] ? bill.budgetGroup : '';
+          let targetGroup = linkedGroup;
+          let target = linkedGroup
+            ? plan.items[linkedGroup].find(item => item.id === bill.budgetItemId)
+            : null;
+          if (!target) {
+            for (const group of Object.keys(FINANCE_FIXED_BUDGET)) {
+              const found = plan.items[group].find(item =>
+                item.label?.trim().toLocaleLowerCase() === String(bill.name || '').trim().toLocaleLowerCase()
+              );
+              if (found) { target = found; targetGroup = group; break; }
+            }
+          }
+          if (!target) {
+            targetGroup = 'living';
+            const id = 'migrated_' + String(bill.id || Date.now()).replace(/[^a-zA-Z0-9_-]/g, '');
+            target = { id, emoji: '💸', label: bill.name || 'รายจ่ายประจำ' };
+            plan.items.living.push(target);
+            if (!plan.living || typeof plan.living !== 'object') plan.living = {};
+            plan.living[id] = Number(bill.amount || 0);
+          } else if (!(Number(plan[targetGroup]?.[target.id]) > 0)) {
+            plan[targetGroup][target.id] = Number(bill.amount || 0);
+          }
+          target.dueDay = Number(bill.day || 1);
+          target.categoryId = bill.categoryId || target.categoryId || '';
+          target.paymentMethodId = bill.paymentMethodId || target.paymentMethodId || '';
+          target.paidMonths = Array.isArray(target.paidMonths) ? target.paidMonths : [];
+          (bill.paidMonths || []).forEach(month => {
+            if (!target.paidMonths.includes(month)) target.paidMonths.push(month);
+          });
+        });
+        store.financeRecurringBillsMigratedToBudgetV1 = true;
+        delete store.financeRecurringBills;
+        saveStore();
+      }
+
       return plan;
     }
 
