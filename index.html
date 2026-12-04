@@ -4646,6 +4646,42 @@
         <p class="mt-3 text-[11px] text-stone-600 leading-relaxed">${patternSummary}</p>
       </div>`);
 
+      // Monthly Financial Summary: a compact month-end recap based on actual transactions.
+      const summaryMonthLabel = new Date(year, month - 1, 1).toLocaleDateString('th-TH', { month: 'long', year: 'numeric' });
+      const incomeTxCount = (monthTx || []).filter(tx => tx.type === 'income').length;
+      const expenseTxCount = (monthTx || []).filter(tx => tx.type === 'expense').length;
+      const budgetStatusLine = budgetChecks.length === 0
+        ? 'ยังไม่มีงบแยกหมวดหมู่สำหรับเปรียบเทียบ'
+        : overBudget.length > 0
+          ? `เกินงบ ${overBudget.length} หมวด`
+          : nearBudget.length > 0
+            ? `มี ${nearBudget.length} หมวดใกล้เต็มงบ`
+            : 'ทุกหมวดอยู่ในงบที่กำหนด';
+      const monthVerdict = totalIncome === 0 && totalExpense === 0
+        ? 'ยังไม่มี Transaction ในเดือนนี้ เริ่มบันทึกเพื่อสร้างสรุปประจำเดือนได้เลย'
+        : netBalance < 0
+          ? `เดือนนี้รายจ่ายมากกว่ารายรับ ${formatTHB(Math.abs(netBalance))} บาท ควรทบทวนรายจ่ายก่อนวางแผนเดือนถัดไป`
+          : netBalance === 0
+            ? 'รายรับและรายจ่ายเท่ากันพอดี เดือนถัดไปอาจตั้งเป้าเหลือเงินสำรองเพิ่มขึ้น'
+            : `เดือนนี้มีเงินเหลือสุทธิ ${formatTHB(netBalance)} บาท ลองจัดสรรส่วนหนึ่งเป็นเงินออมหรือเงินสำรอง`;
+      cards.push(`<div class="rounded-xl bg-white border border-stone-200/80 p-4 md:col-span-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div><p class="text-xs font-bold text-stone-700">🗓️ Monthly Financial Summary</p><p class="text-[10px] text-stone-400 mt-0.5">${summaryMonthLabel} · สรุปจาก Transactions จริง</p></div>
+          <span class="px-2 py-1 rounded-full text-[10px] font-bold ${netBalance < 0 ? 'bg-rose-100 text-rose-700' : netBalance > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-stone-100 text-stone-600'}">${netBalance < 0 ? 'ติดลบ' : netBalance > 0 ? 'คงเหลือ' : 'สมดุล'}</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="rounded-xl bg-stone-50 p-3"><p class="text-[10px] text-stone-500">รายรับ</p><p class="text-sm font-extrabold text-emerald-700">฿${formatTHB(totalIncome)}</p><p class="text-[10px] text-stone-400">${incomeTxCount} รายการ</p></div>
+          <div class="rounded-xl bg-stone-50 p-3"><p class="text-[10px] text-stone-500">รายจ่าย</p><p class="text-sm font-extrabold text-rose-600">฿${formatTHB(totalExpense)}</p><p class="text-[10px] text-stone-400">${expenseTxCount} รายการ</p></div>
+          <div class="rounded-xl bg-stone-50 p-3"><p class="text-[10px] text-stone-500">เงินเหลือสุทธิ</p><p class="text-sm font-extrabold ${netBalance < 0 ? 'text-rose-700' : 'text-stone-800'}">${netBalance < 0 ? '-' : ''}฿${formatTHB(Math.abs(netBalance))}</p><p class="text-[10px] text-stone-400">รายรับ − รายจ่าย</p></div>
+          <div class="rounded-xl bg-stone-50 p-3"><p class="text-[10px] text-stone-500">หมวดใช้จ่ายสูงสุด</p><p class="text-sm font-extrabold text-stone-800 truncate">${topCat ? topMeta.emoji + ' ' + escapeHtml(topMeta.label) : '—'}</p><p class="text-[10px] text-stone-400">${topCat ? '฿' + formatTHB(topCat[1]) : 'ยังไม่มีข้อมูล'}</p></div>
+        </div>
+        <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="rounded-xl bg-cream/70 p-3"><p class="text-[10px] font-bold text-stone-600 mb-1">เปรียบเทียบเดือนก่อน</p><p class="text-xs text-stone-700 leading-relaxed">${compareText.replace(/<[^>]*>/g, '')}</p></div>
+          <div class="rounded-xl bg-cream/70 p-3"><p class="text-[10px] font-bold text-stone-600 mb-1">สถานะงบประมาณ</p><p class="text-xs text-stone-700 leading-relaxed">${budgetStatusLine}</p></div>
+        </div>
+        <p class="mt-3 text-xs text-stone-600 leading-relaxed">💬 ${monthVerdict}</p>
+      </div>`);
+
       // Thai money summary
       let summaryText;
       if (totalIncome === 0 && totalExpense === 0) {
