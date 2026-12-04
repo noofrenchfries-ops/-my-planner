@@ -461,10 +461,18 @@
     justify-content:flex-end;
     gap:12px;
     min-width:0;
+    flex-wrap:nowrap;
   }
-  #view-tab-finance .finance-monthly-budget-summary > div{
+  #view-tab-finance .finance-monthly-budget-total{
+    display:flex;
+    align-items:baseline;
+    justify-content:flex-end;
+    gap:8px;
     min-width:0;
-    text-align:right;
+    white-space:nowrap;
+  }
+  #view-tab-finance .finance-monthly-budget-total p{
+    margin:0;
   }
   #view-tab-finance #finance-monthly-budget-toggle{
     display:flex;
@@ -474,29 +482,50 @@
     height:28px;
     flex-shrink:0;
   }
-  #finance-fixed-group-living .finance-budget-item-row > div.w-full{
-    display:flex !important;
-    flex-wrap:wrap;
-    align-items:center !important;
-    justify-content:flex-start !important;
-    gap:8px 10px;
-    padding-left:42px !important;
+  #finance-fixed-group-living .finance-budget-item-row{
+    flex-wrap:nowrap !important;
+    gap:8px !important;
   }
-  #finance-fixed-group-living .finance-budget-item-row > div.w-full > span:first-child{
+  #finance-fixed-group-living .finance-budget-item-row > .finance-budget-item-name{
+    flex:0 1 auto !important;
+    max-width:22%;
+  }
+  #finance-fixed-group-living .finance-budget-item-meta{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex:1 1 auto;
     min-width:0;
-    margin-right:2px;
+    white-space:nowrap;
   }
-  #finance-fixed-group-living .finance-budget-item-row > div.w-full > span:last-child,
-  #finance-fixed-group-living .finance-budget-item-row > div.w-full > button{
-    margin-left:0;
+  #finance-fixed-group-living .finance-budget-due-date{
+    color:#756B75;
+    font-size:13px;
+    line-height:1.4;
+  }
+  @media (max-width:900px){
+    #finance-fixed-group-living .finance-budget-item-row{
+      flex-wrap:wrap !important;
+    }
+    #finance-fixed-group-living .finance-budget-item-row > .finance-budget-item-name{
+      flex:1 1 90px !important;
+      max-width:none;
+    }
+    #finance-fixed-group-living .finance-budget-item-meta{
+      order:3;
+      flex:1 0 100%;
+      padding-left:42px;
+    }
   }
   @media (max-width:640px){
     #view-tab-finance .finance-monthly-budget-summary{
       gap:8px;
+      flex-wrap:wrap;
     }
-    #finance-fixed-group-living .finance-budget-item-row > div.w-full{
-      gap:6px 8px;
-      padding-left:42px !important;
+    #view-tab-finance .finance-monthly-budget-total{
+      flex-wrap:wrap;
+      gap:4px 8px;
+      white-space:normal;
     }
   }
 
@@ -1354,10 +1383,10 @@
         </div>
         <div class="finance-monthly-budget-summary">
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[9px] font-bold">🔄 เชื่อมทุกเดือน</span>
-          <div class="text-right">
+          <div class="finance-monthly-budget-total">
             <p class="text-[10px] font-semibold text-stone-400">จัดสรรเงินรวมต่อเดือน</p>
             <p id="finance-fixed-total" class="text-lg font-extrabold text-stone-800">฿0</p>
-            <p id="finance-fixed-total-note" class="text-[10px] text-stone-400 mt-0.5">งบรายจ่าย ฿0 · เงินออม ฿0</p>
+            <p id="finance-fixed-total-note" class="text-[10px] text-stone-400">งบรายจ่าย ฿0 · เงินออม ฿0</p>
           </div>
           <button type="button" id="finance-monthly-budget-toggle" onclick="toggleFinanceMonthlyBudget()" aria-expanded="true" aria-controls="finance-monthly-budget-content" aria-label="พับหรือขยาย Monthly Budget Plan" class="shrink-0 text-stone-400 text-sm" title="พับหรือขยาย Monthly Budget Plan">
             <span id="finance-monthly-budget-toggle-icon" aria-hidden="true">⌃</span>
@@ -2856,7 +2885,8 @@
             return `
               <div class="finance-budget-item-row flex flex-wrap items-center gap-2 p-2.5 rounded-xl border border-stone-200/80 bg-stone-50/60">
                 <div class="w-7 h-7 rounded-lg bg-white flex items-center justify-center text-sm shrink-0">${item.emoji}</div>
-                <span class="text-[10px] sm:text-[11px] font-semibold text-stone-700 flex-1 min-w-0 truncate" title="${item.label}">${item.label}</span>
+                <span class="text-[10px] sm:text-[11px] font-semibold text-stone-700 min-w-0 truncate finance-budget-item-name" title="${item.label}">${item.label}</span>
+                ${isRecurring ? `<div class="finance-budget-item-meta"><span class="finance-budget-due-date">ครบกำหนดวันที่ ${dueDay}</span>${paid ? '<span class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-[10px] font-bold">✓ จ่ายแล้ว</span>' : `<button type="button" onclick="window.markFinanceBudgetItemPaid('${item.id}')" class="px-3 py-1.5 rounded-lg bg-sage-600 text-white text-[10px] font-bold">ยืนยันว่าจ่ายแล้ว</button>`}</div>` : ''}
 
                 <div class="relative w-[82px] shrink-0">
                   <span class="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-stone-400">฿</span>
@@ -2872,7 +2902,7 @@
                   <button type="button" class="finance-budget-item-action" onclick="window.openFinanceFixedItemModal('${group}','${item.id}')" title="แก้ไข">✏️</button>
                   <button type="button" class="finance-budget-item-action" onclick="window.deleteFinanceFixedItemByRow('${group}','${item.id}')" title="ลบ">🗑️</button>
                 </div>
-                ${isRecurring ? `<div class="w-full flex flex-wrap items-center justify-between gap-2 pt-1 pl-9"><span class="text-[10px] text-stone-400">ครบกำหนดวันที่ ${dueDay}</span>${paid ? '<span class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-[10px] font-bold">✓ จ่ายแล้ว</span>' : `<button type="button" onclick="window.markFinanceBudgetItemPaid('${item.id}')" class="px-3 py-1.5 rounded-lg bg-sage-600 text-white text-[10px] font-bold">ยืนยันว่าจ่ายแล้ว</button>`}</div>` : ''}
+
               </div>
             `;
           }).join('');
