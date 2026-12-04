@@ -178,7 +178,7 @@
   #monthly-calendar{
     gap:8px !important;
   }
-  #monthly-calendar > div,
+  #monthly-calendar > div:not(.monthly-calendar-weekday),
   #monthly-calendar > button{
     min-height:82px !important;
   }
@@ -202,7 +202,7 @@
     #monthly-calendar{
       gap:6px !important;
     }
-    #monthly-calendar > div,
+    #monthly-calendar > div:not(.monthly-calendar-weekday),
     #monthly-calendar > button{
       min-height:58px !important;
     }
@@ -6992,7 +6992,7 @@
       const todayKey = formatISO(today);
 
       let html = weekdays.map((d, idx) => `
-        <div class="text-center text-[10px] sm:text-[11px] font-bold py-1 ${idx === 5 ? 'text-blue-400' : idx === 6 ? 'text-rose-400' : 'text-stone-400'}">${d}</div>
+        <div class="monthly-calendar-weekday text-center text-[11px] sm:text-xs font-extrabold py-1 ${idx === 5 ? 'text-blue-700' : idx === 6 ? 'text-rose-700' : 'text-stone-600'}">${d}</div>
       `).join('');
 
       for (let i = 0; i < startOffset; i++) {
@@ -7020,7 +7020,7 @@
             class="min-h-[58px] sm:min-h-[72px] rounded-xl border text-left p-2 transition-all cursor-pointer ${stateClass}">
             <div class="flex items-center justify-between gap-1 min-w-0">
               <div class="flex items-center gap-1.5 min-w-0 flex-1">
-                <span class="monthly-calendar-day-number text-xs sm:text-sm font-extrabold shrink-0 ${isToday || isSelected ? 'text-sage-700' : 'text-stone-700'}">${day}</span>
+                <span class="monthly-calendar-day-number text-sm sm:text-base font-extrabold shrink-0 ${isToday || isSelected ? 'text-sage-800' : 'text-stone-800'}">${day}</span>
                 <span class="monthly-important-date-slot flex flex-1 items-center gap-1 min-w-0"></span>
               </div>
               ${isToday ? '<span class="hidden sm:inline text-[8px] sm:text-[9px] font-bold text-sage-600 shrink-0">Today</span><span class="sm:hidden w-1.5 h-1.5 rounded-full bg-sage-500 shrink-0"></span>' : ''}
@@ -7048,7 +7048,7 @@
         const first = items[0];
         const chip = document.createElement('button');
         chip.type = 'button';
-        chip.className = 'monthly-important-date-item flex-1 min-w-0 truncate rounded-md bg-white/75 px-1 py-0.5 text-[8px] sm:text-[9px] leading-tight font-bold text-rose-700 hover:bg-white';
+        chip.className = 'monthly-important-date-item flex-1 min-w-0 truncate rounded-md bg-white/85 px-1.5 py-0.5 text-[10px] sm:text-xs leading-tight font-extrabold text-left text-rose-900 hover:bg-white';
         chip.textContent = '🎉 ' + first.title;
         chip.title = first.title + (first.notes ? ' — ' + first.notes : '');
         chip.setAttribute('aria-label', 'View important date: ' + first.title);
