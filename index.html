@@ -1294,8 +1294,8 @@
           </label>
         </div>
         <div id="finance-fixed-category-field" class="mt-4">
-          <label class="block text-[11px] font-bold text-stone-600">Expense Category<select id="finance-fixed-category" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-sm"></select></label>
-          <p class="mt-1 text-[10px] text-stone-400">ใช้จับคู่กับรายจ่ายจริงใน Budget Alert</p>
+          <label class="block text-[11px] font-bold text-stone-600"><span id="finance-fixed-category-label">Expense Category</span><select id="finance-fixed-category" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-sm"></select></label>
+          <p id="finance-fixed-category-hint" class="mt-1 text-[10px] text-stone-400">ใช้จับคู่กับรายจ่ายจริงใน Budget Alert</p>
         </div>
         <div id="finance-fixed-recurring-fields" class="hidden mt-3 p-3 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
           <p class="text-xs font-extrabold text-stone-700">🔁 ข้อมูลรายจ่ายประจำ</p>
@@ -2532,6 +2532,15 @@
       const categorySelect = document.getElementById('finance-fixed-category');
       categorySelect.innerHTML = '<option value="">เลือก Category</option>' + (FINANCE_CATEGORIES.expense || []).map(cat => `<option value="${escapeHtml(cat.id)}">${cat.emoji} ${escapeHtml(cat.label)}</option>`).join('');
       categorySelect.value = item?.categoryId || '';
+      const categoryLabel = document.getElementById('finance-fixed-category-label');
+      const categoryHint = document.getElementById('finance-fixed-category-hint');
+      if (group === 'personal') {
+        categoryLabel.textContent = 'Expense Category (ไม่บังคับ)';
+        categoryHint.textContent = 'เลือก Category หากเป็นงบรายจ่าย / เว้นว่างหากเป็นเงินออมหรือเงินลงทุน ซึ่งจะไม่ถูกรวมใน Budget Alert';
+      } else {
+        categoryLabel.textContent = 'Expense Category';
+        categoryHint.textContent = 'ใช้จับคู่กับรายจ่ายจริงใน Budget Alert';
+      }
       if (group === 'living') {
         document.getElementById('finance-fixed-due-day').value = item?.dueDay || 1;
         const paymentSelect = document.getElementById('finance-fixed-payment');
@@ -2587,6 +2596,10 @@
           item.emoji = emoji;
           item.label = label;
           Object.assign(item, recurringData);
+          if (group === 'personal') {
+            if (categoryId) item.categoryId = categoryId;
+            else delete item.categoryId;
+          }
         }
       } else {
         const newId = `custom_${Date.now()}_${Math.random().toString(36).slice(2,7)}`;
