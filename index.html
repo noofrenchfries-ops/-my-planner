@@ -1676,15 +1676,27 @@
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
           <h3 class="text-sm font-extrabold text-stone-800">🧭 Financial Recovery</h3>
-          <p class="text-[11px] text-stone-500 mt-0.5">ดูภาพรวมกระแสเงินสด ภาระหนี้ และรายการที่ใกล้ถึงกำหนด</p>
+          <p class="text-[11px] text-stone-500 mt-0.5">ภาพรวมรายรับ รายจ่าย ภาระหนี้ และแนวโน้มการเงิน</p>
         </div>
         <span id="recovery-status" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-stone-100 text-stone-600">กำลังประมวลผล</span>
       </div>
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
-        <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">Cash Flow เดือนนี้</p><p id="recovery-cashflow" class="text-base sm:text-lg font-extrabold text-stone-800 mt-1">฿0</p><p id="recovery-cashflow-note" class="text-[10px] text-stone-400 mt-1">รายรับ - รายจ่ายจริง</p></div>
+        <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">รายรับจริง เดือนนี้</p><p id="recovery-income" class="text-base sm:text-lg font-extrabold text-emerald-700 mt-1">฿0</p><p class="text-[10px] text-stone-400 mt-1">รวมจาก Transactions</p></div>
+        <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">รายจ่ายจริง เดือนนี้</p><p id="recovery-expense" class="text-base sm:text-lg font-extrabold text-rose-700 mt-1">฿0</p><p class="text-[10px] text-stone-400 mt-1">รวมรายการชำระหนี้แล้ว</p></div>
+        <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">รายจ่ายประจำตามแผน</p><p id="recovery-recurring-planned" class="text-base sm:text-lg font-extrabold text-stone-800 mt-1">฿0</p><p id="recovery-recurring-actual" class="text-[10px] text-stone-400 mt-1">จ่ายจริงที่เชื่อมกับรายการ: ฿0</p></div>
         <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">หนี้คงเหลือทั้งหมด</p><p id="recovery-debt-total" class="text-base sm:text-lg font-extrabold text-stone-800 mt-1">฿0</p><p id="recovery-debt-count" class="text-[10px] text-stone-400 mt-1">0 รายการที่ยังค้าง</p></div>
-        <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">ยอดผ่อนต่อเดือน</p><p id="recovery-monthly-debt" class="text-base sm:text-lg font-extrabold text-stone-800 mt-1">฿0</p><p class="text-[10px] text-stone-400 mt-1">รวมยอดผ่อนหนี้ที่บันทึกไว้</p></div>
-        <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">รายการหนี้ใกล้ครบกำหนด</p><p id="recovery-upcoming-count" class="text-base sm:text-lg font-extrabold text-stone-800 mt-1">0</p><p id="recovery-upcoming-note" class="text-[10px] text-stone-400 mt-1">เดือนที่เลือก</p></div>
+        <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">ยอดผ่อนหนี้ตามแผน/เดือน</p><p id="recovery-monthly-debt" class="text-base sm:text-lg font-extrabold text-stone-800 mt-1">฿0</p><p class="text-[10px] text-stone-400 mt-1">จาก Debt Manager</p></div>
+        <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">ชำระหนี้จริง เดือนนี้</p><p id="recovery-debt-paid" class="text-base sm:text-lg font-extrabold text-stone-800 mt-1">฿0</p><p class="text-[10px] text-stone-400 mt-1">นับจาก Transactions ครั้งเดียว</p></div>
+        <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">Net Cash Flow เดือนนี้</p><p id="recovery-cashflow" class="text-base sm:text-lg font-extrabold text-stone-800 mt-1">฿0</p><p id="recovery-cashflow-note" class="text-[10px] text-stone-400 mt-1">รายรับจริง - รายจ่ายจริง</p></div>
+        <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">หนี้ใกล้ครบกำหนด</p><p id="recovery-upcoming-count" class="text-base sm:text-lg font-extrabold text-stone-800 mt-1">0</p><p id="recovery-upcoming-note" class="text-[10px] text-stone-400 mt-1">เดือนที่เลือก</p></div>
+      </div>
+      <div class="mt-3 rounded-xl bg-white/80 border border-stone-100 p-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div><p class="text-[10px] font-bold text-stone-600">แนวโน้มการเงิน 6 เดือน</p><p id="recovery-trend-period" class="text-[9px] text-stone-400 mt-0.5"></p></div>
+          <div class="flex items-center gap-3 text-[9px] text-stone-500"><span><i class="inline-block w-2 h-2 rounded-sm bg-emerald-400 mr-1"></i>รายรับ</span><span><i class="inline-block w-2 h-2 rounded-sm bg-rose-300 mr-1"></i>รายจ่าย</span></div>
+        </div>
+        <div id="recovery-trend" class="grid grid-cols-3 sm:grid-cols-6 gap-2" aria-label="แนวโน้มรายรับ รายจ่าย และยอดชำระหนี้ย้อนหลังหกเดือน"></div>
+        <p class="text-[9px] text-stone-400 mt-2">Net Cash Flow คำนวณจาก Transactions โดยรวมการชำระหนี้ไว้ในรายจ่ายแล้ว ยอดหนี้คงเหลือเป็นยอดปัจจุบัน</p>
       </div>
       <div class="mt-3 rounded-xl bg-white/80 border border-stone-100 p-3">
         <div class="flex items-center justify-between gap-2 mb-2">
@@ -1701,11 +1713,9 @@
       </div>
       <div class="flex flex-wrap gap-2 mt-3">
         <button type="button" onclick="openDebtManager()" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-[10px] font-bold text-stone-600 hover:bg-stone-50">เปิด Debt Manager ↗</button>
-        <span class="self-center text-[10px] text-stone-400">ตัวเลขคำนวณจาก Transactions และ Debt Manager ที่บันทึกไว้</span>
+        <span class="self-center text-[10px] text-stone-400">คำนวณอัตโนมัติจาก Transactions, งบรายจ่ายประจำ และ Debt Manager</span>
       </div>
     </section>
-
-
 
     <!-- Financial Goals: collapsed by default while focusing on recovery -->
     <details class="bg-white rounded-2xl border border-stone-200/80 shadow-card p-4 sm:p-5">
@@ -5320,11 +5330,24 @@
     }
 
     function renderFinancialRecovery(monthTx, totalIncome, totalExpense) {
+      const transactions = Array.isArray(store.transactions) ? store.transactions : [];
       const debts = Array.isArray(store.debts) ? store.debts : [];
       const active = debts.filter(debt => Number(debt.balance || 0) > 0);
       const debtTotal = active.reduce((sum, debt) => sum + Number(debt.balance || 0), 0);
-      const monthlyDebt = active.reduce((sum, debt) => sum + Number(debt.monthlyPayment || 0), 0);
+      const monthlyDebt = active.reduce((sum, debt) => sum + Math.min(Number(debt.monthlyPayment || 0), Number(debt.balance || 0)), 0);
+      const debtPaidThisMonth = monthTx
+        .filter(tx => tx.type === 'expense' && tx.categoryId === 'debt')
+        .reduce((sum, tx) => sum + Math.max(0, Number(tx.amount || 0)), 0);
       const cashFlow = Number(totalIncome || 0) - Number(totalExpense || 0);
+      const plan = ensureFinanceFixedPlan();
+      const livingItems = Array.isArray(plan.items?.living) ? plan.items.living : [];
+      const livingItemIds = new Set(livingItems.map(item => item.id));
+      const recurringPlanned = livingItems.reduce((sum, item) =>
+        sum + Math.max(0, Number(plan.living?.[item.id] || 0)), 0);
+      const recurringActual = monthTx
+        .filter(tx => tx.type === 'expense' && livingItemIds.has(tx.financeBudgetItemId))
+        .reduce((sum, tx) => sum + Math.max(0, Number(tx.amount || 0)), 0);
+
       const [year, month] = financeMonthStr.split('-').map(Number);
       const daysInMonth = new Date(year, month, 0).getDate();
       const today = new Date();
@@ -5336,37 +5359,97 @@
         const dueDate = Math.min(dueDay, daysInMonth);
         return isCurrentMonth ? dueDate >= todayDay : true;
       }).sort((a,b) => Number(a.dueDay || 32) - Number(b.dueDay || 32));
-      const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+      const setText = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+      };
+
+      setText('recovery-income', '฿' + formatTHB(Number(totalIncome || 0)));
+      setText('recovery-expense', '฿' + formatTHB(Number(totalExpense || 0)));
+      setText('recovery-recurring-planned', '฿' + formatTHB(recurringPlanned));
+      setText('recovery-recurring-actual', 'จ่ายจริงที่เชื่อมกับรายการ: ฿' + formatTHB(recurringActual));
       setText('recovery-cashflow', (cashFlow < 0 ? '- ' : '') + '฿' + formatTHB(Math.abs(cashFlow)));
       setText('recovery-debt-total', '฿' + formatTHB(debtTotal));
       setText('recovery-debt-count', active.length + ' รายการที่ยังค้าง');
       setText('recovery-monthly-debt', '฿' + formatTHB(monthlyDebt));
+      setText('recovery-debt-paid', '฿' + formatTHB(debtPaidThisMonth));
       setText('recovery-upcoming-count', String(upcoming.length));
       setText('recovery-upcoming-note', 'เดือนที่เลือก');
+
+      const trendMonths = [];
+      let trendMax = 0;
+      for (let offset = 5; offset >= 0; offset--) {
+        const date = new Date(year, month - 1 - offset, 1);
+        const monthKey = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
+        const monthTransactions = transactions.filter(tx => tx.date && tx.date.startsWith(monthKey));
+        const income = monthTransactions.filter(tx => tx.type === 'income')
+          .reduce((sum, tx) => sum + Math.max(0, Number(tx.amount || 0)), 0);
+        const expense = monthTransactions.filter(tx => tx.type === 'expense')
+          .reduce((sum, tx) => sum + Math.max(0, Number(tx.amount || 0)), 0);
+        const debtPaid = monthTransactions.filter(tx => tx.type === 'expense' && tx.categoryId === 'debt')
+          .reduce((sum, tx) => sum + Math.max(0, Number(tx.amount || 0)), 0);
+        trendMax = Math.max(trendMax, income, expense);
+        trendMonths.push({
+          date,
+          income,
+          expense,
+          debtPaid,
+          net: income - expense
+        });
+      }
+
+      const trendPeriod = document.getElementById('recovery-trend-period');
+      if (trendPeriod) {
+        const first = trendMonths[0].date;
+        const last = trendMonths[trendMonths.length - 1].date;
+        trendPeriod.textContent = new Intl.DateTimeFormat('th-TH', { month: 'short', year: 'numeric' }).format(first) +
+          ' – ' + new Intl.DateTimeFormat('th-TH', { month: 'short', year: 'numeric' }).format(last);
+      }
+      const trendEl = document.getElementById('recovery-trend');
+      if (trendEl) {
+        const scale = trendMax || 1;
+        trendEl.innerHTML = trendMonths.map(item => {
+          const label = new Intl.DateTimeFormat('th-TH', { month: 'short' }).format(item.date);
+          const incomeHeight = item.income > 0 ? Math.max(4, item.income / scale * 100) : 0;
+          const expenseHeight = item.expense > 0 ? Math.max(4, item.expense / scale * 100) : 0;
+          const netColor = item.net < 0 ? 'text-rose-600' : item.net > 0 ? 'text-emerald-700' : 'text-stone-500';
+          return '<div class="rounded-lg bg-white/80 border border-stone-100 px-2 py-2 min-w-0">' +
+            '<div class="h-16 flex items-end justify-center gap-1" aria-label="รายรับ ฿' + formatTHB(item.income) + ', รายจ่าย ฿' + formatTHB(item.expense) + '">' +
+              '<div class="w-3 rounded-t bg-emerald-300" style="height:' + incomeHeight + '%" title="รายรับ ฿' + formatTHB(item.income) + '"></div>' +
+              '<div class="w-3 rounded-t bg-rose-300" style="height:' + expenseHeight + '%" title="รายจ่าย ฿' + formatTHB(item.expense) + '"></div>' +
+            '</div>' +
+            '<p class="text-center text-[9px] font-bold text-stone-500 mt-1">' + label + '</p>' +
+            '<p class="text-center text-[9px] font-extrabold ' + netColor + ' truncate" title="Net Cash Flow ฿' + formatTHB(item.net) + '">' +
+              (item.net < 0 ? '-฿' : '฿') + formatTHB(Math.abs(item.net)) +
+            '</p>' +
+            '<p class="text-center text-[8px] text-stone-400 truncate" title="ชำระหนี้ ฿' + formatTHB(item.debtPaid) + '">หนี้ ฿' + formatTHB(item.debtPaid) + '</p>' +
+          '</div>';
+        }).join('');
+      }
+
       const upcomingList = document.getElementById('recovery-upcoming-list');
       if (upcomingList) {
         upcomingList.innerHTML = upcoming.length
           ? upcoming.map(debt => {
               const dueDate = new Date(year, month - 1, Math.min(Number(debt.dueDay), daysInMonth));
               const dueLabel = dueDate.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
-              return `<div class="flex items-center justify-between gap-3 rounded-lg bg-stone-50 border border-stone-100 px-3 py-2">
-                <div class="min-w-0">
-                  <p class="text-[11px] font-bold text-stone-700 truncate">${escapeHtml(debt.emoji || '💳')} ${escapeHtml(debt.name || 'รายการหนี้')}</p>
-                  <p class="text-[10px] text-stone-400 mt-0.5">ครบกำหนด ${dueLabel}</p>
-                </div>
-                <div class="text-right shrink-0">
-                  <p class="text-[11px] font-bold text-stone-700">฿${formatTHB(Number(debt.monthlyPayment || 0))}</p>
-                  <p class="text-[9px] text-stone-400">ยอดผ่อน/เดือน</p>
-                </div>
-              </div>`;
+              return '<div class="flex items-center justify-between gap-3 rounded-lg bg-stone-50 border border-stone-100 px-3 py-2">' +
+                '<div class="min-w-0"><p class="text-[11px] font-bold text-stone-700 truncate">' +
+                  escapeHtml(debt.emoji || '💳') + ' ' + escapeHtml(debt.name || 'รายการหนี้') +
+                '</p><p class="text-[10px] text-stone-400 mt-0.5">ครบกำหนด ' + dueLabel + '</p></div>' +
+                '<div class="text-right shrink-0"><p class="text-[11px] font-bold text-stone-700">฿' +
+                  formatTHB(Math.min(Number(debt.monthlyPayment || 0), Number(debt.balance || 0))) +
+                '</p><p class="text-[9px] text-stone-400">ยอดผ่อน/เดือน</p></div></div>';
             }).join('')
           : '<p class="text-[10px] text-stone-400 py-1">ไม่มีรายการหนี้ที่ใกล้ครบกำหนดในเดือนนี้ หรือยังไม่ได้กำหนดวันชำระ</p>';
       }
+
       const status = document.getElementById('recovery-status');
       const guidance = document.getElementById('recovery-guidance');
       if (status) {
         status.textContent = cashFlow < 0 ? 'กระแสเงินสดติดลบ' : cashFlow === 0 ? 'รายรับเท่ารายจ่าย' : 'กระแสเงินสดเป็นบวก';
-        status.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold ' + (cashFlow < 0 ? 'bg-rose-100 text-rose-700' : cashFlow === 0 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700');
+        status.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold ' +
+          (cashFlow < 0 ? 'bg-rose-100 text-rose-700' : cashFlow === 0 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700');
       }
       if (guidance) {
         if (!monthTx.length) guidance.textContent = 'ยังไม่มี Transaction ในเดือนที่เลือก บันทึกรายรับและรายจ่ายเพื่อดู Cash Flow จริงได้ โดยยอดหนี้จะแสดงจาก Debt Manager';
