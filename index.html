@@ -1415,7 +1415,7 @@
       <div id="finance-monthly-budget-content" class="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div class="rounded-2xl border border-stone-200 bg-white p-3">
           <div class="flex items-start justify-between gap-2 pb-2 border-b border-stone-100">
-            <div><h3 class="text-xs sm:text-sm font-extrabold text-stone-800">🏠 Living & Monthly Expenses</h3><p class="text-[10px] text-stone-400 mt-1">ค่าจำเป็นและรายจ่ายประจำ</p></div>
+            <div><h3 class="text-xs sm:text-sm font-extrabold text-stone-800">🏠 Living & Monthly Expenses</h3><p class="text-[10px] text-stone-400 mt-1">ค่าจำเป็นและรายจ่ายประจำ</p><p class="text-[10px] text-sage-600 mt-1">กดยืนยันว่าจ่ายแล้ว ระบบจะเพิ่ม Transaction ให้อัตโนมัติ</p></div>
             <div class="flex items-center gap-2"><span id="finance-fixed-total-living" class="text-xs font-extrabold text-stone-800">รวม ฿0</span><button type="button" onclick="window.openFinanceFixedItemModal('living')" class="finance-budget-add-btn" title="เพิ่มรายการ">＋</button></div>
           </div>
           <div id="finance-fixed-group-living" class="space-y-1.5 mt-2.5"></div>
@@ -1493,8 +1493,8 @@
     <section class="mb-5 bg-stone-50/70 rounded-2xl border border-stone-200/80 shadow-soft p-4 sm:p-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
         <div>
-          <h2 class="text-base font-bold text-stone-800 flex items-center gap-2"><span>🚦</span><span>Budget Alert</span></h2>
-          <p class="text-xs text-stone-400 mt-1">ติดตามการใช้จ่ายจริงเทียบกับงบที่ตั้งไว้ใน Monthly Budget Plan</p>
+          <h2 class="text-base font-bold text-stone-800 flex items-center gap-2"><span>🚦</span><span>งบแยกตามหมวด</span></h2>
+          <p class="text-xs text-stone-400 mt-1">ดูรายจ่ายจริงเทียบกับงบของแต่ละหมวด</p>
         </div>
         <span class="text-[10px] text-stone-400">อัปเดตจาก Transactions ของเดือนที่เลือก</span>
       </div>
@@ -1660,48 +1660,42 @@
     <section class="bg-stone-50/70 rounded-2xl border border-stone-200/80 shadow-soft p-4 sm:p-5">
       <details>
         <summary class="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div><h2 class="text-base font-bold text-stone-800 flex items-center gap-2"><span>💰</span><span>Money Insights</span></h2><p class="text-xs text-stone-400 mt-1">วิเคราะห์รายละเอียดและรายงานประจำเดือน</p></div>
+          <div><h2 class="text-base font-bold text-stone-800 flex items-center gap-2"><span>💰</span><span>สรุปการใช้เงิน</span></h2><p class="text-xs text-stone-400 mt-1">เทียบรายจ่ายกับเดือนก่อนและดูแนวโน้ม</p></div>
           <span class="finance-collapse-chevron text-stone-400 text-sm" aria-hidden="true"></span>
         </summary>
         <div class="flex flex-wrap justify-end gap-2 mb-3">
           <button type="button" onclick="exportFinanceMonthlyCSV()" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-[11px] font-bold text-stone-600 hover:bg-stone-100">📊 Export Excel (CSV)</button>
           <button type="button" onclick="printFinanceMonthlyReport()" class="px-3 py-2 rounded-xl bg-rose-50 border border-rose-100 text-[11px] font-bold text-rose-700 hover:bg-rose-100">🖨️ Save as PDF</button>
         </div>
-        <div id="money-insights" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+        <div id="money-insights" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </details>
     </section>
 
-    <!-- Financial Recovery Dashboard -->
+    <!-- Financial Recovery: debt and upcoming payment overview -->
     <section class="rounded-2xl border border-rose-100 bg-gradient-to-br from-rose-50/80 to-white shadow-card p-4 sm:p-5">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
-          <h3 class="text-sm font-extrabold text-stone-800">🧭 Financial Recovery</h3>
-          <p class="text-[11px] text-stone-500 mt-0.5">ดูภาพรวมกระแสเงินสด ภาระหนี้ และรายการที่ใกล้ถึงกำหนด</p>
+          <h3 class="text-sm font-extrabold text-stone-800">🧭 หนี้และกำหนดชำระ</h3>
+          <p class="text-[11px] text-stone-500 mt-0.5">ภาพรวมหนี้คงเหลือและรายการที่ใกล้ถึงกำหนด</p>
         </div>
-        <span id="recovery-status" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-stone-100 text-stone-600">กำลังประมวลผล</span>
       </div>
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
-        <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">Cash Flow เดือนนี้</p><p id="recovery-cashflow" class="text-base sm:text-lg font-extrabold text-stone-800 mt-1">฿0</p><p id="recovery-cashflow-note" class="text-[10px] text-stone-400 mt-1">รายรับ - รายจ่ายจริง</p></div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">หนี้คงเหลือทั้งหมด</p><p id="recovery-debt-total" class="text-base sm:text-lg font-extrabold text-stone-800 mt-1">฿0</p><p id="recovery-debt-count" class="text-[10px] text-stone-400 mt-1">0 รายการที่ยังค้าง</p></div>
-        <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">ยอดผ่อนต่อเดือน</p><p id="recovery-monthly-debt" class="text-base sm:text-lg font-extrabold text-stone-800 mt-1">฿0</p><p class="text-[10px] text-stone-400 mt-1">รวมยอดผ่อนหนี้ที่บันทึกไว้</p></div>
+        <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">ยอดผ่อนต่อเดือน</p><p id="recovery-monthly-debt" class="text-base sm:text-lg font-extrabold text-stone-800 mt-1">฿0</p><p class="text-[10px] text-stone-400 mt-1">ตามแผนที่บันทึกไว้ใน Debt Manager</p></div>
         <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">รายการหนี้ใกล้ครบกำหนด</p><p id="recovery-upcoming-count" class="text-base sm:text-lg font-extrabold text-stone-800 mt-1">0</p><p id="recovery-upcoming-note" class="text-[10px] text-stone-400 mt-1">เดือนที่เลือก</p></div>
       </div>
       <div class="mt-3 rounded-xl bg-white/80 border border-stone-100 p-3">
         <div class="flex items-center justify-between gap-2 mb-2">
-          <p class="text-[10px] font-bold text-stone-600">Upcoming Payments</p>
-          <span class="text-[9px] text-stone-400">ยอดผ่อนที่บันทึกไว้</span>
+          <p class="text-[10px] font-bold text-stone-600">กำหนดชำระที่กำลังจะถึง</p>
+          <span class="text-[9px] text-stone-400">ยอดผ่อนตามแผน</span>
         </div>
         <div id="recovery-upcoming-list" class="space-y-2">
           <p class="text-[10px] text-stone-400">กำลังโหลดรายการ...</p>
         </div>
       </div>
-      <div class="mt-3 rounded-xl bg-white/80 border border-stone-100 p-3">
-        <p class="text-[10px] font-bold text-stone-600 mb-1">Recovery Check-in</p>
-        <p id="recovery-guidance" class="text-[11px] leading-relaxed text-stone-600">กำลังสรุปสถานะการเงิน...</p>
-      </div>
       <div class="flex flex-wrap gap-2 mt-3">
         <button type="button" onclick="openDebtManager()" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-[10px] font-bold text-stone-600 hover:bg-stone-50">เปิด Debt Manager ↗</button>
-        <span class="self-center text-[10px] text-stone-400">ตัวเลขคำนวณจาก Transactions และ Debt Manager ที่บันทึกไว้</span>
+        <span class="self-center text-[10px] text-stone-400">บันทึกชำระผ่าน Debt Manager แล้ว ระบบเพิ่มรายจ่ายใน Transactions ให้อัตโนมัติ</span>
       </div>
     </section>
 
@@ -1751,7 +1745,7 @@
       <div class="flex justify-end mb-3"><button type="button" onclick="openDebtModal()" class="px-3 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold">＋ เพิ่มรายการหนี้</button></div>
       <div id="debt-list" class="space-y-3"></div>
       <div class="mt-5 p-4 rounded-2xl bg-stone-50 border border-stone-200">
-        <h3 class="text-sm font-extrabold text-stone-800 mb-3">บันทึกการชำระหนี้</h3>
+        <h3 class="text-sm font-extrabold text-stone-800 mb-1">บันทึกการชำระหนี้</h3><p class="text-[10px] text-stone-500 mb-3">บันทึกที่นี่จะปรับยอดหนี้และเพิ่มรายจ่ายใน Transactions ให้อัตโนมัติ</p>
         <form onsubmit="recordDebtPayment(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <select id="debt-payment-select" class="px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-xs"></select>
           <input id="debt-payment-amount" type="number" min="0.01" step="any" required placeholder="จำนวนเงินที่ชำระ" class="px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-xs">
@@ -4960,137 +4954,24 @@
     function renderMoneyInsights(monthTx, totalIncome, totalExpense, netBalance, expenseByCat) {
       const el = document.getElementById('money-insights');
       if (!el) return;
-
-      const sortedCats = Object.entries(expenseByCat || {}).sort((a, b) => b[1] - a[1]);
-      const topCat = sortedCats[0];
-      const topMeta = topCat ? (FINANCE_CATEGORIES.expense.find(c => c.id === topCat[0]) || { emoji: '💸', label: 'Other' }) : null;
-
-      // Compare spending with the previous month.
       const [year, month] = financeMonthStr.split('-').map(Number);
-      const prevKey = `${new Date(year, month - 2, 1).getFullYear()}-${String(new Date(year, month - 2, 1).getMonth() + 1).padStart(2, '0')}`;
-      const prevTx = (store.transactions || []).filter(t => t.date && t.date.startsWith(prevKey));
-      const prevExpense = prevTx.filter(t => t.type === 'expense').reduce((sum, t) => sum + Number(t.amount || 0), 0);
-      const expenseDiff = totalExpense - prevExpense;
-      const expensePct = prevExpense > 0 ? Math.round((Math.abs(expenseDiff) / prevExpense) * 100) : null;
+      const previousDate = new Date(year, month - 2, 1);
+      const prevKey = `${previousDate.getFullYear()}-${String(previousDate.getMonth() + 1).padStart(2, '0')}`;
+      const prevExpense = (store.transactions || []).filter(tx =>
+        tx.type === 'expense' && tx.date?.startsWith(prevKey)
+      ).reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
+      const expenseDiff = Number(totalExpense || 0) - prevExpense;
+      const expensePct = prevExpense > 0 ? Math.round(Math.abs(expenseDiff) / prevExpense * 100) : null;
+      const compareText = prevExpense === 0
+        ? (Number(totalExpense || 0) === 0 ? 'ยังไม่มีรายจ่ายให้เปรียบเทียบ' : 'ยังไม่มีรายจ่ายจากเดือนก่อนสำหรับเปรียบเทียบ')
+        : expenseDiff < 0
+          ? `รายจ่ายลดลง ฿${formatTHB(Math.abs(expenseDiff))}${expensePct === null ? '' : ` (${expensePct}%)`} จากเดือนก่อน`
+          : expenseDiff > 0
+            ? `รายจ่ายเพิ่มขึ้น ฿${formatTHB(expenseDiff)}${expensePct === null ? '' : ` (${expensePct}%)`} จากเดือนก่อน`
+            : 'รายจ่ายเท่ากับเดือนก่อน';
 
-      const cards = [];
-
-      // Financial Health Overview: actual monthly cash flow plus separately labeled savings target.
-      const healthPlan = ensureFinanceFixedPlan();
-      // Personal Budget items without an expense category are savings/investment targets.
-      const plannedSavings = (healthPlan.items?.personal || [])
-        .filter(item => !item.categoryId)
-        .reduce((sum, item) => sum + Math.max(0, Number(healthPlan.personal?.[item.id] || 0)), 0);
-      const expenseRatio = totalIncome > 0 ? Math.round(totalExpense / totalIncome * 100) : null;
-      const balanceStatus = totalIncome === 0 && totalExpense === 0
-        ? { label: 'รอข้อมูล', tone: 'text-stone-500', bg: 'bg-stone-100' }
-        : netBalance < 0
-          ? { label: 'รายจ่ายสูงกว่ารายรับ', tone: 'text-rose-700', bg: 'bg-rose-100' }
-          : netBalance === 0
-            ? { label: 'สมดุลพอดี', tone: 'text-amber-700', bg: 'bg-amber-100' }
-            : { label: 'มีเงินเหลือ', tone: 'text-emerald-700', bg: 'bg-emerald-100' };
-      const healthCards = [
-        { label: 'รายรับจริง', value: totalIncome, color: 'text-emerald-700', note: 'จาก Transactions' },
-        { label: 'รายจ่ายจริง', value: totalExpense, color: 'text-rose-600', note: 'จาก Transactions' },
-        { label: 'เงินเหลือสุทธิ', value: netBalance, color: netBalance < 0 ? 'text-rose-700' : 'text-stone-800', note: 'รายรับ − รายจ่าย' }
-      ];
-      const healthCardHtml = healthCards.map(item => `
-        <div class="rounded-xl bg-white border border-stone-200/80 p-3">
-          <p class="text-[10px] text-stone-500 mb-1">${item.label}</p>
-          <p class="text-base sm:text-lg font-extrabold ${item.color}">${item.value < 0 ? '-' : ''}฿${formatTHB(Math.abs(item.value))}</p>
-          <p class="text-[10px] text-stone-400 mt-1">${item.note}</p>
-        </div>`).join('');
-      const healthRatioText = expenseRatio === null
-        ? 'ยังไม่มีรายรับสำหรับคำนวณสัดส่วนรายจ่าย'
-        : `ใช้รายรับไปแล้ว <b>${expenseRatio}%</b>`;
-      const healthProgressWidth = expenseRatio === null ? 0 : Math.min(100, Math.max(0, expenseRatio));
-      const healthProgressColor = expenseRatio !== null && expenseRatio > 100 ? 'bg-rose-400' : expenseRatio !== null && expenseRatio >= 80 ? 'bg-amber-400' : 'bg-emerald-400';
-      cards.push(`<div class="rounded-xl bg-stone-50/80 border border-stone-200/80 p-4 md:col-span-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <p class="text-xs font-bold text-stone-700">💚 Financial Health Overview</p>
-          <span class="px-2 py-1 rounded-full text-[10px] font-bold ${balanceStatus.bg} ${balanceStatus.tone}">${balanceStatus.label}</span>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">${healthCardHtml}</div>
-        <div class="mt-3 rounded-xl bg-white border border-stone-200/80 p-3">
-          <div class="flex items-center justify-between gap-2 text-[10px] mb-2"><span class="font-semibold text-stone-600">สัดส่วนรายจ่ายต่อรายรับ</span><span class="text-stone-500">${healthRatioText}</span></div>
-          <div class="h-2 rounded-full bg-stone-100 overflow-hidden"><div class="h-full rounded-full ${healthProgressColor}" style="width:${healthProgressWidth}%"></div></div>
-          ${expenseRatio !== null && expenseRatio > 100 ? '<p class="mt-2 text-[10px] text-rose-600">รายจ่ายสูงกว่ารายรับในเดือนที่เลือก</p>' : ''}
-        </div>
-        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10px] text-stone-500">
-          <span>🎯 เป้าหมายเงินออมที่วางแผนไว้: <b class="text-stone-700">฿${formatTHB(plannedSavings)}</b></span>
-          <span>เป็นเป้าหมายจาก Monthly Budget Plan ไม่ใช่ยอดเงินออมจริง</span>
-        </div>
-      </div>`);
-
-      // Spending Overview
-      let overviewText = 'เดือนนี้ยังไม่มีรายจ่ายที่บันทึกไว้';
-      if (totalIncome > 0 && totalExpense > 0) {
-        const ratio = Math.round((totalExpense / totalIncome) * 100);
-        overviewText = `เดือนนี้ใช้จ่ายไป <b>฿${formatTHB(totalExpense)}</b> คิดเป็นประมาณ <b>${ratio}%</b> ของรายรับ`;
-      } else if (totalExpense > 0) {
-        overviewText = `เดือนนี้มีรายจ่ายรวม <b>฿${formatTHB(totalExpense)}</b> และยังไม่มีรายรับที่บันทึกไว้`;
-      } else if (totalIncome > 0) {
-        overviewText = `เดือนนี้มีรายรับ <b>฿${formatTHB(totalIncome)}</b> และยังไม่มีรายจ่ายที่บันทึกไว้`;
-      }
-      cards.push(`<div class="rounded-xl bg-white/75 border border-stone-200/70 p-4"><p class="text-xs font-bold text-stone-700 mb-1">📊 Spending Overview</p><p class="text-xs text-stone-600 leading-relaxed">${overviewText}</p></div>`);
-
-      // Top Spending
-      const topText = topCat
-        ? `<b>${escapeHtml(topMeta.label)}</b> เป็นหมวดที่ใช้จ่ายมากที่สุด รวม <b>฿${formatTHB(topCat[1])}</b>`
-        : 'ยังไม่มีข้อมูลรายจ่ายเพียงพอสำหรับสรุปหมวดที่ใช้จ่ายมากที่สุด';
-      cards.push(`<div class="rounded-xl bg-white/75 border border-stone-200/70 p-4"><p class="text-xs font-bold text-stone-700 mb-1">🛍️ Top Spending</p><p class="text-xs text-stone-600 leading-relaxed">${topText}</p></div>`);
-
-      // Month comparison
-      let compareText;
-      if (prevExpense === 0 && totalExpense > 0) {
-        compareText = 'เดือนก่อนยังไม่มีรายจ่ายที่บันทึกไว้ จึงยังเปรียบเทียบการใช้จ่ายไม่ได้';
-      } else if (prevExpense === 0 && totalExpense === 0) {
-        compareText = 'เดือนนี้และเดือนก่อนยังไม่มีรายจ่ายที่บันทึกไว้';
-      } else if (expenseDiff > 0) {
-        compareText = `รายจ่ายเพิ่มขึ้น <b>฿${formatTHB(expenseDiff)}</b>${expensePct !== null ? ` (${expensePct}%)` : ''} จากเดือนก่อน`;
-      } else if (expenseDiff < 0) {
-        compareText = `รายจ่ายลดลง <b>฿${formatTHB(Math.abs(expenseDiff))}</b>${expensePct !== null ? ` (${expensePct}%)` : ''} จากเดือนก่อน 🌱`;
-      } else {
-        compareText = 'รายจ่ายเท่ากับเดือนก่อน';
-      }
-      cards.push(`<div class="rounded-xl bg-white/75 border border-stone-200/70 p-4"><p class="text-xs font-bold text-stone-700 mb-1">📈 vs Last Month</p><p class="text-xs text-stone-600 leading-relaxed">${compareText}</p></div>`);
-
-      // Budget Insights: compare actual expenses with category budgets from Living & Personal Budget.
-      const budgetPlan = ensureFinanceFixedPlan();
-      const categoryBudgets = {};
-      ['living', 'personal'].forEach(group => {
-        (budgetPlan.items?.[group] || []).forEach(item => {
-          const budget = Math.max(0, Number(budgetPlan[group]?.[item.id] || 0));
-          if (!item.categoryId || budget <= 0) return;
-          categoryBudgets[item.categoryId] = (categoryBudgets[item.categoryId] || 0) + budget;
-        });
-      });
-      const budgetChecks = Object.entries(categoryBudgets).map(([categoryId, budget]) => {
-        const actual = Number((expenseByCat || {})[categoryId] || 0);
-        const pct = Math.round(actual / budget * 100);
-        const meta = FINANCE_CATEGORIES.expense.find(c => c.id === categoryId) || { emoji: '💸', label: 'Other' };
-        return { budget, actual, pct, meta };
-      }).sort((a, b) => b.pct - a.pct);
-      const overBudget = budgetChecks.filter(item => item.pct > 100);
-      const nearBudget = budgetChecks.filter(item => item.pct >= 80 && item.pct <= 100);
-      let budgetInsightText;
-      if (budgetChecks.length === 0) {
-        budgetInsightText = 'ยังไม่มีงบแยกตามหมวดหมู่ ลองกำหนด Category ให้รายการใน Monthly Budget Plan เพื่อเริ่มวิเคราะห์ได้เลย';
-      } else if (overBudget.length > 0) {
-        const first = overBudget[0];
-        budgetInsightText = `มี <b>${overBudget.length} หมวด</b> ที่ใช้เกินงบ โดยหมวดที่เกินมากที่สุดคือ <b>${first.meta.emoji} ${escapeHtml(first.meta.label)}</b> ใช้ไป ฿${formatTHB(first.actual)} จากงบ ฿${formatTHB(first.budget)} (${first.pct}%)`;
-      } else if (nearBudget.length > 0) {
-        const first = nearBudget[0];
-        budgetInsightText = `ยังไม่มีหมวดที่เกินงบ แต่มี <b>${nearBudget.length} หมวด</b> ที่ใช้ใกล้เต็มงบ โดย <b>${first.meta.emoji} ${escapeHtml(first.meta.label)}</b> ใช้ไปแล้ว ${first.pct}%`;
-      } else {
-        budgetInsightText = 'ทุกหมวดที่ตั้งงบไว้ยังอยู่ในเกณฑ์ปกติ 🌱';
-      }
-      cards.push(`<div class="rounded-xl bg-white/75 border border-stone-200/70 p-4"><p class="text-xs font-bold text-stone-700 mb-1">🎯 Budget Insights</p><p class="text-xs text-stone-600 leading-relaxed">${budgetInsightText}</p></div>`);
-
-      // Six-month spending trend using actual expense transactions.
-      const [trendYear, trendMonth] = financeMonthStr.split('-').map(Number);
       const trendMonths = Array.from({ length: 6 }, (_, index) => {
-        const date = new Date(trendYear, trendMonth - 6 + index, 1);
+        const date = new Date(year, month - 6 + index, 1);
         const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
         const amount = (store.transactions || []).filter(tx =>
           tx.type === 'expense' && tx.date?.startsWith(key)
@@ -5100,127 +4981,26 @@
       const trendMax = Math.max(1, ...trendMonths.map(item => item.amount));
       const trendBars = trendMonths.map(item => {
         const height = item.amount > 0 ? Math.max(5, Math.round(item.amount / trendMax * 100)) : 0;
-        const isCurrent = item.key === financeMonthStr;
+        const current = item.key === financeMonthStr;
         return `<div class="flex-1 min-w-0 flex flex-col items-center justify-end gap-1.5">
-          <span class="text-[9px] sm:text-[10px] font-semibold text-stone-500 whitespace-nowrap">${item.amount > 0 ? '฿' + formatTHB(item.amount) : '—'}</span>
-          <div class="w-full h-24 flex items-end justify-center"><div class="w-full max-w-10 rounded-t-md ${isCurrent ? 'bg-rose-300' : 'bg-amber-200'} transition-all" style="height:${height}%"></div></div>
-          <span class="text-[10px] ${isCurrent ? 'font-extrabold text-stone-800' : 'text-stone-400'}">${item.label}</span>
+          <span class="text-[9px] text-stone-500 truncate max-w-full">${item.amount ? '฿' + formatTHB(item.amount) : '—'}</span>
+          <div class="w-full max-w-10 h-24 flex items-end"><div class="w-full rounded-t-md ${current ? 'bg-rose-400' : 'bg-stone-300'}" style="height:${height}%"></div></div>
+          <span class="text-[9px] font-bold ${current ? 'text-rose-600' : 'text-stone-500'}">${item.label}</span>
         </div>`;
       }).join('');
-      cards.push(`<div class="rounded-xl bg-white/75 border border-stone-200/70 p-4 md:col-span-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <p class="text-xs font-bold text-stone-700">📉 Spending Trend · 6 Months</p>
-          <p class="text-[10px] text-stone-400">รายจ่ายจริง · เดือนที่เลือกเน้นสีชมพู</p>
+      el.innerHTML = `
+        <div class="rounded-xl bg-white border border-stone-200/70 p-4">
+          <p class="text-xs font-bold text-stone-700 mb-1">📈 เทียบรายจ่ายกับเดือนก่อน</p>
+          <p class="text-xs text-stone-600 leading-relaxed">${compareText}</p>
         </div>
-        <div class="flex items-end gap-2 sm:gap-4 min-h-36">${trendBars}</div>
-      </div>`);
-
-      // Spending Pattern: weekday and month-period analysis from actual expenses.
-      const weekdayLabels = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
-      const weekdayTotals = Array(7).fill(0);
-      const periodTotals = [
-        { label: 'ต้นเดือน · 1–10', amount: 0 },
-        { label: 'กลางเดือน · 11–20', amount: 0 },
-        { label: 'ปลายเดือน · 21–สิ้นเดือน', amount: 0 }
-      ];
-      (monthTx || []).filter(tx => tx.type === 'expense' && tx.date).forEach(tx => {
-        const [txYear, txMonth, txDay] = tx.date.split('-').map(Number);
-        const date = new Date(txYear, txMonth - 1, txDay);
-        weekdayTotals[date.getDay()] += Number(tx.amount || 0);
-        const periodIndex = txDay <= 10 ? 0 : txDay <= 20 ? 1 : 2;
-        periodTotals[periodIndex].amount += Number(tx.amount || 0);
-      });
-      const weekdayMax = Math.max(1, ...weekdayTotals);
-      const weekdayTopIndex = weekdayTotals.indexOf(Math.max(...weekdayTotals));
-      const weekdayHasData = weekdayTotals.some(amount => amount > 0);
-      const weekdayBars = weekdayTotals.map((amount, index) => `
-        <div class="flex items-center gap-2">
-          <span class="w-16 shrink-0 text-[10px] text-stone-500">${weekdayLabels[index]}</span>
-          <div class="flex-1 h-2 rounded-full bg-stone-100 overflow-hidden"><div class="h-full rounded-full bg-rose-300" style="width:${Math.round(amount / weekdayMax * 100)}%"></div></div>
-          <span class="w-20 text-right text-[10px] font-semibold text-stone-600">${amount ? '฿' + formatTHB(amount) : '—'}</span>
-        </div>`).join('');
-      const periodMax = Math.max(1, ...periodTotals.map(item => item.amount));
-      const periodTop = periodTotals.reduce((best, item) => item.amount > best.amount ? item : best, periodTotals[0]);
-      const periodBars = periodTotals.map(item => `
-        <div class="flex items-center gap-2">
-          <span class="w-28 shrink-0 text-[10px] text-stone-500">${item.label}</span>
-          <div class="flex-1 h-2 rounded-full bg-stone-100 overflow-hidden"><div class="h-full rounded-full bg-amber-300" style="width:${Math.round(item.amount / periodMax * 100)}%"></div></div>
-          <span class="w-20 text-right text-[10px] font-semibold text-stone-600">${item.amount ? '฿' + formatTHB(item.amount) : '—'}</span>
-        </div>`).join('');
-      const daysInSelectedMonth = new Date(year, month, 0).getDate();
-      const today = new Date();
-      const isCurrentMonth = today.getFullYear() === year && today.getMonth() + 1 === month;
-      const elapsedDays = isCurrentMonth ? Math.max(1, today.getDate()) : daysInSelectedMonth;
-      const averagePerDay = totalExpense / elapsedDays;
-      const patternSummary = weekdayHasData
-        ? `วันที่มีรายจ่ายรวมสูงสุดคือ <b>วัน${weekdayLabels[weekdayTopIndex]}</b> (฿${formatTHB(weekdayTotals[weekdayTopIndex])}) และช่วงที่ใช้จ่ายมากที่สุดคือ <b>${periodTop.label}</b>`
-        : 'ยังไม่มีรายจ่ายจริงในเดือนนี้ จึงยังวิเคราะห์รูปแบบการใช้เงินไม่ได้';
-      cards.push(`<div class="rounded-xl bg-white/75 border border-stone-200/70 p-4 md:col-span-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <p class="text-xs font-bold text-stone-700">🧭 Spending Pattern</p>
-          <span class="text-[10px] text-stone-400">วิเคราะห์จากรายจ่ายจริงของเดือนที่เลือก</span>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div><p class="text-[11px] font-bold text-stone-600 mb-2">ใช้จ่ายแยกตามวันในสัปดาห์</p><div class="space-y-2">${weekdayBars}</div></div>
-          <div><p class="text-[11px] font-bold text-stone-600 mb-2">ใช้จ่ายตามช่วงของเดือน</p><div class="space-y-3">${periodBars}</div>
-            <div class="mt-4 rounded-xl bg-cream/80 p-3"><p class="text-[10px] text-stone-500">ค่าใช้จ่ายเฉลี่ยต่อวัน</p><p class="text-lg font-extrabold text-stone-800">฿${formatTHB(averagePerDay)}</p><p class="text-[10px] text-stone-400">คำนวณจาก ${elapsedDays} วัน${isCurrentMonth ? ' ที่ผ่านไปในเดือนนี้' : ' ของเดือนที่เลือก'}</p></div>
+        <div class="rounded-xl bg-white border border-stone-200/70 p-4">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <p class="text-xs font-bold text-stone-700">📉 แนวโน้มรายจ่าย 6 เดือน</p>
+            <p class="text-[10px] text-stone-400">จาก Transactions</p>
           </div>
-        </div>
-        <p class="mt-3 text-[11px] text-stone-600 leading-relaxed">${patternSummary}</p>
-      </div>`);
-
-      // Monthly Financial Summary: a compact month-end recap based on actual transactions.
-      const summaryMonthLabel = new Date(year, month - 1, 1).toLocaleDateString('th-TH', { month: 'long', year: 'numeric' });
-      const incomeTxCount = (monthTx || []).filter(tx => tx.type === 'income').length;
-      const expenseTxCount = (monthTx || []).filter(tx => tx.type === 'expense').length;
-      const budgetStatusLine = budgetChecks.length === 0
-        ? 'ยังไม่มีงบแยกหมวดหมู่สำหรับเปรียบเทียบ'
-        : overBudget.length > 0
-          ? `เกินงบ ${overBudget.length} หมวด`
-          : nearBudget.length > 0
-            ? `มี ${nearBudget.length} หมวดใกล้เต็มงบ`
-            : 'ทุกหมวดอยู่ในงบที่กำหนด';
-      const monthVerdict = totalIncome === 0 && totalExpense === 0
-        ? 'ยังไม่มี Transaction ในเดือนนี้ เริ่มบันทึกเพื่อสร้างสรุปประจำเดือนได้เลย'
-        : netBalance < 0
-          ? `เดือนนี้รายจ่ายมากกว่ารายรับ ${formatTHB(Math.abs(netBalance))} บาท ควรทบทวนรายจ่ายก่อนวางแผนเดือนถัดไป`
-          : netBalance === 0
-            ? 'รายรับและรายจ่ายเท่ากันพอดี เดือนถัดไปอาจตั้งเป้าเหลือเงินสำรองเพิ่มขึ้น'
-            : `เดือนนี้มีเงินเหลือสุทธิ ${formatTHB(netBalance)} บาท ลองจัดสรรส่วนหนึ่งเป็นเงินออมหรือเงินสำรอง`;
-      cards.push(`<div class="rounded-xl bg-white border border-stone-200/80 p-4 md:col-span-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div><p class="text-xs font-bold text-stone-700">🗓️ Monthly Financial Summary</p><p class="text-[10px] text-stone-400 mt-0.5">${summaryMonthLabel} · สรุปจาก Transactions จริง</p></div>
-          <span class="px-2 py-1 rounded-full text-[10px] font-bold ${netBalance < 0 ? 'bg-rose-100 text-rose-700' : netBalance > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-stone-100 text-stone-600'}">${netBalance < 0 ? 'ติดลบ' : netBalance > 0 ? 'คงเหลือ' : 'สมดุล'}</span>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <div class="rounded-xl bg-stone-50 p-3"><p class="text-[10px] text-stone-500">รายรับ</p><p class="text-sm font-extrabold text-emerald-700">฿${formatTHB(totalIncome)}</p><p class="text-[10px] text-stone-400">${incomeTxCount} รายการ</p></div>
-          <div class="rounded-xl bg-stone-50 p-3"><p class="text-[10px] text-stone-500">รายจ่าย</p><p class="text-sm font-extrabold text-rose-600">฿${formatTHB(totalExpense)}</p><p class="text-[10px] text-stone-400">${expenseTxCount} รายการ</p></div>
-          <div class="rounded-xl bg-stone-50 p-3"><p class="text-[10px] text-stone-500">เงินเหลือสุทธิ</p><p class="text-sm font-extrabold ${netBalance < 0 ? 'text-rose-700' : 'text-stone-800'}">${netBalance < 0 ? '-' : ''}฿${formatTHB(Math.abs(netBalance))}</p><p class="text-[10px] text-stone-400">รายรับ − รายจ่าย</p></div>
-          <div class="rounded-xl bg-stone-50 p-3"><p class="text-[10px] text-stone-500">หมวดใช้จ่ายสูงสุด</p><p class="text-sm font-extrabold text-stone-800 truncate">${topCat ? topMeta.emoji + ' ' + escapeHtml(topMeta.label) : '—'}</p><p class="text-[10px] text-stone-400">${topCat ? '฿' + formatTHB(topCat[1]) : 'ยังไม่มีข้อมูล'}</p></div>
-        </div>
-        <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <div class="rounded-xl bg-cream/70 p-3"><p class="text-[10px] font-bold text-stone-600 mb-1">เปรียบเทียบเดือนก่อน</p><p class="text-xs text-stone-700 leading-relaxed">${compareText.replace(/<[^>]*>/g, '')}</p></div>
-          <div class="rounded-xl bg-cream/70 p-3"><p class="text-[10px] font-bold text-stone-600 mb-1">สถานะงบประมาณ</p><p class="text-xs text-stone-700 leading-relaxed">${budgetStatusLine}</p></div>
-        </div>
-        <p class="mt-3 text-xs text-stone-600 leading-relaxed">💬 ${monthVerdict}</p>
-      </div>`);
-
-      // Thai money summary
-      let summaryText;
-      if (totalIncome === 0 && totalExpense === 0) {
-        summaryText = 'ยังไม่มีข้อมูลการเงินของเดือนนี้ ลองเริ่มบันทึกรายรับหรือรายจ่ายเพื่อดูภาพรวมกันนะ 🌱';
-      } else if (totalIncome > 0 && totalExpense > totalIncome) {
-        summaryText = `เดือนนี้รายจ่ายสูงกว่ารายรับประมาณ <b>฿${formatTHB(totalExpense - totalIncome)}</b> ${topCat ? `โดย <b>${escapeHtml(topMeta.label)}</b> เป็นหมวดที่ใช้จ่ายสูงที่สุด` : ''} ลองทบทวนรายการที่ไม่จำเป็นก่อนเริ่มเดือนหน้านะ`;
-      } else if (totalIncome > 0 && totalExpense <= totalIncome) {
-        summaryText = `เดือนนี้หลังหักรายจ่ายแล้วเหลือประมาณ <b>฿${formatTHB(netBalance)}</b> ${topCat ? `และ <b>${escapeHtml(topMeta.label)}</b> เป็นหมวดที่ใช้จ่ายมากที่สุด` : ''} ถือว่าเป็นข้อมูลที่ดีสำหรับใช้วางแผนเดือนหน้า 💚`;
-      } else {
-        summaryText = `เดือนนี้มีรายจ่ายรวม <b>฿${formatTHB(totalExpense)}</b> แต่ยังไม่มีรายรับที่บันทึกไว้ ลองดูหมวดที่ใช้จ่ายสูงที่สุดเพื่อช่วยวางแผนเดือนหน้านะ`;
-      }
-      cards.push(`<div class="rounded-xl bg-amber-50 border border-amber-200/70 p-4 md:col-span-3"><p class="text-xs font-bold text-stone-800 mb-1">💬 Money Summary</p><p class="text-xs text-stone-700 leading-relaxed">${summaryText}</p></div>`);
-
-      el.innerHTML = cards.join('');
+          <div class="flex items-end gap-2 sm:gap-4 min-h-32">${trendBars}</div>
+        </div>`;
     }
-
     function markFinanceBudgetItemPaid(itemId) {
       const plan = ensureFinanceFixedPlan();
       const item = getFinanceFixedItems('living').find(entry => entry.id === itemId);
@@ -5256,35 +5036,12 @@
       const el = document.getElementById('finance-budget-alert');
       if (!el) return;
       const plan = ensureFinanceFixedPlan();
-      // Expense budget includes living and fun allocations, not savings targets.
-      const totalBudget = Object.values(plan.living || {}).reduce((sum, amount) => sum + Math.max(0, Number(amount || 0)), 0) +
-        (plan.items?.personal || []).reduce((sum, item) => sum + (item.categoryId ? Math.max(0, Number(plan.personal?.[item.id] || 0)) : 0), 0);
-      const actualExpense = Math.max(0, Number(monthExpense || 0));
-      const totalPct = totalBudget > 0 ? Math.round(actualExpense / totalBudget * 100) : 0;
       const getStatus = pct => {
         if (pct > 100) return { label: 'เกินงบ', text: 'text-rose-700', bg: 'bg-rose-100', bar: 'bg-rose-400' };
         if (pct >= 100) return { label: 'ใช้งบครบแล้ว', text: 'text-amber-700', bg: 'bg-amber-100', bar: 'bg-amber-400' };
         if (pct >= 80) return { label: 'ใกล้ถึงงบ', text: 'text-orange-700', bg: 'bg-orange-100', bar: 'bg-orange-400' };
         return { label: 'ปกติ', text: 'text-emerald-700', bg: 'bg-emerald-100', bar: 'bg-emerald-400' };
       };
-      const totalStatus = getStatus(totalPct);
-      const remaining = totalBudget - actualExpense;
-      const totalCard = totalBudget > 0 ? `
-        <div class="rounded-xl border border-stone-200 bg-white p-3.5 sm:p-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <p class="text-xs font-bold text-stone-700">💸 งบรายจ่ายรวม</p>
-            <span class="px-2 py-1 rounded-full text-[10px] font-bold ${totalStatus.bg} ${totalStatus.text}">${totalStatus.label} · ${totalPct}%</span>
-          </div>
-          <div class="flex items-baseline justify-between gap-2 text-xs mb-2">
-            <span class="font-extrabold text-stone-800">ใช้ไป ฿${formatTHB(actualExpense)}</span>
-            <span class="text-stone-400">จาก ฿${formatTHB(totalBudget)}</span>
-          </div>
-          <div class="h-2.5 rounded-full bg-stone-100 overflow-hidden"><div class="h-full rounded-full ${totalStatus.bar} transition-all" style="width:${Math.min(100,totalPct)}%"></div></div>
-          <p class="mt-2 text-[10px] ${remaining < 0 ? 'text-rose-600 font-bold' : 'text-stone-500'}">${remaining < 0 ? 'เกินงบ ฿' + formatTHB(Math.abs(remaining)) : 'เหลืองบ ฿' + formatTHB(remaining)}</p>
-        </div>` : `
-        <div class="rounded-xl border border-dashed border-stone-200 bg-white/70 p-4 text-xs text-stone-500">
-          ยังไม่ได้กำหนดงบรายจ่ายใน Monthly Budget Plan — เพิ่มงบในกลุ่มค่าจำเป็นหรือความสุขก่อน เพื่อเริ่มติดตาม Budget Alert
-        </div>`;
       const categoryBudgets = {};
       ['living', 'personal'].forEach(group => {
         (plan.items?.[group] || []).forEach(item => {
@@ -5314,17 +5071,15 @@
             <div class="h-2 rounded-full bg-stone-100 overflow-hidden"><div class="h-full rounded-full ${status.bar}" style="width:${Math.min(100,pct)}%"></div></div>
           </div>`;
       }).join('');
-      el.innerHTML = totalCard + (categoryRows
-        ? `<div class="mt-3"><p class="text-[11px] font-bold text-stone-600 mb-2">แจ้งเตือนแยกตาม Category</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${categoryRows}</div></div>`
-        : `<p class="mt-3 text-[10px] text-stone-400">เพิ่ม Category ให้รายการในกลุ่มค่าจำเป็น เพื่อดูการแจ้งเตือนแยกตามหมวดหมู่</p>`);
+      el.innerHTML = categoryRows
+        ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${categoryRows}</div>`
+        : `<p class="text-[10px] text-stone-400">เพิ่มงบให้หมวดรายจ่ายใน Monthly Budget Plan เพื่อดูสรุปแยกหมวด</p>`;
     }
-
-    function renderFinancialRecovery(monthTx, totalIncome, totalExpense) {
+    function renderFinancialRecovery() {
       const debts = Array.isArray(store.debts) ? store.debts : [];
       const active = debts.filter(debt => Number(debt.balance || 0) > 0);
       const debtTotal = active.reduce((sum, debt) => sum + Number(debt.balance || 0), 0);
       const monthlyDebt = active.reduce((sum, debt) => sum + Number(debt.monthlyPayment || 0), 0);
-      const cashFlow = Number(totalIncome || 0) - Number(totalExpense || 0);
       const [year, month] = financeMonthStr.split('-').map(Number);
       const daysInMonth = new Date(year, month, 0).getDate();
       const today = new Date();
@@ -5337,7 +5092,6 @@
         return isCurrentMonth ? dueDate >= todayDay : true;
       }).sort((a,b) => Number(a.dueDay || 32) - Number(b.dueDay || 32));
       const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
-      setText('recovery-cashflow', (cashFlow < 0 ? '- ' : '') + '฿' + formatTHB(Math.abs(cashFlow)));
       setText('recovery-debt-total', '฿' + formatTHB(debtTotal));
       setText('recovery-debt-count', active.length + ' รายการที่ยังค้าง');
       setText('recovery-monthly-debt', '฿' + formatTHB(monthlyDebt));
@@ -5362,20 +5116,7 @@
             }).join('')
           : '<p class="text-[10px] text-stone-400 py-1">ไม่มีรายการหนี้ที่ใกล้ครบกำหนดในเดือนนี้ หรือยังไม่ได้กำหนดวันชำระ</p>';
       }
-      const status = document.getElementById('recovery-status');
-      const guidance = document.getElementById('recovery-guidance');
-      if (status) {
-        status.textContent = cashFlow < 0 ? 'กระแสเงินสดติดลบ' : cashFlow === 0 ? 'รายรับเท่ารายจ่าย' : 'กระแสเงินสดเป็นบวก';
-        status.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold ' + (cashFlow < 0 ? 'bg-rose-100 text-rose-700' : cashFlow === 0 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700');
-      }
-      if (guidance) {
-        if (!monthTx.length) guidance.textContent = 'ยังไม่มี Transaction ในเดือนที่เลือก บันทึกรายรับและรายจ่ายเพื่อดู Cash Flow จริงได้ โดยยอดหนี้จะแสดงจาก Debt Manager';
-        else if (cashFlow < 0) guidance.textContent = 'เดือนนี้รายจ่ายสูงกว่ารายรับ ลองโฟกัสค่าใช้จ่ายจำเป็นและยอดชำระที่ถึงกำหนดก่อน ยังไม่จำเป็นต้องเร่งตั้งเป้าออมเงิน';
-        else if (cashFlow === 0) guidance.textContent = 'เดือนนี้รายรับพอดีกับรายจ่าย ลองตรวจรายการที่กำลังจะครบกำหนดและกันเงินสำหรับค่าใช้จ่ายจำเป็นก่อน';
-        else guidance.textContent = 'เดือนนี้ Cash Flow เป็นบวก ตรวจสอบรายการที่ยังไม่ถึงกำหนดและรักษาเงินคงเหลือไว้ก่อนค่อยเพิ่มเป้าหมายออมเงิน';
-      }
     }
-
     function renderFinanceGoals() {
       if (!Array.isArray(store.financeGoals)) store.financeGoals = [];
       const el = document.getElementById('finance-goals-list');
@@ -5519,7 +5260,7 @@
       }
 
       renderMoneyInsights(monthTx, totalIncome, totalExpense, netBalance, expenseByCat);
-      renderFinancialRecovery(monthTx, totalIncome, totalExpense);
+      renderFinancialRecovery();
       renderFinanceBudgetAlert(totalExpense);
 
       document.getElementById('fin-summary-income').textContent = `+฿${formatTHB(totalIncome)}`;
