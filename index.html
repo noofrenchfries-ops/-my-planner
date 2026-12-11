@@ -1614,7 +1614,7 @@
               <span>📊</span>
               <span>Monthly Expense Breakdown</span>
             </h2>
-            <span class="text-[11px] text-stone-400">Highest to lowest</span>
+            <span class="text-[11px] text-stone-400">Top 3 by spending</span>
           </div>
 
           <div id="fin-category-breakdown" class="space-y-3">
@@ -5495,18 +5495,12 @@
           </div>
         `;
       } else {
-        breakdownEl.innerHTML = sortedCats.map(([catId, amt]) => {
-          const catMeta = FINANCE_CATEGORIES.expense.find(c => c.id === catId) || { emoji: '🎁', label: 'Other', barColor: 'bg-stone-400' };
-          const pct = totalExpense > 0 ? Math.round((amt / totalExpense) * 100) : 0;
+        breakdownEl.innerHTML = sortedCats.slice(0, 3).map(([catId, amt], index) => {
+          const catMeta = FINANCE_CATEGORIES.expense.find(c => c.id === catId) || { emoji: '🎁', label: 'Other' };
           return `
-            <div class="space-y-1">
-              <div class="flex items-center justify-between text-xs font-bold">
-                <span class="text-stone-700">${catMeta.emoji} ${catMeta.label}</span>
-                <span class="text-stone-800">฿${formatTHB(amt)} <span class="text-stone-400 font-normal">(${pct}%)</span></span>
-              </div>
-              <div class="w-full h-2 bg-stone-100 rounded-full overflow-hidden">
-                <div class="h-full ${catMeta.barColor} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
-              </div>
+            <div class="flex items-center justify-between gap-3 py-2 border-b border-stone-100 last:border-0">
+              <span class="min-w-0 text-xs font-bold text-stone-700 truncate">${index + 1}. ${catMeta.emoji} ${catMeta.label}</span>
+              <span class="shrink-0 text-xs font-extrabold text-stone-800">฿${formatTHB(amt)}</span>
             </div>
           `;
         }).join('');
