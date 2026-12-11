@@ -1636,9 +1636,18 @@
 
           <!-- Filter Pills -->
           <div class="flex items-center gap-1.5 text-xs font-semibold">
-            <button type="button" id="fin-filter-all" class="px-3 py-1.5 rounded-full bg-stone-800 text-white cursor-pointer">All</button>
-            <button type="button" id="fin-filter-income" class="px-3 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer">Income</button>
-            <button type="button" id="fin-filter-expense" class="px-3 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer">Expense</button>
+            <label class="cursor-pointer">
+              <input type="radio" name="fin-history-filter" id="fin-filter-all" value="all" class="sr-only peer" checked>
+              <span class="inline-flex px-3 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-stone-200/70 peer-checked:bg-stone-800 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-sage-400">All</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="fin-history-filter" id="fin-filter-income" value="income" class="sr-only peer">
+              <span class="inline-flex px-3 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-stone-200/70 peer-checked:bg-stone-800 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-sage-400">Income</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="fin-history-filter" id="fin-filter-expense" value="expense" class="sr-only peer">
+              <span class="inline-flex px-3 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-stone-200/70 peer-checked:bg-stone-800 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-sage-400">Expense</span>
+            </label>
           </div>
         </div>
 
@@ -4738,9 +4747,10 @@
       lucide.createIcons();
     }
 
-    ['all', 'income', 'expense'].forEach(filter => {
-      const button = document.getElementById(`fin-filter-${filter}`);
-      button?.addEventListener('click', () => setFinanceFilter(filter));
+    document.querySelectorAll('input[name="fin-history-filter"]').forEach(input => {
+      input.addEventListener('change', () => {
+        if (input.checked) setFinanceFilter(input.value);
+      });
     });
 
     function addFinanceTransaction(e) {
@@ -5511,14 +5521,10 @@
         }).join('');
       }
 
-      // Update Filter Buttons
+      // Keep the selected native radio filter in sync with the history list.
       ['all', 'income', 'expense'].forEach(key => {
-        const btn = document.getElementById(`fin-filter-${key}`);
-        if (financeFilter === key) {
-          btn.className = 'px-3 py-1.5 rounded-full bg-stone-800 text-white cursor-pointer';
-        } else {
-          btn.className = 'px-3 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer';
-        }
+        const input = document.getElementById(`fin-filter-${key}`);
+        if (input) input.checked = financeFilter === key;
       });
 
       // Filter & Sort History List (Newest date first)
