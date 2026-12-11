@@ -1636,9 +1636,9 @@
 
           <!-- Filter Pills -->
           <div class="flex items-center gap-1.5 text-xs font-semibold">
-            <button onclick="setFinanceFilter('all')" id="fin-filter-all" class="px-3 py-1.5 rounded-full bg-stone-800 text-white cursor-pointer">All</button>
-            <button onclick="setFinanceFilter('income')" id="fin-filter-income" class="px-3 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer">Income</button>
-            <button onclick="setFinanceFilter('expense')" id="fin-filter-expense" class="px-3 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer">Expense</button>
+            <button type="button" id="fin-filter-all" class="px-3 py-1.5 rounded-full bg-stone-800 text-white cursor-pointer">All</button>
+            <button type="button" id="fin-filter-income" class="px-3 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer">Income</button>
+            <button type="button" id="fin-filter-expense" class="px-3 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer">Expense</button>
           </div>
         </div>
 
@@ -4737,6 +4737,11 @@
       renderFinanceTracker();
       lucide.createIcons();
     }
+
+    ['all', 'income', 'expense'].forEach(filter => {
+      const button = document.getElementById(`fin-filter-${filter}`);
+      button?.addEventListener('click', () => setFinanceFilter(filter));
+    });
 
     function addFinanceTransaction(e) {
       e.preventDefault();
