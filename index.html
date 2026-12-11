@@ -7095,6 +7095,7 @@
         const date = new Date(year, month, day);
         const key = formatISO(date);
         const isToday = key === todayKey;
+        const isPast = key < todayKey;
         const isSelected = key === currentDateStr;
         const weekdayTheme = weekdayThemes[date.getDay()];
         const hasCustomHoliday = getImportantDatesForDate(key).some(item => item.type === 'holiday');
@@ -7106,12 +7107,15 @@
         let stateClass = `${weekdayTheme.color} border-white/80 hover:scale-[1.01] hover:shadow-sm`;
         if (isSelected) stateClass += ' monthly-day-selected ring-2 ring-sage-200';
         if (hasCustomHoliday) stateClass += ' monthly-calendar-day-holiday';
+        if (isPast) stateClass += ' monthly-calendar-day-past';
         if (isToday) stateClass += ' monthly-calendar-day-today';
         const calendarCellStyle = isToday
           ? 'background:#FFFDF9 !important;border-color:' + weekdayTheme.border + ' !important;'
-          : hasCustomHoliday
-            ? 'background:' + weekdayTheme.holiday + ' !important;border-color:' + weekdayTheme.holidayBorder + ' !important;'
-            : '';
+          : isPast
+            ? 'background:#F1F2F4 !important;border-color:#E0E2E5 !important;'
+            : hasCustomHoliday
+              ? 'background:' + weekdayTheme.holiday + ' !important;border-color:' + weekdayTheme.holidayBorder + ' !important;'
+              : '';
 
         html += `
           <button type="button" data-calendar-date="${key}" onclick="selectCalendarDate('${key}')"
@@ -7119,7 +7123,7 @@
             class="min-h-[58px] sm:min-h-[72px] rounded-xl border text-left p-2 transition-all cursor-pointer ${stateClass}">
             <div class="flex items-center justify-between gap-1 min-w-0">
               <div class="flex items-center gap-1.5 min-w-0 flex-1">
-                <span class="monthly-calendar-day-number text-sm sm:text-base font-extrabold shrink-0 ${isToday || isSelected ? 'text-sage-800' : 'text-stone-800'}">${day}</span>
+                <span class="monthly-calendar-day-number text-sm sm:text-base font-extrabold shrink-0 ${isToday || isSelected ? 'text-sage-800' : isPast ? 'text-stone-500' : 'text-stone-800'}">${day}</span>
                 <span class="monthly-important-date-slot flex flex-1 items-center gap-1 min-w-0"></span>
               </div>
               ${isToday ? '<span class="hidden sm:inline text-[8px] sm:text-[9px] font-bold text-sage-600 shrink-0">Today</span><span class="sm:hidden w-1.5 h-1.5 rounded-full bg-sage-500 shrink-0"></span>' : ''}
