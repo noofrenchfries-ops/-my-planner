@@ -1494,7 +1494,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
         <div>
           <h2 class="text-base font-bold text-stone-800 flex items-center gap-2"><span>🚦</span><span>Budget Alert</span></h2>
-          <p class="text-xs text-stone-400 mt-1">ดูการใช้จ่ายแยกตามหมวด เทียบกับ Monthly Budget Plan</p>
+          <p class="text-xs text-stone-400 mt-1">ติดตามการใช้จ่ายจริงเทียบกับงบที่ตั้งไว้ใน Monthly Budget Plan</p>
         </div>
         <span class="text-[10px] text-stone-400">อัปเดตจาก Transactions ของเดือนที่เลือก</span>
       </div>
@@ -1614,7 +1614,7 @@
               <span>📊</span>
               <span>Monthly Expense Breakdown</span>
             </h2>
-            <span class="text-[11px] text-stone-400">Top 3 by spending</span>
+            <span class="text-[11px] text-stone-400">Highest to lowest</span>
           </div>
 
           <div id="fin-category-breakdown" class="space-y-3">
@@ -1636,18 +1636,9 @@
 
           <!-- Filter Pills -->
           <div class="flex items-center gap-1.5 text-xs font-semibold">
-            <label class="cursor-pointer">
-              <input type="radio" name="fin-history-filter" id="fin-filter-all" value="all" class="sr-only peer" onchange="window.setFinanceFilter(this.value)" checked>
-              <span class="inline-flex px-3 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-stone-200/70 peer-checked:bg-stone-800 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-sage-400">All</span>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="fin-history-filter" id="fin-filter-income" value="income" class="sr-only peer" onchange="window.setFinanceFilter(this.value)">
-              <span class="inline-flex px-3 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-stone-200/70 peer-checked:bg-stone-800 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-sage-400">Income</span>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="fin-history-filter" id="fin-filter-expense" value="expense" class="sr-only peer" onchange="window.setFinanceFilter(this.value)">
-              <span class="inline-flex px-3 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-stone-200/70 peer-checked:bg-stone-800 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-sage-400">Expense</span>
-            </label>
+            <button onclick="setFinanceFilter('all')" id="fin-filter-all" class="px-3 py-1.5 rounded-full bg-stone-800 text-white cursor-pointer">All</button>
+            <button onclick="setFinanceFilter('income')" id="fin-filter-income" class="px-3 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer">Income</button>
+            <button onclick="setFinanceFilter('expense')" id="fin-filter-expense" class="px-3 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer">Expense</button>
           </div>
         </div>
 
@@ -1685,11 +1676,12 @@
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
           <h3 class="text-sm font-extrabold text-stone-800">🧭 Financial Recovery</h3>
-          <p class="text-[11px] text-stone-500 mt-0.5">ดูภาพรวมหนี้ ยอดผ่อน และรายการที่ใกล้ถึงกำหนด</p>
+          <p class="text-[11px] text-stone-500 mt-0.5">ดูภาพรวมกระแสเงินสด ภาระหนี้ และรายการที่ใกล้ถึงกำหนด</p>
         </div>
+        <span id="recovery-status" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-stone-100 text-stone-600">กำลังประมวลผล</span>
       </div>
-      <div class="grid grid-cols-2 lg:grid-cols-3 gap-2">
-        
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">Cash Flow เดือนนี้</p><p id="recovery-cashflow" class="text-base sm:text-lg font-extrabold text-stone-800 mt-1">฿0</p><p id="recovery-cashflow-note" class="text-[10px] text-stone-400 mt-1">รายรับ - รายจ่ายจริง</p></div>
         <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">หนี้คงเหลือทั้งหมด</p><p id="recovery-debt-total" class="text-base sm:text-lg font-extrabold text-stone-800 mt-1">฿0</p><p id="recovery-debt-count" class="text-[10px] text-stone-400 mt-1">0 รายการที่ยังค้าง</p></div>
         <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">ยอดผ่อนต่อเดือน</p><p id="recovery-monthly-debt" class="text-base sm:text-lg font-extrabold text-stone-800 mt-1">฿0</p><p class="text-[10px] text-stone-400 mt-1">รวมยอดผ่อนหนี้ที่บันทึกไว้</p></div>
         <div class="rounded-xl bg-white/90 border border-stone-100 p-3"><p class="text-[10px] text-stone-500">รายการหนี้ใกล้ครบกำหนด</p><p id="recovery-upcoming-count" class="text-base sm:text-lg font-extrabold text-stone-800 mt-1">0</p><p id="recovery-upcoming-note" class="text-[10px] text-stone-400 mt-1">เดือนที่เลือก</p></div>
@@ -1702,6 +1694,10 @@
         <div id="recovery-upcoming-list" class="space-y-2">
           <p class="text-[10px] text-stone-400">กำลังโหลดรายการ...</p>
         </div>
+      </div>
+      <div class="mt-3 rounded-xl bg-white/80 border border-stone-100 p-3">
+        <p class="text-[10px] font-bold text-stone-600 mb-1">Recovery Check-in</p>
+        <p id="recovery-guidance" class="text-[11px] leading-relaxed text-stone-600">กำลังสรุปสถานะการเงิน...</p>
       </div>
       <div class="flex flex-wrap gap-2 mt-3">
         <button type="button" onclick="openDebtManager()" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-[10px] font-bold text-stone-600 hover:bg-stone-50">เปิด Debt Manager ↗</button>
@@ -4742,18 +4738,10 @@
     }
 
     function setFinanceFilter(filter) {
-      if (!['all', 'income', 'expense'].includes(filter) || financeFilter === filter) return;
       financeFilter = filter;
       renderFinanceTracker();
       lucide.createIcons();
     }
-    window.setFinanceFilter = setFinanceFilter;
-
-    document.querySelectorAll('input[name="fin-history-filter"]').forEach(input => {
-      input.addEventListener('change', () => {
-        if (input.checked) setFinanceFilter(input.value);
-      });
-    });
 
     function addFinanceTransaction(e) {
       e.preventDefault();
@@ -5271,7 +5259,29 @@
       // Expense budget includes living and fun allocations, not savings targets.
       const totalBudget = Object.values(plan.living || {}).reduce((sum, amount) => sum + Math.max(0, Number(amount || 0)), 0) +
         (plan.items?.personal || []).reduce((sum, item) => sum + (item.categoryId ? Math.max(0, Number(plan.personal?.[item.id] || 0)) : 0), 0);
-      const noBudgetNote = totalBudget > 0 ? '' : `
+      const actualExpense = Math.max(0, Number(monthExpense || 0));
+      const totalPct = totalBudget > 0 ? Math.round(actualExpense / totalBudget * 100) : 0;
+      const getStatus = pct => {
+        if (pct > 100) return { label: 'เกินงบ', text: 'text-rose-700', bg: 'bg-rose-100', bar: 'bg-rose-400' };
+        if (pct >= 100) return { label: 'ใช้งบครบแล้ว', text: 'text-amber-700', bg: 'bg-amber-100', bar: 'bg-amber-400' };
+        if (pct >= 80) return { label: 'ใกล้ถึงงบ', text: 'text-orange-700', bg: 'bg-orange-100', bar: 'bg-orange-400' };
+        return { label: 'ปกติ', text: 'text-emerald-700', bg: 'bg-emerald-100', bar: 'bg-emerald-400' };
+      };
+      const totalStatus = getStatus(totalPct);
+      const remaining = totalBudget - actualExpense;
+      const totalCard = totalBudget > 0 ? `
+        <div class="rounded-xl border border-stone-200 bg-white p-3.5 sm:p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <p class="text-xs font-bold text-stone-700">💸 งบรายจ่ายรวม</p>
+            <span class="px-2 py-1 rounded-full text-[10px] font-bold ${totalStatus.bg} ${totalStatus.text}">${totalStatus.label} · ${totalPct}%</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2 text-xs mb-2">
+            <span class="font-extrabold text-stone-800">ใช้ไป ฿${formatTHB(actualExpense)}</span>
+            <span class="text-stone-400">จาก ฿${formatTHB(totalBudget)}</span>
+          </div>
+          <div class="h-2.5 rounded-full bg-stone-100 overflow-hidden"><div class="h-full rounded-full ${totalStatus.bar} transition-all" style="width:${Math.min(100,totalPct)}%"></div></div>
+          <p class="mt-2 text-[10px] ${remaining < 0 ? 'text-rose-600 font-bold' : 'text-stone-500'}">${remaining < 0 ? 'เกินงบ ฿' + formatTHB(Math.abs(remaining)) : 'เหลืองบ ฿' + formatTHB(remaining)}</p>
+        </div>` : `
         <div class="rounded-xl border border-dashed border-stone-200 bg-white/70 p-4 text-xs text-stone-500">
           ยังไม่ได้กำหนดงบรายจ่ายใน Monthly Budget Plan — เพิ่มงบในกลุ่มค่าจำเป็นหรือความสุขก่อน เพื่อเริ่มติดตาม Budget Alert
         </div>`;
@@ -5304,16 +5314,17 @@
             <div class="h-2 rounded-full bg-stone-100 overflow-hidden"><div class="h-full rounded-full ${status.bar}" style="width:${Math.min(100,pct)}%"></div></div>
           </div>`;
       }).join('');
-      el.innerHTML = noBudgetNote + (categoryRows
+      el.innerHTML = totalCard + (categoryRows
         ? `<div class="mt-3"><p class="text-[11px] font-bold text-stone-600 mb-2">แจ้งเตือนแยกตาม Category</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${categoryRows}</div></div>`
         : `<p class="mt-3 text-[10px] text-stone-400">เพิ่ม Category ให้รายการในกลุ่มค่าจำเป็น เพื่อดูการแจ้งเตือนแยกตามหมวดหมู่</p>`);
     }
 
-    function renderFinancialRecovery() {
+    function renderFinancialRecovery(monthTx, totalIncome, totalExpense) {
       const debts = Array.isArray(store.debts) ? store.debts : [];
       const active = debts.filter(debt => Number(debt.balance || 0) > 0);
       const debtTotal = active.reduce((sum, debt) => sum + Number(debt.balance || 0), 0);
       const monthlyDebt = active.reduce((sum, debt) => sum + Number(debt.monthlyPayment || 0), 0);
+      const cashFlow = Number(totalIncome || 0) - Number(totalExpense || 0);
       const [year, month] = financeMonthStr.split('-').map(Number);
       const daysInMonth = new Date(year, month, 0).getDate();
       const today = new Date();
@@ -5326,6 +5337,7 @@
         return isCurrentMonth ? dueDate >= todayDay : true;
       }).sort((a,b) => Number(a.dueDay || 32) - Number(b.dueDay || 32));
       const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+      setText('recovery-cashflow', (cashFlow < 0 ? '- ' : '') + '฿' + formatTHB(Math.abs(cashFlow)));
       setText('recovery-debt-total', '฿' + formatTHB(debtTotal));
       setText('recovery-debt-count', active.length + ' รายการที่ยังค้าง');
       setText('recovery-monthly-debt', '฿' + formatTHB(monthlyDebt));
@@ -5350,7 +5362,20 @@
             }).join('')
           : '<p class="text-[10px] text-stone-400 py-1">ไม่มีรายการหนี้ที่ใกล้ครบกำหนดในเดือนนี้ หรือยังไม่ได้กำหนดวันชำระ</p>';
       }
+      const status = document.getElementById('recovery-status');
+      const guidance = document.getElementById('recovery-guidance');
+      if (status) {
+        status.textContent = cashFlow < 0 ? 'กระแสเงินสดติดลบ' : cashFlow === 0 ? 'รายรับเท่ารายจ่าย' : 'กระแสเงินสดเป็นบวก';
+        status.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold ' + (cashFlow < 0 ? 'bg-rose-100 text-rose-700' : cashFlow === 0 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700');
+      }
+      if (guidance) {
+        if (!monthTx.length) guidance.textContent = 'ยังไม่มี Transaction ในเดือนที่เลือก บันทึกรายรับและรายจ่ายเพื่อดู Cash Flow จริงได้ โดยยอดหนี้จะแสดงจาก Debt Manager';
+        else if (cashFlow < 0) guidance.textContent = 'เดือนนี้รายจ่ายสูงกว่ารายรับ ลองโฟกัสค่าใช้จ่ายจำเป็นและยอดชำระที่ถึงกำหนดก่อน ยังไม่จำเป็นต้องเร่งตั้งเป้าออมเงิน';
+        else if (cashFlow === 0) guidance.textContent = 'เดือนนี้รายรับพอดีกับรายจ่าย ลองตรวจรายการที่กำลังจะครบกำหนดและกันเงินสำหรับค่าใช้จ่ายจำเป็นก่อน';
+        else guidance.textContent = 'เดือนนี้ Cash Flow เป็นบวก ตรวจสอบรายการที่ยังไม่ถึงกำหนดและรักษาเงินคงเหลือไว้ก่อนค่อยเพิ่มเป้าหมายออมเงิน';
+      }
     }
+
     function renderFinanceGoals() {
       if (!Array.isArray(store.financeGoals)) store.financeGoals = [];
       const el = document.getElementById('finance-goals-list');
@@ -5482,9 +5507,10 @@
       if (budgetRemainingEl && budgetNoteEl) {
         if (expenseBudget > 0) {
           const remaining = expenseBudget - totalExpense;
+          const usedPct = Math.round(totalExpense / expenseBudget * 100);
           budgetRemainingEl.textContent = (remaining < 0 ? '-฿' : '฿') + formatTHB(Math.abs(remaining));
           budgetRemainingEl.className = 'text-2xl sm:text-3xl font-extrabold ' + (remaining < 0 ? 'text-rose-600' : 'text-stone-700');
-          budgetNoteEl.textContent = 'จากงบรายจ่ายรวม';
+          budgetNoteEl.textContent = (remaining < 0 ? 'เกินงบแล้ว · ' : 'ใช้ไป ') + usedPct + '% ของงบรายจ่าย';
         } else {
           budgetRemainingEl.textContent = '—';
           budgetRemainingEl.className = 'text-2xl sm:text-3xl font-extrabold text-stone-400';
@@ -5493,7 +5519,7 @@
       }
 
       renderMoneyInsights(monthTx, totalIncome, totalExpense, netBalance, expenseByCat);
-      renderFinancialRecovery();
+      renderFinancialRecovery(monthTx, totalIncome, totalExpense);
       renderFinanceBudgetAlert(totalExpense);
 
       document.getElementById('fin-summary-income').textContent = `+฿${formatTHB(totalIncome)}`;
@@ -5512,21 +5538,31 @@
           </div>
         `;
       } else {
-        breakdownEl.innerHTML = sortedCats.slice(0, 3).map(([catId, amt], index) => {
-          const catMeta = FINANCE_CATEGORIES.expense.find(c => c.id === catId) || { emoji: '🎁', label: 'Other' };
+        breakdownEl.innerHTML = sortedCats.map(([catId, amt]) => {
+          const catMeta = FINANCE_CATEGORIES.expense.find(c => c.id === catId) || { emoji: '🎁', label: 'Other', barColor: 'bg-stone-400' };
+          const pct = totalExpense > 0 ? Math.round((amt / totalExpense) * 100) : 0;
           return `
-            <div class="flex items-center justify-between gap-3 py-2 border-b border-stone-100 last:border-0">
-              <span class="min-w-0 text-xs font-bold text-stone-700 truncate">${index + 1}. ${catMeta.emoji} ${catMeta.label}</span>
-              <span class="shrink-0 text-xs font-extrabold text-stone-800">฿${formatTHB(amt)}</span>
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span class="text-stone-700">${catMeta.emoji} ${catMeta.label}</span>
+                <span class="text-stone-800">฿${formatTHB(amt)} <span class="text-stone-400 font-normal">(${pct}%)</span></span>
+              </div>
+              <div class="w-full h-2 bg-stone-100 rounded-full overflow-hidden">
+                <div class="h-full ${catMeta.barColor} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
             </div>
           `;
         }).join('');
       }
 
-      // Keep the selected native radio filter in sync with the history list.
+      // Update Filter Buttons
       ['all', 'income', 'expense'].forEach(key => {
-        const input = document.getElementById(`fin-filter-${key}`);
-        if (input) input.checked = financeFilter === key;
+        const btn = document.getElementById(`fin-filter-${key}`);
+        if (financeFilter === key) {
+          btn.className = 'px-3 py-1.5 rounded-full bg-stone-800 text-white cursor-pointer';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer';
+        }
       });
 
       // Filter & Sort History List (Newest date first)
