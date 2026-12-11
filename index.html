@@ -1637,15 +1637,15 @@
           <!-- Filter Pills -->
           <div class="flex items-center gap-1.5 text-xs font-semibold">
             <label class="cursor-pointer">
-              <input type="radio" name="fin-history-filter" id="fin-filter-all" value="all" class="sr-only peer" checked>
+              <input type="radio" name="fin-history-filter" id="fin-filter-all" value="all" class="sr-only peer" onchange="window.setFinanceFilter(this.value)" checked>
               <span class="inline-flex px-3 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-stone-200/70 peer-checked:bg-stone-800 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-sage-400">All</span>
             </label>
             <label class="cursor-pointer">
-              <input type="radio" name="fin-history-filter" id="fin-filter-income" value="income" class="sr-only peer">
+              <input type="radio" name="fin-history-filter" id="fin-filter-income" value="income" class="sr-only peer" onchange="window.setFinanceFilter(this.value)">
               <span class="inline-flex px-3 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-stone-200/70 peer-checked:bg-stone-800 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-sage-400">Income</span>
             </label>
             <label class="cursor-pointer">
-              <input type="radio" name="fin-history-filter" id="fin-filter-expense" value="expense" class="sr-only peer">
+              <input type="radio" name="fin-history-filter" id="fin-filter-expense" value="expense" class="sr-only peer" onchange="window.setFinanceFilter(this.value)">
               <span class="inline-flex px-3 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-stone-200/70 peer-checked:bg-stone-800 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-sage-400">Expense</span>
             </label>
           </div>
@@ -4742,10 +4742,12 @@
     }
 
     function setFinanceFilter(filter) {
+      if (!['all', 'income', 'expense'].includes(filter) || financeFilter === filter) return;
       financeFilter = filter;
       renderFinanceTracker();
       lucide.createIcons();
     }
+    window.setFinanceFilter = setFinanceFilter;
 
     document.querySelectorAll('input[name="fin-history-filter"]').forEach(input => {
       input.addEventListener('change', () => {
