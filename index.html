@@ -5195,6 +5195,22 @@
       showToast('ลบเป้าหมายแล้ว');
     }
 
+    function syncFinanceBudgetLinkedTransactions() {
+      const plan = ensureFinanceFixedPlan();
+      const items = [...(plan.items?.living || []), ...(plan.items?.personal || [])];
+      const itemsById = new Map(items.filter(item => item.categoryId).map(item => [item.id, item]));
+      let changed = false;
+      (store.transactions || []).forEach(tx => {
+        if (tx.type !== 'expense' || !tx.financeBudgetItemId) return;
+        const item = itemsById.get(tx.financeBudgetItemId);
+        if (item && tx.categoryId !== item.categoryId) {
+          tx.categoryId = item.categoryId;
+          changed = true;
+        }
+      });
+      if (changed) saveStore();
+    }
+
     function renderFinanceTracker() {
       // Set default date input if empty
       const dateInput = document.getElementById('fin-date-input');
@@ -5219,6 +5235,9 @@
         categoryFilter.innerHTML = '<option value="">ทุก Category</option>' + allCategories.map(cat => `<option value="${escapeHtml(cat.id)}">${cat.emoji} ${escapeHtml(cat.label)}</option>`).join('');
         categoryFilter.value = selectedCategory;
       }
+
+      // Keep paid budget transactions in the currently selected category.
+      syncFinanceBudgetLinkedTransactions();
 
       // Filter transactions for the selected month
       const monthTx = (store.transactions || []).filter(t => t.date && t.date.startsWith(financeMonthStr));
