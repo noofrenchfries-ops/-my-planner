@@ -614,8 +614,7 @@
   }
   #view-tab-finance #fin-summary-income,
   #view-tab-finance #fin-summary-expense,
-  #view-tab-finance #fin-summary-balance,
-  #view-tab-finance #fin-summary-budget-remaining{
+  #view-tab-finance #fin-summary-balance{
     font-size:clamp(24px, 2vw, 28px) !important;
     line-height:1.2 !important;
   }
@@ -1343,7 +1342,7 @@
     
 
     <!-- 3 Summary Cards (Income, Expense, Net Balance) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
       <!-- Total Income -->
       <div class="bg-emerald-50/80 rounded-2xl border border-emerald-200/80 p-5 shadow-card flex items-center justify-between">
         <div>
@@ -1377,15 +1376,6 @@
         </div>
       </div>
 
-      <!-- Budget Remaining -->
-      <div class="bg-stone-50 rounded-2xl border border-stone-200/80 p-5 shadow-card flex items-center justify-between">
-        <div class="min-w-0">
-          <p class="text-xs font-bold text-stone-600 mb-1">Budget Remaining</p>
-          <p id="fin-summary-budget-remaining" class="text-2xl sm:text-3xl font-extrabold text-stone-700">—</p>
-          <p id="fin-summary-budget-note" class="text-[10px] text-stone-400 mt-1">เทียบงบรายจ่าย Living & Personal Budget</p>
-        </div>
-        <div class="w-12 h-12 rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center text-2xl shrink-0">🧾</div>
-      </div>
     </div>
 
 
@@ -5497,26 +5487,6 @@
       });
 
       const netBalance = totalIncome - totalExpense;
-
-      // Budget remaining uses Living & Personal Budget expense allocations and actual expenses.
-      const budgetPlan = ensureFinanceFixedPlan();
-      const expenseBudget = Object.values(budgetPlan.living || {}).reduce((sum, amount) => sum + Math.max(0, Number(amount || 0)), 0) +
-        (budgetPlan.items?.personal || []).reduce((sum, item) => sum + (item.categoryId ? Math.max(0, Number(budgetPlan.personal?.[item.id] || 0)) : 0), 0);
-      const budgetRemainingEl = document.getElementById('fin-summary-budget-remaining');
-      const budgetNoteEl = document.getElementById('fin-summary-budget-note');
-      if (budgetRemainingEl && budgetNoteEl) {
-        if (expenseBudget > 0) {
-          const remaining = expenseBudget - totalExpense;
-          const usedPct = Math.round(totalExpense / expenseBudget * 100);
-          budgetRemainingEl.textContent = (remaining < 0 ? '-฿' : '฿') + formatTHB(Math.abs(remaining));
-          budgetRemainingEl.className = 'text-2xl sm:text-3xl font-extrabold ' + (remaining < 0 ? 'text-rose-600' : 'text-stone-700');
-          budgetNoteEl.textContent = (remaining < 0 ? 'เกินงบแล้ว · ' : 'ใช้ไป ') + usedPct + '% ของงบรายจ่าย';
-        } else {
-          budgetRemainingEl.textContent = '—';
-          budgetRemainingEl.className = 'text-2xl sm:text-3xl font-extrabold text-stone-400';
-          budgetNoteEl.textContent = 'ยังไม่ได้ตั้งงบรายจ่ายใน Living & Personal Budget';
-        }
-      }
 
       renderMoneyInsights(monthTx, totalIncome, totalExpense, netBalance, expenseByCat);
       renderFinancialRecovery(monthTx, totalIncome, totalExpense);
