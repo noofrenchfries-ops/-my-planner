@@ -4978,10 +4978,10 @@
       }
       cards.push(`<div class="rounded-xl bg-white/75 border border-stone-200/70 p-4"><p class="text-xs font-bold text-stone-700 mb-1">🎯 Budget Insights</p><p class="text-xs text-stone-600 leading-relaxed">${budgetInsightText}</p></div>`);
 
-      // Six-month spending trend using actual expense transactions.
+      // Three-month spending trend using actual expense transactions.
       const [trendYear, trendMonth] = financeMonthStr.split('-').map(Number);
-      const trendMonths = Array.from({ length: 6 }, (_, index) => {
-        const date = new Date(trendYear, trendMonth - 6 + index, 1);
+      const trendMonths = Array.from({ length: 3 }, (_, index) => {
+        const date = new Date(trendYear, trendMonth - 3 + index, 1);
         const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
         const amount = (store.transactions || []).filter(tx =>
           tx.type === 'expense' && tx.date?.startsWith(key)
@@ -5000,7 +5000,7 @@
       }).join('');
       cards.push(`<div class="rounded-xl bg-white/75 border border-stone-200/70 p-4 md:col-span-3">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <p class="text-xs font-bold text-stone-700">📉 Spending Trend · 6 Months</p>
+          <p class="text-xs font-bold text-stone-700">📉 Spending Trend · 3 Months</p>
           <p class="text-[10px] text-stone-400">รายจ่ายจริง · เดือนที่เลือกเน้นสีชมพู</p>
         </div>
         <div class="flex items-end gap-2 sm:gap-4 min-h-36">${trendBars}</div>
