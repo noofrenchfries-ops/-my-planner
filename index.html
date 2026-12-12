@@ -635,6 +635,56 @@
   #finance-fixed-group-living .finance-budget-item-row,#finance-fixed-group-subscriptions .finance-budget-item-row{flex-wrap:wrap!important;}
   #finance-fixed-group-living .finance-budget-item-row>.finance-budget-item-name,#finance-fixed-group-subscriptions .finance-budget-item-row>.finance-budget-item-name{flex:1 1 100px!important;max-width:none!important;}
   #finance-fixed-group-living .finance-budget-item-meta,#finance-fixed-group-subscriptions .finance-budget-item-meta{flex:1 1 auto!important;min-width:100px;white-space:nowrap;}
+  /* Monthly Budget Plan expense rows: keep all payment details on one line. */
+  #finance-fixed-group-living,
+  #finance-fixed-group-subscriptions{overflow-x:auto;}
+  #finance-fixed-group-living .finance-budget-item-row,
+  #finance-fixed-group-subscriptions .finance-budget-item-row{
+    display:grid!important;
+    grid-template-columns:max-content 24px minmax(40px,1fr) max-content 72px 46px;
+    align-items:center!important;
+    gap:4px!important;
+    flex-wrap:nowrap!important;
+  }
+  #finance-fixed-group-living .finance-budget-item-row>.finance-budget-payment-status,
+  #finance-fixed-group-subscriptions .finance-budget-item-row>.finance-budget-payment-status{
+    white-space:nowrap;
+    padding:4px 6px!important;
+    font-size:10px!important;
+  }
+  #finance-fixed-group-living .finance-budget-item-row>div.w-7,
+  #finance-fixed-group-subscriptions .finance-budget-item-row>div.w-7{
+    width:24px!important;height:24px!important;font-size:14px!important;
+  }
+  #finance-fixed-group-living .finance-budget-item-row>.finance-budget-item-name,
+  #finance-fixed-group-subscriptions .finance-budget-item-row>.finance-budget-item-name{
+    min-width:0!important;max-width:none!important;flex:none!important;
+    font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  #finance-fixed-group-living .finance-budget-item-meta,
+  #finance-fixed-group-subscriptions .finance-budget-item-meta{
+    order:0!important;flex:none!important;min-width:0!important;
+    padding:0!important;white-space:nowrap;
+  }
+  #finance-fixed-group-living .finance-budget-due-date,
+  #finance-fixed-group-subscriptions .finance-budget-due-date{
+    font-size:10px!important;white-space:nowrap;
+  }
+  #finance-fixed-group-living .finance-budget-item-row>div.relative,
+  #finance-fixed-group-subscriptions .finance-budget-item-row>div.relative{width:72px!important;}
+  #finance-fixed-group-living .finance-budget-item-actions,
+  #finance-fixed-group-subscriptions .finance-budget-item-actions{
+    display:flex;align-items:center;justify-content:flex-end;gap:2px;
+    white-space:nowrap;min-width:46px;
+  }
+  #finance-fixed-group-living .finance-budget-item-action,
+  #finance-fixed-group-subscriptions .finance-budget-item-action{
+    width:21px;height:21px;flex:0 0 21px;
+  }
+  @media(max-width:640px){
+    #finance-fixed-group-living .finance-budget-item-row,
+    #finance-fixed-group-subscriptions .finance-budget-item-row{min-width:365px;}
+  }
 </style>
 
 </head>
