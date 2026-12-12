@@ -1640,7 +1640,7 @@
           <button type="button" onclick="exportFinanceMonthlyCSV()" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-[11px] font-bold text-stone-600 hover:bg-stone-100">📊 Export Excel (CSV)</button>
           <button type="button" onclick="printFinanceMonthlyReport()" class="px-3 py-2 rounded-xl bg-rose-50 border border-rose-100 text-[11px] font-bold text-rose-700 hover:bg-rose-100">🖨️ Save as PDF</button>
         </div>
-        <div id="money-insights" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+        <div id="money-insights" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
 
         <!-- Expense Category Breakdown -->
         <section class="order-3 lg:order-none mt-3 bg-white rounded-2xl border border-stone-200/80 shadow-soft p-5">
@@ -4928,7 +4928,7 @@
         : `ใช้รายรับไปแล้ว <b>${expenseRatio}%</b>`;
       const healthProgressWidth = expenseRatio === null ? 0 : Math.min(100, Math.max(0, expenseRatio));
       const healthProgressColor = expenseRatio !== null && expenseRatio > 100 ? 'bg-rose-400' : expenseRatio !== null && expenseRatio >= 80 ? 'bg-amber-400' : 'bg-emerald-400';
-      cards.push(`<div class="rounded-xl bg-stone-50/80 border border-stone-200/80 p-4 md:col-span-3">
+      cards.push(`<div class="rounded-xl bg-stone-50/80 border border-stone-200/80 p-4 md:col-span-2">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <p class="text-xs font-bold text-stone-700">💚 Financial Health Overview</p>
           <span class="px-2 py-1 rounded-full text-[10px] font-bold ${balanceStatus.bg} ${balanceStatus.tone}">${balanceStatus.label}</span>
@@ -5030,7 +5030,7 @@
           <span class="text-[10px] ${isCurrent ? 'font-extrabold text-stone-800' : 'text-stone-400'}">${item.label}</span>
         </div>`;
       }).join('');
-      cards.push(`<div class="rounded-xl bg-white/75 border border-stone-200/70 p-4 md:col-span-3">
+      cards.push(`<div class="rounded-xl bg-white/75 border border-stone-200/70 p-4 md:col-span-2">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <p class="text-xs font-bold text-stone-700">📉 Spending Trend · 3 Months</p>
           <p class="text-[10px] text-stone-400">รายจ่ายจริง · เดือนที่เลือกเน้นสีชมพู</p>
@@ -5078,7 +5078,7 @@
       const patternSummary = weekdayHasData
         ? `วันที่มีรายจ่ายรวมสูงสุดคือ <b>วัน${weekdayLabels[weekdayTopIndex]}</b> (฿${formatTHB(weekdayTotals[weekdayTopIndex])}) และช่วงที่ใช้จ่ายมากที่สุดคือ <b>${periodTop.label}</b>`
         : 'ยังไม่มีรายจ่ายจริงในเดือนนี้ จึงยังวิเคราะห์รูปแบบการใช้เงินไม่ได้';
-      cards.push(`<div class="rounded-xl bg-white/75 border border-stone-200/70 p-4 md:col-span-3">
+      cards.push(`<div class="rounded-xl bg-white/75 border border-stone-200/70 p-4 md:col-span-2">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <p class="text-xs font-bold text-stone-700">🧭 Spending Pattern</p>
           <span class="text-[10px] text-stone-400">วิเคราะห์จากรายจ่ายจริงของเดือนที่เลือก</span>
@@ -5110,7 +5110,7 @@
           : netBalance === 0
             ? 'รายรับและรายจ่ายเท่ากันพอดี เดือนถัดไปอาจตั้งเป้าเหลือเงินสำรองเพิ่มขึ้น'
             : `เดือนนี้มีเงินเหลือสุทธิ ${formatTHB(netBalance)} บาท ลองจัดสรรส่วนหนึ่งเป็นเงินออมหรือเงินสำรอง`;
-      cards.push(`<div class="rounded-xl bg-white border border-stone-200/80 p-4 md:col-span-3">
+      cards.push(`<div class="rounded-xl bg-white border border-stone-200/80 p-4 md:col-span-2">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div><p class="text-xs font-bold text-stone-700">🗓️ Monthly Financial Summary</p><p class="text-[10px] text-stone-400 mt-0.5">${summaryMonthLabel} · สรุปจาก Transactions จริง</p></div>
           <span class="px-2 py-1 rounded-full text-[10px] font-bold ${netBalance < 0 ? 'bg-rose-100 text-rose-700' : netBalance > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-stone-100 text-stone-600'}">${netBalance < 0 ? 'ติดลบ' : netBalance > 0 ? 'คงเหลือ' : 'สมดุล'}</span>
@@ -5139,7 +5139,7 @@
       } else {
         summaryText = `เดือนนี้มีรายจ่ายรวม <b>฿${formatTHB(totalExpense)}</b> แต่ยังไม่มีรายรับที่บันทึกไว้ ลองดูหมวดที่ใช้จ่ายสูงที่สุดเพื่อช่วยวางแผนเดือนหน้านะ`;
       }
-      cards.push(`<div class="rounded-xl bg-amber-50 border border-amber-200/70 p-4 md:col-span-3"><p class="text-xs font-bold text-stone-800 mb-1">💬 Money Summary</p><p class="text-xs text-stone-700 leading-relaxed">${summaryText}</p></div>`);
+      cards.push(`<div class="rounded-xl bg-amber-50 border border-amber-200/70 p-4 md:col-span-2"><p class="text-xs font-bold text-stone-800 mb-1">💬 Money Summary</p><p class="text-xs text-stone-700 leading-relaxed">${summaryText}</p></div>`);
 
       el.innerHTML = cards.join('');
     }
