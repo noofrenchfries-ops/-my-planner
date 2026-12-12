@@ -3130,7 +3130,25 @@
       if (!wrap || !label || !dot) return;
       wrap.classList.remove('hidden');
       label.textContent = text;
-      dot.className = 'w-2 h-2 rounded-full ' + ({online:'bg-emerald-400', syncing:'bg-amber-400', error:'bg-rose-400', offline:'bg-stone-300'}[state] || 'bg-stone-300');
+
+      // Use explicit inline dimensions and colors so the status indicator remains
+      // visible on mobile Safari even if utility-class generation or flex sizing
+      // behaves differently at runtime.
+      const statusColors = {
+        online: '#34D399',
+        syncing: '#FBBF24',
+        error: '#FB7185',
+        offline: '#D6D3D1'
+      };
+      dot.className = 'rounded-full';
+      dot.style.width = '8px';
+      dot.style.height = '8px';
+      dot.style.minWidth = '8px';
+      dot.style.minHeight = '8px';
+      dot.style.flexShrink = '0';
+      dot.style.display = 'inline-block';
+      dot.style.backgroundColor = statusColors[state] || statusColors.offline;
+      dot.setAttribute('aria-label', state);
     }
 
     function openAuthModal() {
