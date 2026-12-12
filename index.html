@@ -1664,80 +1664,11 @@
 
 
 
-    <!-- Financial Goals: collapsed by default while focusing on recovery -->
-    <details class="bg-white rounded-2xl border border-stone-200/80 shadow-card p-4 sm:p-5">
-      <summary class="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2">
-        <div><h3 class="text-sm font-extrabold text-stone-800">🎯 Financial Goals</h3><p class="text-[11px] text-stone-400 mt-0.5">เป้าหมายเก็บเงิน — เปิดเมื่อพร้อมเริ่มวางแผน</p></div>
-        <span class="finance-collapse-chevron text-stone-400 text-sm" aria-hidden="true"></span>
-      </summary>
-      <div class="flex justify-end mt-3 mb-3">
-        <button type="button" onclick="openFinanceGoalForm()" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-100 text-[11px] font-bold hover:bg-rose-100">＋ เพิ่มเป้าหมาย</button>
-      </div>
-      <div id="finance-goals-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-      <div id="finance-goal-form" class="hidden mt-4 p-3 rounded-xl bg-stone-50 border border-stone-200">
-        <input id="finance-goal-id" type="hidden">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <input id="finance-goal-name" maxlength="60" placeholder="ชื่อเป้าหมาย เช่น เงินสำรอง / จัดโต๊ะคอม" class="px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-xs focus:outline-none focus:border-rose-300">
-          <input id="finance-goal-target" type="number" min="1" step="1" placeholder="จำนวนเงินเป้าหมาย (บาท)" class="px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-xs focus:outline-none focus:border-rose-300">
-          <input id="finance-goal-saved" type="number" min="0" step="1" placeholder="เก็บได้แล้ว (บาท)" class="px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-xs focus:outline-none focus:border-rose-300">
-          <input id="finance-goal-date" type="date" aria-label="วันที่ต้องการให้สำเร็จ" class="px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-xs text-stone-500 focus:outline-none focus:border-rose-300">
-        </div>
-        <div class="flex justify-end gap-2 mt-3">
-          <button type="button" onclick="closeFinanceGoalForm()" class="px-3 py-2 rounded-xl text-[11px] text-stone-500 hover:bg-stone-200">ยกเลิก</button>
-          <button type="button" onclick="saveFinanceGoal()" class="px-4 py-2 rounded-xl bg-stone-800 text-white text-[11px] font-bold hover:bg-stone-700">บันทึกเป้าหมาย</button>
-        </div>
-      </div>
-    </details>
+
 
 </main>
 
  
-  <!-- DEBT MANAGER -->
-  <div id="debt-manager-modal" class="hidden fixed inset-0 z-[94] bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-4 sm:p-6 shadow-2xl border border-stone-100">
-      <div class="flex items-center justify-between gap-3 mb-4">
-        <div><p class="text-[10px] font-bold text-violet-600 uppercase tracking-wider">Finance</p><h2 class="text-lg font-extrabold text-stone-800">💳 Debt Manager</h2><p class="text-[11px] text-stone-400 mt-1">จัดการยอดหนี้ ยอดผ่อน และประวัติการชำระ</p></div>
-        <button type="button" onclick="closeModal('debt-manager-modal')" class="w-9 h-9 rounded-xl bg-stone-100 text-stone-500">×</button>
-      </div>
-      <div class="grid grid-cols-2 gap-2 mb-4">
-        <div class="rounded-xl bg-cream p-3"><p class="text-[10px] text-stone-400">หนี้ที่ยังค้าง</p><p id="debt-stat-active" class="text-sm font-extrabold text-stone-800">0</p></div>
-        <div class="rounded-xl bg-cream p-3"><p class="text-[10px] text-stone-400">ปิดหนี้แล้ว</p><p id="debt-stat-paid" class="text-sm font-extrabold text-emerald-700">0</p></div>
-      </div>
-      <div class="flex justify-end mb-3"><button type="button" onclick="openDebtModal()" class="px-3 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold">＋ เพิ่มรายการหนี้</button></div>
-      <div id="debt-list" class="space-y-3"></div>
-      <div class="mt-5 p-4 rounded-2xl bg-stone-50 border border-stone-200">
-        <h3 class="text-sm font-extrabold text-stone-800 mb-3">บันทึกการชำระหนี้</h3>
-        <form onsubmit="recordDebtPayment(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <select id="debt-payment-select" class="px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-xs"></select>
-          <input id="debt-payment-amount" type="number" min="0.01" step="any" required placeholder="จำนวนเงินที่ชำระ" class="px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-xs">
-          <input id="debt-payment-date" type="date" class="px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-xs">
-          <input id="debt-payment-note" type="text" placeholder="หมายเหตุ (ไม่บังคับ)" class="px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-xs">
-          <button id="debt-payment-submit" type="submit" class="sm:col-span-2 px-4 py-2.5 rounded-xl bg-sage-600 text-white text-xs font-bold">บันทึกการชำระ</button>
-          <button id="debt-payment-cancel" type="button" onclick="cancelDebtPaymentEdit()" class="hidden sm:col-span-2 px-4 py-2 rounded-xl border border-stone-200 text-stone-500 text-xs font-semibold">ยกเลิกการแก้ไข</button>
-        </form>
-      </div>
-      <div class="mt-4"><h3 class="text-sm font-extrabold text-stone-800 mb-2">ประมาณการปิดหนี้</h3><div id="debt-projection" class="space-y-2"></div></div>
-    </div>
-  </div>
-
-  <!-- ADD / EDIT DEBT -->
-  <div id="debt-modal" class="hidden fixed inset-0 z-[95] bg-stone-900/45 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-4"><h3 id="debt-modal-heading" class="text-base font-extrabold text-stone-800">💳 Add Debt</h3><button type="button" onclick="closeModal('debt-modal')" class="w-8 h-8 rounded-xl bg-stone-100">×</button></div>
-      <form onsubmit="saveDebt(event)" class="space-y-3">
-        <input id="debt-id-value" type="hidden">
-        <label class="block text-xs font-bold text-stone-600">ชื่อหนี้<input id="debt-name-input" required maxlength="80" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm" placeholder="เช่น First Choice"></label>
-        <label class="block text-xs font-bold text-stone-600">Emoji<input id="debt-emoji-input" maxlength="8" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm" value="💳"></label>
-        <label class="block text-xs font-bold text-stone-600">ยอดหนี้ตั้งต้น<input id="debt-original-input" type="number" min="0" step="any" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm"></label>
-        <label class="block text-xs font-bold text-stone-600">ยอดหนี้คงเหลือ<input id="debt-balance-input" type="number" min="0" step="any" required class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm"></label>
-        <label class="block text-xs font-bold text-stone-600">ยอดผ่อนต่อเดือน<input id="debt-monthly-input" type="number" min="0" step="any" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm"></label>
-        <label class="block text-xs font-bold text-stone-600">วันครบกำหนดชำระ (1–31)<input id="debt-due-input" type="number" min="1" max="31" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm"></label>
-        <label class="block text-xs font-bold text-stone-600">หมายเหตุ<textarea id="debt-notes-input" rows="2" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm"></textarea></label>
-        <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal('debt-modal')" class="px-4 py-2 rounded-xl bg-stone-100 text-stone-600 text-xs font-bold">ยกเลิก</button><button type="submit" class="px-4 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold">บันทึก</button></div>
-      </form>
-    </div>
-  </div>
-
   <!-- FINANCE TRANSACTION EDIT MODAL -->
   <div id="finance-transaction-edit-modal" class="hidden fixed inset-0 z-[96] bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-stone-100 animate-modal max-h-[92vh] overflow-y-auto">
@@ -4760,21 +4691,9 @@
       showToast(financeEntryType === 'income' ? '💰 Income saved!' : '💸 Expense saved!');
     }
 
-    function isDebtManagerTransaction(tx) {
-      if (!tx || tx.categoryId !== 'debt') return false;
-      return (store.debts || []).some(debt => (Array.isArray(debt.paymentHistory) ? debt.paymentHistory : []).some(payment => {
-        if (payment.transactionId) return payment.transactionId === tx.id;
-        return payment.date === tx.date && Number(payment.amount) === Number(tx.amount) && (payment.note || `${debt.name} payment`) === tx.note;
-      }));
-    }
-
     function openFinanceTransactionEdit(id) {
       const tx = (store.transactions || []).find(item => item.id === id);
       if (!tx) return;
-      if (isDebtManagerTransaction(tx)) {
-        showToast('รายการชำระหนี้ต้องแก้ไขผ่าน Debt Manager เพื่อให้ยอดหนี้ตรงกัน');
-        return;
-      }
       document.getElementById('fin-edit-id').value = tx.id;
       document.getElementById('fin-edit-amount').value = tx.amount;
       document.getElementById('fin-edit-date').value = tx.date || getTodayISO();
@@ -4810,11 +4729,6 @@
       const id = document.getElementById('fin-edit-id').value;
       const tx = (store.transactions || []).find(item => item.id === id);
       if (!tx) return;
-      if (isDebtManagerTransaction(tx)) {
-        closeModal('finance-transaction-edit-modal');
-        showToast('รายการชำระหนี้ต้องแก้ไขผ่าน Debt Manager เพื่อให้ยอดหนี้ตรงกัน');
-        return;
-      }
       const amount = Number(document.getElementById('fin-edit-amount').value);
       const date = document.getElementById('fin-edit-date').value;
       const categoryId = document.getElementById('fin-edit-category').value;
@@ -4835,10 +4749,6 @@
     function deleteFinanceTransaction(id) {
       const tx = (store.transactions || []).find(item => item.id === id);
       if (!tx) return;
-      if (isDebtManagerTransaction(tx)) {
-        showToast('รายการชำระหนี้ต้องจัดการผ่าน Debt Manager เพื่อให้ยอดหนี้ตรงกัน');
-        return;
-      }
       financeTransactionToDelete = id;
       document.getElementById('fin-delete-description').textContent = `${tx.note || 'Transaction'} · ฿${formatTHB(tx.amount)} · ${tx.date}`;
       document.getElementById('finance-transaction-delete-modal').classList.remove('hidden');
@@ -4847,13 +4757,6 @@
 
     function confirmDeleteFinanceTransaction() {
       if (!financeTransactionToDelete) return;
-      const txToDelete = (store.transactions || []).find(t => t.id === financeTransactionToDelete);
-      if (isDebtManagerTransaction(txToDelete)) {
-        financeTransactionToDelete = null;
-        closeModal('finance-transaction-delete-modal');
-        showToast('รายการชำระหนี้ต้องจัดการผ่าน Debt Manager เพื่อให้ยอดหนี้ตรงกัน');
-        return;
-      }
       store.transactions = (store.transactions || []).filter(t => t.id !== financeTransactionToDelete);
       financeTransactionToDelete = null;
       saveStore();
@@ -5321,85 +5224,6 @@
         : `<p class="mt-3 text-[10px] text-stone-400">เพิ่ม Category ให้รายการในกลุ่มค่าจำเป็น เพื่อดูการแจ้งเตือนแยกตามหมวดหมู่</p>`);
     }
 
-    function renderFinanceGoals() {
-      if (!Array.isArray(store.financeGoals)) store.financeGoals = [];
-      const el = document.getElementById('finance-goals-list');
-      if (!el) return;
-      if (!store.financeGoals.length) {
-        el.innerHTML = '<div class="md:col-span-2 py-5 text-center rounded-xl border border-dashed border-stone-200 text-[11px] text-stone-400">ยังไม่มีเป้าหมายทางการเงิน เริ่มเพิ่มเป้าหมายแรกได้เลย 🌱</div>';
-        return;
-      }
-      el.innerHTML = store.financeGoals.map(goal => {
-        const target = Math.max(0, Number(goal.target || 0));
-        const saved = Math.max(0, Number(goal.saved || 0));
-        const pct = target > 0 ? Math.min(100, Math.round(saved / target * 100)) : 0;
-        const remaining = Math.max(0, target - saved);
-        const completed = target > 0 && saved >= target;
-        const due = goal.dueDate ? new Date(goal.dueDate + 'T00:00:00').toLocaleDateString('th-TH', {day:'numeric',month:'short',year:'numeric'}) : '';
-        return `<div class="rounded-xl border border-stone-200/80 bg-stone-50/60 p-3">
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0"><p class="text-xs font-bold text-stone-700 truncate">${escapeHtml(goal.name || 'Financial Goal')}</p>
-              <p class="text-[10px] text-stone-400 mt-1">${due ? 'เป้าหมายภายใน ' + due : 'ไม่มีวันที่กำหนด'}</p></div>
-            <span class="shrink-0 text-[10px] font-bold ${completed ? 'text-emerald-700' : 'text-rose-600'}">${completed ? 'สำเร็จแล้ว 🎉' : pct + '%'}</span>
-          </div>
-          <div class="mt-3 h-2 rounded-full bg-stone-200 overflow-hidden"><div class="h-full rounded-full ${completed ? 'bg-emerald-400' : 'bg-rose-300'}" style="width:${pct}%"></div></div>
-          <div class="flex items-center justify-between gap-2 mt-2 text-[10px]">
-            <span class="font-semibold text-stone-700">฿${formatTHB(saved)} <span class="font-normal text-stone-400">/ ฿${formatTHB(target)}</span></span>
-            <span class="text-stone-500">${completed ? 'ครบตามเป้าหมาย' : 'เหลือ ฿' + formatTHB(remaining)}</span>
-          </div>
-          <div class="flex justify-end gap-2 mt-3">
-            <button type="button" onclick="openFinanceGoalForm('${escapeHtml(goal.id)}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 text-[10px] font-semibold text-stone-600">แก้ไข</button>
-            <button type="button" onclick="deleteFinanceGoal('${escapeHtml(goal.id)}')" class="px-2.5 py-1.5 rounded-lg text-[10px] font-semibold text-rose-500 hover:bg-rose-50">ลบ</button>
-          </div>
-        </div>`;
-      }).join('');
-    }
-
-    function openFinanceGoalForm(id = '') {
-      const form = document.getElementById('finance-goal-form');
-      const goal = (store.financeGoals || []).find(item => item.id === id);
-      document.getElementById('finance-goal-id').value = goal?.id || '';
-      document.getElementById('finance-goal-name').value = goal?.name || '';
-      document.getElementById('finance-goal-target').value = goal?.target ?? '';
-      document.getElementById('finance-goal-saved').value = goal?.saved ?? 0;
-      document.getElementById('finance-goal-date').value = goal?.dueDate || '';
-      form.classList.remove('hidden');
-      document.getElementById('finance-goal-name').focus();
-    }
-
-    function closeFinanceGoalForm() {
-      document.getElementById('finance-goal-form')?.classList.add('hidden');
-    }
-
-    function saveFinanceGoal() {
-      if (!Array.isArray(store.financeGoals)) store.financeGoals = [];
-      const id = document.getElementById('finance-goal-id').value;
-      const name = document.getElementById('finance-goal-name').value.trim();
-      const target = Number(document.getElementById('finance-goal-target').value);
-      const saved = Number(document.getElementById('finance-goal-saved').value || 0);
-      const dueDate = document.getElementById('finance-goal-date').value;
-      if (!name || !(target > 0) || saved < 0) {
-        showToast('กรุณากรอกชื่อเป้าหมายและจำนวนเงินให้ถูกต้อง');
-        return;
-      }
-      const goal = { id: id || 'goal-' + Date.now(), name, target, saved, dueDate };
-      const index = store.financeGoals.findIndex(item => item.id === id);
-      if (index >= 0) store.financeGoals[index] = goal;
-      else store.financeGoals.push(goal);
-      saveStore();
-      closeFinanceGoalForm();
-      renderFinanceGoals();
-      showToast('บันทึกเป้าหมายแล้ว 🎯');
-    }
-
-    function deleteFinanceGoal(id) {
-      if (!confirm('ต้องการลบเป้าหมายนี้ใช่ไหม?')) return;
-      store.financeGoals = (store.financeGoals || []).filter(goal => goal.id !== id);
-      saveStore();
-      renderFinanceGoals();
-      showToast('ลบเป้าหมายแล้ว');
-    }
-
     function renderFinanceTracker() {
       // Set default date input if empty
       const dateInput = document.getElementById('fin-date-input');
@@ -5523,7 +5347,6 @@
         const isIncome = tx.type === 'income';
         const dObj = parseISO(tx.date);
         const englishShortDate = dObj.toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
-        const debtManaged = isDebtManagerTransaction(tx);
 
         return `
           <div class="group flex items-center justify-between gap-3 p-3.5 rounded-xl border border-stone-200/80 bg-cream/60 hover:bg-white transition-all">
@@ -5552,282 +5375,18 @@
               }">
                 ${isIncome ? '+' : '-'}฿${formatTHB(tx.amount)}
               </span>
-              ${debtManaged
-                ? `<span class="text-[10px] text-stone-400 px-1.5" title="ผ่าน Debt Manager เพื่อรักษาความถูกต้องของยอดหนี้">🔒 Debt Manager</span>`
-                : `<button type="button" onclick="openFinanceTransactionEdit('${tx.id}')" title="Edit transaction"
-                    class="p-1.5 rounded-lg text-stone-400 hover:text-sage-700 hover:bg-sage-50 cursor-pointer" aria-label="Edit transaction">
-                    <i data-lucide="pencil" class="w-4 h-4"></i>
-                  </button>
-                  <button type="button" onclick="deleteFinanceTransaction('${tx.id}')" title="Delete transaction"
-                    class="p-1.5 rounded-lg text-stone-300 hover:text-rose-600 hover:bg-rose-50 cursor-pointer" aria-label="Delete transaction">
-                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                  </button>`}
+              <button type="button" onclick="openFinanceTransactionEdit('${tx.id}')" title="Edit transaction"
+                class="p-1.5 rounded-lg text-stone-400 hover:text-sage-700 hover:bg-sage-50 cursor-pointer" aria-label="Edit transaction">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </button>
+              <button type="button" onclick="deleteFinanceTransaction('${tx.id}')" title="Delete transaction"
+                class="p-1.5 rounded-lg text-stone-300 hover:text-rose-600 hover:bg-rose-50 cursor-pointer" aria-label="Delete transaction">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
             </div>
           </div>
         `;
       }).join('');
-    }
-
-    // =========================================================
-    // 5.6 DEBT / LOAN MANAGER
-    // =========================================================
-    function openDebtManager() {
-      const modal = document.getElementById('debt-manager-modal');
-      if (!modal) return showToast('Debt Manager is unavailable');
-      modal.classList.remove('hidden');
-      renderDebtDashboard();
-      lucide.createIcons();
-    }
-
-    function getDebtById(id) {
-      return (store.debts || []).find(d => d.id === id);
-    }
-
-    function openDebtModal(id = '') {
-      normalizeDebts();
-      const debt = id ? getDebtById(id) : null;
-      document.getElementById('debt-modal-heading').textContent = debt ? '✏️ Edit Debt' : '💳 Add Debt';
-      document.getElementById('debt-id-value').value = debt?.id || '';
-      document.getElementById('debt-emoji-input').value = debt?.emoji || '💳';
-      document.getElementById('debt-name-input').value = debt?.name || '';
-      document.getElementById('debt-original-input').value = debt ? (debt.originalBalance || '') : '';
-      document.getElementById('debt-balance-input').value = debt ? (debt.balance || 0) : '';
-      document.getElementById('debt-monthly-input').value = debt ? (debt.monthlyPayment || '') : '';
-      document.getElementById('debt-due-input').value = debt ? (debt.dueDay || '') : '';
-      document.getElementById('debt-notes-input').value = debt?.notes || '';
-      document.getElementById('debt-modal').classList.remove('hidden');
-      lucide.createIcons();
-      setTimeout(() => document.getElementById('debt-name-input')?.focus(), 50);
-    }
-
-    function saveDebt(e) {
-      e.preventDefault();
-      normalizeDebts();
-      const id = document.getElementById('debt-id-value').value.trim();
-      const name = document.getElementById('debt-name-input').value.trim();
-      const emoji = document.getElementById('debt-emoji-input').value.trim() || '💳';
-      const originalBalance = Math.max(0, parseFloat(document.getElementById('debt-original-input').value) || 0);
-      const balance = Math.max(0, parseFloat(document.getElementById('debt-balance-input').value) || 0);
-      const monthlyPayment = Math.max(0, parseFloat(document.getElementById('debt-monthly-input').value) || 0);
-      const dueDay = Math.min(31, Math.max(1, parseInt(document.getElementById('debt-due-input').value, 10) || 1));
-      const notes = document.getElementById('debt-notes-input').value.trim();
-      if (!name) return;
-
-      if (id) {
-        const debt = getDebtById(id);
-        if (!debt) return;
-        debt.name = name;
-        debt.emoji = emoji;
-        debt.originalBalance = originalBalance || debt.originalBalance || balance;
-        debt.balance = balance;
-        debt.monthlyPayment = monthlyPayment;
-        debt.dueDay = dueDay;
-        debt.notes = notes;
-        debt.status = balance <= 0 ? 'Paid Off' : 'Active';
-      } else {
-        store.debts.unshift({
-          id: 'debt-' + Date.now(),
-          name,
-          emoji,
-          originalBalance: originalBalance || balance,
-          balance,
-          monthlyPayment,
-          dueDay,
-          status: balance <= 0 ? 'Paid Off' : 'Active',
-          notes,
-          paymentHistory: []
-        });
-      }
-
-      saveStore();
-      closeModal('debt-modal');
-      renderDebtDashboard();
-      renderFinanceTracker();
-      lucide.createIcons();
-      showToast(id ? 'Debt updated 💳' : 'Debt added 💳');
-    }
-
-    function deleteDebt(id) {
-      const debt = getDebtById(id);
-      if (!debt) return;
-      if (!confirm(`Delete ${debt.name}? This removes the debt record and its payment history, but does not delete Money transactions.`)) return;
-      store.debts = store.debts.filter(d => d.id !== id);
-      saveStore();
-      renderDebtDashboard();
-      renderFinanceTracker();
-      lucide.createIcons();
-      showToast('Debt deleted');
-    }
-
-    let editingDebtPayment = null;
-
-    function cancelDebtPaymentEdit() {
-      editingDebtPayment = null;
-      const form = document.querySelector('#debt-manager-modal form[onsubmit="recordDebtPayment(event)"]');
-      if (form) {
-        form.reset();
-        const select = document.getElementById('debt-payment-select');
-        if (select) select.disabled = false;
-      }
-      document.getElementById('debt-payment-date').value = getTodayISO();
-      document.getElementById('debt-payment-submit').textContent = 'บันทึกการชำระ';
-      document.getElementById('debt-payment-cancel').classList.add('hidden');
-    }
-
-    function editDebtPayment(debtId, paymentIndex) {
-      const debt = getDebtById(debtId);
-      const payment = debt?.paymentHistory?.[paymentIndex];
-      if (!debt || !payment) return;
-      editingDebtPayment = { debtId, paymentIndex };
-      document.getElementById('debt-payment-select').value = debtId;
-      document.getElementById('debt-payment-select').disabled = true;
-      document.getElementById('debt-payment-amount').value = payment.amount;
-      document.getElementById('debt-payment-date').value = payment.date || getTodayISO();
-      document.getElementById('debt-payment-note').value = payment.note || '';
-      document.getElementById('debt-payment-submit').textContent = 'บันทึกการแก้ไข';
-      document.getElementById('debt-payment-cancel').classList.remove('hidden');
-      document.getElementById('debt-payment-amount').focus();
-      document.getElementById('debt-payment-amount').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    function recordDebtPayment(e) {
-      e.preventDefault();
-      normalizeDebts();
-      const debtId = editingDebtPayment?.debtId || document.getElementById('debt-payment-select').value;
-      const debt = getDebtById(debtId);
-      const amount = Math.max(0, parseFloat(document.getElementById('debt-payment-amount').value) || 0);
-      const date = document.getElementById('debt-payment-date').value || getTodayISO();
-      const note = document.getElementById('debt-payment-note').value.trim();
-      if (!debt || amount <= 0) return;
-      debt.paymentHistory = Array.isArray(debt.paymentHistory) ? debt.paymentHistory : [];
-      const paymentIndex = editingDebtPayment?.paymentIndex;
-      const oldPayment = Number.isInteger(paymentIndex) ? debt.paymentHistory[paymentIndex] : null;
-      const monthKey = date.slice(0, 7);
-      const duplicate = debt.paymentHistory.some((payment, index) => index !== paymentIndex && payment.date?.slice(0, 7) === monthKey);
-      if (duplicate) {
-        showToast('บัญชีนี้มีประวัติการชำระในเดือนนี้แล้ว สามารถแก้ไขรายการเดิมได้');
-        return;
-      }
-      const adjustedBalance = Number(debt.balance || 0) + (oldPayment ? Number(oldPayment.amount || 0) : 0) - amount;
-      if (adjustedBalance < -0.005) {
-        showToast(`ยอดชำระเกินยอดหนี้คงเหลือ (฿${formatTHB(Number(debt.balance || 0) + Number(oldPayment?.amount || 0))})`);
-        return;
-      }
-      const paymentNote = note || `${debt.name} payment`;
-      if (oldPayment) {
-        const previousPayment = { date: oldPayment.date, amount: oldPayment.amount, note: oldPayment.note, transactionId: oldPayment.transactionId };
-        oldPayment.date = date;
-        oldPayment.amount = amount;
-        oldPayment.note = paymentNote;
-        debt.balance = Math.max(0, adjustedBalance);
-        const linkedTx = previousPayment.transactionId
-          ? store.transactions.find(tx => tx.id === previousPayment.transactionId)
-          : store.transactions.find(tx => tx.type === 'expense' && tx.categoryId === 'debt' && tx.date === previousPayment.date && Number(tx.amount) === Number(previousPayment.amount) && tx.note === previousPayment.note);
-        if (linkedTx) {
-          linkedTx.amount = amount;
-          linkedTx.date = date;
-          linkedTx.note = paymentNote;
-        }
-      } else {
-        debt.balance = Math.max(0, adjustedBalance);
-        const transactionId = 'tx-debt-' + Date.now();
-        debt.paymentHistory.unshift({ date, amount, note: paymentNote, transactionId });
-        store.transactions.unshift({ id: transactionId, type: 'expense', amount, categoryId: 'debt', note: paymentNote, date });
-      }
-      debt.status = debt.balance <= 0 ? 'Paid Off' : 'Active';
-      financeMonthStr = date.slice(0, 7);
-      editingDebtPayment = null;
-      document.getElementById('debt-payment-amount').value = '';
-      document.getElementById('debt-payment-note').value = '';
-      document.getElementById('debt-payment-select').disabled = false;
-      document.getElementById('debt-payment-submit').textContent = 'บันทึกการชำระ';
-      document.getElementById('debt-payment-cancel').classList.add('hidden');
-      saveStore();
-      renderFinanceTracker();
-      renderDebtDashboard();
-      lucide.createIcons();
-      showToast(debt.balance <= 0 ? `🎉 ${debt.name} paid off!` : oldPayment ? 'แก้ไขประวัติการชำระแล้ว' : '💳 Debt payment recorded');
-    }
-
-    function estimateDebtPayoff(debt) {
-      const balance = Number(debt.balance || 0);
-      const monthly = Number(debt.monthlyPayment || 0);
-      if (balance <= 0) return 'Paid off';
-      if (monthly <= 0) return 'Set monthly payment';
-      const months = Math.ceil(balance / monthly);
-      const d = new Date();
-      d.setMonth(d.getMonth() + months);
-      return `${months} mo · ~${d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}`;
-    }
-
-    function renderDebtDashboard() {
-      normalizeDebts();
-      const debts = store.debts || [];
-      const active = debts.filter(d => Number(d.balance) > 0);
-      const paid = debts.filter(d => Number(d.balance) <= 0);
-      const activeStat = document.getElementById('debt-stat-active');
-      if (!activeStat) return;
-      activeStat.textContent = active.length;
-      document.getElementById('debt-stat-paid').textContent = paid.length;
-
-      const listEl = document.getElementById('debt-list');
-      if (!debts.length) {
-        listEl.innerHTML = `<div class="text-center py-12 px-4 rounded-2xl border border-dashed border-stone-200 bg-cream/60"><p class="text-3xl mb-2">💳</p><p class="text-xs font-bold text-stone-600">No debts added yet</p><p class="text-[11px] text-stone-400 mt-1">Add your first debt to start tracking the balance and payment plan.</p></div>`;
-      } else {
-        listEl.innerHTML = debts.map(debt => {
-          const balance = Number(debt.balance || 0);
-          const original = Number(debt.originalBalance || balance || 0);
-          const pct = original > 0 ? Math.min(100, Math.max(0, Math.round(((original - balance) / original) * 100))) : 0;
-          const statusPaid = balance <= 0;
-          const recent = Array.isArray(debt.paymentHistory) ? debt.paymentHistory.slice(0, 3) : [];
-          return `
-            <div class="rounded-2xl border border-stone-200/80 bg-cream/50 p-4">
-              <div class="flex items-start justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                  <div class="w-11 h-11 rounded-xl bg-violet-100 flex items-center justify-center text-xl shrink-0">${escapeHtml(debt.emoji)}</div>
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-2 flex-wrap">
-                      <h3 class="text-sm font-extrabold text-stone-800 truncate">${escapeHtml(debt.name)}</h3>
-                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${statusPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${statusPaid ? 'Paid Off' : 'Active'}</span>
-                    </div>
-                    <p class="text-[11px] text-stone-400 mt-0.5">Due day ${debt.dueDay} · ${estimateDebtPayoff(debt)}</p>
-                  </div>
-                </div>
-                <div class="flex items-center gap-1">
-                  <button type="button" onclick="openDebtModal('${debt.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-stone-600 hover:bg-white cursor-pointer">Edit</button>
-                  <button type="button" onclick="deleteDebt('${debt.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-rose-600 hover:bg-rose-50 cursor-pointer">Delete</button>
-                </div>
-              </div>
-              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4">
-                <div><p class="text-[10px] text-stone-400 font-semibold">Current Balance</p><p class="text-sm font-extrabold text-violet-800 mt-0.5">฿${formatTHB(balance)}</p></div>
-                <div><p class="text-[10px] text-stone-400 font-semibold">Monthly Payment</p><p class="text-sm font-extrabold text-stone-800 mt-0.5">฿${formatTHB(debt.monthlyPayment)}</p></div>
-                <div><p class="text-[10px] text-stone-400 font-semibold">Paid Progress</p><p class="text-sm font-extrabold text-emerald-700 mt-0.5">${pct}%</p></div>
-              </div>
-              <div class="mt-3 w-full h-2 bg-stone-200 rounded-full overflow-hidden"><div class="h-full bg-sage-500 rounded-full" style="width:${pct}%"></div></div>
-              ${debt.notes ? `<p class="text-[11px] text-stone-500 mt-3">📝 ${escapeHtml(debt.notes)}</p>` : ''}
-              ${recent.length ? `<div class="mt-3 pt-3 border-t border-stone-200/70"><p class="text-[10px] font-bold text-stone-400 mb-1.5">Recent payments</p>${recent.map((p) => { const paymentIndex = debt.paymentHistory.indexOf(p); return `<div class="flex justify-between items-center gap-3 text-[11px] text-stone-600"><span>${escapeHtml(p.date)}${p.note ? ` · ${escapeHtml(p.note)}` : ''} <b class="text-emerald-700">-฿${formatTHB(p.amount)}</b></span><button type="button" onclick="editDebtPayment('${escapeHtml(debt.id)}', ${paymentIndex})" class="shrink-0 text-[10px] font-bold text-violet-600 hover:underline">แก้ไข</button></div>`; }).join('')}</div>` : ''}
-            </div>`;
-        }).join('');
-      }
-
-      const select = document.getElementById('debt-payment-select');
-      const previous = select.value;
-      select.innerHTML = active.length ? active.map(d => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.emoji)} ${escapeHtml(d.name)} · ฿${formatTHB(d.balance)}</option>`).join('') : '<option value="">No active debt</option>';
-      if (active.some(d => d.id === previous)) select.value = previous;
-      select.disabled = !active.length;
-      document.getElementById('debt-payment-amount').disabled = !active.length;
-      document.getElementById('debt-payment-date').disabled = !active.length;
-      document.getElementById('debt-payment-note').disabled = !active.length;
-
-      const proj = document.getElementById('debt-projection');
-      if (!active.length) {
-        proj.innerHTML = `<div class="text-xs text-stone-500 rounded-xl bg-white/70 border border-stone-200/70 p-3">No active debt to project. Add a debt or pay off the ones you have. 🌱</div>`;
-      } else {
-        proj.innerHTML = active.map(d => `<div class="flex items-center justify-between gap-3 rounded-xl bg-white/75 border border-stone-200/70 px-3.5 py-3"><div class="min-w-0"><p class="text-xs font-bold text-stone-700 truncate">${escapeHtml(d.emoji)} ${escapeHtml(d.name)}</p><p class="text-[10px] text-stone-400 mt-0.5">฿${formatTHB(d.balance)} remaining</p></div><span class="text-[11px] font-bold text-violet-700 shrink-0">${estimateDebtPayoff(d)}</span></div>`).join('');
-      }
-      const paymentDate = document.getElementById('debt-payment-date');
-      if (paymentDate && !paymentDate.value) paymentDate.value = getTodayISO();
-      lucide.createIcons();
     }
 
     // =========================================================
