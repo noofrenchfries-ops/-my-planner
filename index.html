@@ -632,6 +632,9 @@
     }
   }
 
+  #finance-fixed-group-living .finance-budget-item-row,#finance-fixed-group-subscriptions .finance-budget-item-row{flex-wrap:wrap!important;}
+  #finance-fixed-group-living .finance-budget-item-row>.finance-budget-item-name,#finance-fixed-group-subscriptions .finance-budget-item-row>.finance-budget-item-name{flex:1 1 100px!important;max-width:none!important;}
+  #finance-fixed-group-living .finance-budget-item-meta,#finance-fixed-group-subscriptions .finance-budget-item-meta{flex:1 1 auto!important;min-width:100px;white-space:nowrap;}
 </style>
 
 </head>
@@ -1410,21 +1413,10 @@
         </div>
       </div>
 
-      <div id="finance-monthly-budget-content" class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div class="rounded-2xl border border-stone-200 bg-white p-3">
-          <div class="flex items-start justify-between gap-2 pb-2 border-b border-stone-100">
-            <div><h3 class="text-xs sm:text-sm font-extrabold text-stone-800">🏠 Living & Monthly Expenses</h3></div>
-            <div class="flex items-center gap-2"><span id="finance-fixed-total-living" class="text-xs font-extrabold text-stone-800">รวม ฿0</span><button type="button" onclick="window.openFinanceFixedItemModal('living')" class="finance-budget-add-btn" title="เพิ่มรายการ">＋</button></div>
-          </div>
-          <div id="finance-fixed-group-living" class="space-y-1.5 mt-2.5"></div>
-        </div>
-        <div class="rounded-2xl border border-stone-200 bg-white p-3">
-          <div class="flex items-start justify-between gap-2 pb-2 border-b border-stone-100">
-            <div><h3 class="text-xs sm:text-sm font-extrabold text-stone-800">🌱 Personal Budget</h3></div>
-            <div class="flex items-center gap-2"><span id="finance-fixed-total-personal" class="text-xs font-extrabold text-stone-800">รวม ฿0</span><button type="button" onclick="window.openFinanceFixedItemModal('personal')" class="finance-budget-add-btn" title="เพิ่มรายการ">＋</button></div>
-          </div>
-          <div id="finance-fixed-group-personal" class="space-y-1.5 mt-2.5"></div>
-        </div>
+      <div id="finance-monthly-budget-content" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+        <div class="rounded-2xl border border-stone-200 bg-white p-3"><div class="flex items-start justify-between gap-2 pb-2 border-b border-stone-100"><h3 class="text-xs sm:text-sm font-extrabold text-stone-800">🌱 Wealth Building</h3><div class="flex items-center gap-2"><span id="finance-fixed-total-personal" class="text-xs font-extrabold text-stone-800">รวม ฿0</span><button type="button" onclick="window.openFinanceFixedItemModal('personal','','wealth')" class="finance-budget-add-btn" title="เพิ่มรายการ">＋</button></div></div><div id="finance-fixed-group-personal" class="space-y-1.5 mt-2.5"></div></div>
+        <div class="rounded-2xl border border-stone-200 bg-white p-3"><div class="flex items-start justify-between gap-2 pb-2 border-b border-stone-100"><h3 class="text-xs sm:text-sm font-extrabold text-stone-800">🔁 Subscriptions & Fixed</h3><div class="flex items-center gap-2"><span id="finance-fixed-total-subscriptions" class="text-xs font-extrabold text-stone-800">รวม ฿0</span><button type="button" onclick="window.openFinanceFixedItemModal('living','','subscriptions')" class="finance-budget-add-btn" title="เพิ่มรายการ">＋</button></div></div><div id="finance-fixed-group-subscriptions" class="space-y-1.5 mt-2.5"></div></div>
+        <div class="rounded-2xl border border-stone-200 bg-white p-3"><div class="flex items-start justify-between gap-2 pb-2 border-b border-stone-100"><h3 class="text-xs sm:text-sm font-extrabold text-stone-800">🏠 Fixed Expenses</h3><div class="flex items-center gap-2"><span id="finance-fixed-total-living" class="text-xs font-extrabold text-stone-800">รวม ฿0</span><button type="button" onclick="window.openFinanceFixedItemModal('living','','fixed')" class="finance-budget-add-btn" title="เพิ่มรายการ">＋</button></div></div><div id="finance-fixed-group-living" class="space-y-1.5 mt-2.5"></div></div>
       </div>
     </section>
 
@@ -1442,6 +1434,7 @@
         </div>
 
         <input type="hidden" id="finance-fixed-item-group">
+        <input type="hidden" id="finance-fixed-item-section">
         <input type="hidden" id="finance-fixed-item-id">
 
         <div class="grid grid-cols-[72px_1fr] gap-3">
@@ -2675,6 +2668,21 @@
         });
       });
 
+      if (plan.budgetSectionsV1 !== true) {
+        ['living', 'personal'].forEach(group => (plan.items[group] || []).forEach(item => {
+          const searchable = `${item.id || ''} ${item.label || ''}`.toLowerCase().replace(/[^a-z0-9]/g, '');
+          if (group === 'personal') item.budgetSection = item.id === 'rewards' || item.categoryId ? 'fixed' : 'wealth';
+          else {
+            const isSubscription = item.categoryId === 'subscriptions' || /(netflix|youtube|chatgpt|spotify|subscription|disney|primevideo|icloud)/.test(searchable);
+            item.budgetSection = isSubscription ? 'subscriptions' : 'fixed';
+            if (isSubscription && (!item.categoryId || item.categoryId === 'other')) {
+              if (item.categoryId === 'other') item.legacyBudgetCategoryId = 'other';
+              item.categoryId = 'subscriptions';
+            }
+          }
+        }));
+        plan.budgetSectionsV1 = true; saveStore();
+      }
       return plan;
     }
 
@@ -2682,57 +2690,43 @@
       const plan = ensureFinanceFixedPlan();
       return Array.isArray(plan.items?.[group]) ? plan.items[group] : [];
     }
+    function getFinanceBudgetSectionItems(section) {
+      const plan = ensureFinanceFixedPlan();
+      return ['living', 'personal'].flatMap(group => getFinanceFixedItems(group).filter(item => item.budgetSection === section).map(item => ({ group, item, budget: Math.max(0, Number(plan[group]?.[item.id] || 0)) })));
+    }
 
     function updateFinanceFixedBudget(group, itemId, value) {
       const plan = ensureFinanceFixedPlan();
       plan[group][itemId] = Math.max(0, Number(value || 0));
-      saveStore();
-      renderFinanceFixedBudget();
+      saveStore(); renderFinanceTracker();
     }
 
-    function openFinanceFixedItemModal(group, itemId = '') {
-      const modal = document.getElementById('finance-fixed-item-modal');
-      const plan = ensureFinanceFixedPlan();
+    function openFinanceFixedItemModal(group, itemId = '', section = '') {
+      const modal = document.getElementById('finance-fixed-item-modal'); ensureFinanceFixedPlan();
       const item = itemId ? getFinanceFixedItems(group).find(x => x.id === itemId) : null;
-
-      document.getElementById('finance-fixed-item-group').value = group;
+      const sectionKey = item?.budgetSection || section || (group === 'personal' ? 'wealth' : 'fixed');
+      const names = { wealth: 'Wealth Building', subscriptions: 'Subscriptions & Fixed', fixed: 'Fixed Expenses' };
+      document.getElementById('finance-fixed-item-group').value = group; document.getElementById('finance-fixed-item-section').value = sectionKey;
       document.getElementById('finance-fixed-item-id').value = item?.id || '';
       document.getElementById('finance-fixed-item-emoji').value = item?.emoji || '💰';
       document.getElementById('finance-fixed-item-label').value = item?.label || '';
-      const recurringFields = document.getElementById('finance-fixed-recurring-fields');
-      recurringFields.classList.toggle('hidden', group !== 'living');
-      const categoryField = document.getElementById('finance-fixed-category-field');
-      categoryField.classList.toggle('hidden', false);
-      const categorySelect = document.getElementById('finance-fixed-category');
-      categorySelect.innerHTML = '<option value="">เลือก Category</option>' + (FINANCE_CATEGORIES.expense || []).map(cat => `<option value="${escapeHtml(cat.id)}">${cat.emoji} ${escapeHtml(cat.label)}</option>`).join('');
-      categorySelect.value = item?.categoryId || '';
-      const categoryLabel = document.getElementById('finance-fixed-category-label');
-      const categoryHint = document.getElementById('finance-fixed-category-hint');
-      if (group === 'personal') {
-        categoryLabel.textContent = 'Expense Category (ไม่บังคับ)';
-        categoryHint.textContent = 'เลือก Category หากเป็นงบรายจ่าย / เว้นว่างหากเป็นเงินออมหรือเงินลงทุน ซึ่งจะไม่ถูกรวมใน Budget Alert';
-      } else {
-        categoryLabel.textContent = 'Expense Category';
-        categoryHint.textContent = 'ใช้จับคู่กับรายจ่ายจริงใน Budget Alert';
-      }
+      document.getElementById('finance-fixed-recurring-fields').classList.toggle('hidden', group !== 'living');
+      document.getElementById('finance-fixed-category-field').classList.toggle('hidden', sectionKey === 'wealth');
+      const category = document.getElementById('finance-fixed-category');
+      category.innerHTML = '<option value="">เลือก Category</option>' + (FINANCE_CATEGORIES.expense || []).map(cat => `<option value="${escapeHtml(cat.id)}">${cat.emoji} ${escapeHtml(cat.label)}</option>`).join('');
+      category.value = item?.categoryId || (sectionKey === 'subscriptions' ? 'subscriptions' : '');
+      document.getElementById('finance-fixed-category-label').textContent = 'Expense Category';
+      document.getElementById('finance-fixed-category-hint').textContent = 'ใช้จับคู่กับรายจ่ายจริงใน Money Insights';
       if (group === 'living') {
         document.getElementById('finance-fixed-due-day').value = item?.dueDay || 1;
-        const paymentSelect = document.getElementById('finance-fixed-payment');
-        paymentSelect.innerHTML = '<option value="">เลือก Payment Method</option>' + ensureFinancePaymentMethods().map(method => `<option value="${escapeHtml(method.id)}">${escapeHtml(method.name)}</option>`).join('');
-        paymentSelect.value = item?.paymentMethodId || '';
+        const payment = document.getElementById('finance-fixed-payment');
+        payment.innerHTML = '<option value="">เลือก Payment Method</option>' + ensureFinancePaymentMethods().map(method => `<option value="${escapeHtml(method.id)}">${escapeHtml(method.name)}</option>`).join('');
+        payment.value = item?.paymentMethodId || '';
       }
-
-      document.getElementById('finance-fixed-item-modal-kicker').textContent =
-        group === 'personal' ? 'Personal Budget' : 'Living & Monthly Expenses';
-      document.getElementById('finance-fixed-item-modal-title').textContent =
-        item ? 'แก้ไขรายการ' : 'เพิ่มรายการ';
-
-      const deleteBtn = document.getElementById('finance-fixed-item-delete');
-      deleteBtn.classList.toggle('hidden', !item);
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      modal.style.display = 'flex';
+      document.getElementById('finance-fixed-item-modal-kicker').textContent = names[sectionKey] || 'Monthly Budget';
+      document.getElementById('finance-fixed-item-modal-title').textContent = item ? 'แก้ไขรายการ' : 'เพิ่มรายการ';
+      document.getElementById('finance-fixed-item-delete').classList.toggle('hidden', !item);
+      modal.classList.remove('hidden'); modal.classList.add('flex'); modal.style.display = 'flex';
       setTimeout(() => document.getElementById('finance-fixed-item-label').focus(), 30);
     }
 
@@ -2744,86 +2738,40 @@
     }
 
     function saveFinanceFixedItem() {
-      const group = document.getElementById('finance-fixed-item-group').value;
-      const itemId = document.getElementById('finance-fixed-item-id').value;
-      const emoji = document.getElementById('finance-fixed-item-emoji').value.trim() || '💰';
-      const label = document.getElementById('finance-fixed-item-label').value.trim();
-      const categoryId = document.getElementById('finance-fixed-category').value;
-      const recurringData = group === 'living' ? {
-        dueDay: Math.min(31, Math.max(1, Number(document.getElementById('finance-fixed-due-day').value || 1))),
-        categoryId,
-        paymentMethodId: document.getElementById('finance-fixed-payment').value
-      } : (group === 'personal' && categoryId ? { categoryId } : {});
-      if (!group || !label) return;
-      if (group === 'living' && !categoryId) {
-        showToast('กรุณาเลือก Expense Category'); return;
-      }
-      if (group === 'living' && !recurringData.paymentMethodId) {
-        showToast('กรุณาเลือก Payment Method'); return;
-      }
-      const plan = ensureFinanceFixedPlan();
-      if (!Array.isArray(plan.items[group])) plan.items[group] = [];
-
+      const group = document.getElementById('finance-fixed-item-group').value, section = document.getElementById('finance-fixed-item-section').value;
+      const itemId = document.getElementById('finance-fixed-item-id').value, emoji = document.getElementById('finance-fixed-item-emoji').value.trim() || '💰';
+      const label = document.getElementById('finance-fixed-item-label').value.trim(), categoryId = section === 'wealth' ? '' : document.getElementById('finance-fixed-category').value;
+      const recurringData = group === 'living' ? { dueDay: Math.min(31, Math.max(1, Number(document.getElementById('finance-fixed-due-day').value || 1))), categoryId, paymentMethodId: document.getElementById('finance-fixed-payment').value } : (group === 'personal' && categoryId ? { categoryId } : {});
+      if (!group || !label || !section) return;
+      if (section !== 'wealth' && !categoryId) { showToast('กรุณาเลือก Expense Category'); return; }
+      if (group === 'living' && !recurringData.paymentMethodId) { showToast('กรุณาเลือก Payment Method'); return; }
+      const plan = ensureFinanceFixedPlan(); if (!Array.isArray(plan.items[group])) plan.items[group] = [];
       if (itemId) {
         const item = plan.items[group].find(x => x.id === itemId);
-        if (item) {
-          item.emoji = emoji;
-          item.label = label;
-          Object.assign(item, recurringData);
-          if (group === 'personal') {
-            if (categoryId) item.categoryId = categoryId;
-            else delete item.categoryId;
-          }
-        }
+        if (item) { item.emoji = emoji; item.label = label; item.budgetSection = section; Object.assign(item, recurringData); if (group === 'personal') { if (categoryId) item.categoryId = categoryId; else delete item.categoryId; } }
       } else {
-        const newId = `custom_${Date.now()}_${Math.random().toString(36).slice(2,7)}`;
-        plan.items[group].push({ id: newId, emoji, label, ...recurringData, paidMonths: [] });
-        plan[group][newId] = 0;
+        const id = `custom_${Date.now()}_${Math.random().toString(36).slice(2,7)}`;
+        plan.items[group].push({ id, emoji, label, budgetSection: section, ...recurringData, paidMonths: [] }); plan[group][id] = 0;
       }
-
-      saveStore();
-      renderFinanceFixedBudget();
-      closeFinanceFixedItemModal();
+      saveStore(); renderFinanceTracker(); closeFinanceFixedItemModal();
     }
 
     function deleteFinanceFixedItem() {
-      const group = document.getElementById('finance-fixed-item-group').value;
-      const itemId = document.getElementById('finance-fixed-item-id').value;
+      const group = document.getElementById('finance-fixed-item-group').value, itemId = document.getElementById('finance-fixed-item-id').value;
       if (!group || !itemId) return;
-
-      const plan = ensureFinanceFixedPlan();
-      const item = plan.items[group]?.find(x => x.id === itemId);
-      if (!item) return;
-
-      plan.items[group] = plan.items[group].filter(x => x.id !== itemId);
-      delete plan[group][itemId];
-
-      const isDefaultItem = FINANCE_FIXED_BUDGET[group]?.some(x => x.id === itemId);
-      if (isDefaultItem && !plan.deletedItems[group].includes(itemId)) {
-        plan.deletedItems[group].push(itemId);
-      }
-
-      saveStore();
-      renderFinanceFixedBudget();
-      closeFinanceFixedItemModal();
+      const plan = ensureFinanceFixedPlan(), item = plan.items[group]?.find(x => x.id === itemId); if (!item) return;
+      plan.items[group] = plan.items[group].filter(x => x.id !== itemId); delete plan[group][itemId];
+      const isDefault = FINANCE_FIXED_BUDGET[group]?.some(x => x.id === itemId);
+      if (isDefault && !plan.deletedItems[group].includes(itemId)) plan.deletedItems[group].push(itemId);
+      saveStore(); renderFinanceTracker(); closeFinanceFixedItemModal();
     }
-
     function deleteFinanceFixedItemByRow(group, itemId) {
       if (!group || !itemId) return;
-
-      const plan = ensureFinanceFixedPlan();
-      if (!Array.isArray(plan.items?.[group])) return;
-
-      plan.items[group] = plan.items[group].filter(x => x.id !== itemId);
-      delete plan[group][itemId];
-
-      const isDefaultItem = FINANCE_FIXED_BUDGET[group]?.some(x => x.id === itemId);
-      if (isDefaultItem && !plan.deletedItems[group].includes(itemId)) {
-        plan.deletedItems[group].push(itemId);
-      }
-
-      saveStore();
-      renderFinanceFixedBudget();
+      const plan = ensureFinanceFixedPlan(); if (!Array.isArray(plan.items?.[group])) return;
+      plan.items[group] = plan.items[group].filter(x => x.id !== itemId); delete plan[group][itemId];
+      const isDefault = FINANCE_FIXED_BUDGET[group]?.some(x => x.id === itemId);
+      if (isDefault && !plan.deletedItems[group].includes(itemId)) plan.deletedItems[group].push(itemId);
+      saveStore(); renderFinanceTracker();
     }
 
     function toggleFinanceMonthlyBudget() {
@@ -2838,70 +2786,38 @@
     }
 
     function renderFinanceFixedBudget() {
-      const plan = ensureFinanceFixedPlan();
-      let grandTotal = 0;
-      let personalTotal = 0;
-      let expenseBudgetTotal = 0;
-
-      Object.keys(FINANCE_FIXED_BUDGET).forEach(group => {
-        const container = document.getElementById(`finance-fixed-group-${group}`);
-        if (!container) return;
-
-        const items = getFinanceFixedItems(group);
-        let groupTotal = 0;
-
-        if (!items.length) {
-          container.innerHTML = `
-            <div class="py-5 text-center rounded-xl border border-dashed border-stone-200 text-[10px] text-stone-400">
-              ยังไม่มีรายการ
-            </div>`;
-        } else {
-          container.innerHTML = items.map(item => {
-            const value = Number(plan[group]?.[item.id] || 0);
-            groupTotal += value;
-            const isRecurring = group === 'living';
-            const paid = Array.isArray(item.paidMonths) && item.paidMonths.includes(financeMonthStr);
-            const dueDay = Math.min(Number(item.dueDay || 1), new Date(Number(financeMonthStr.slice(0,4)), Number(financeMonthStr.slice(5,7)), 0).getDate());
-            return `
-              <div class="finance-budget-item-row flex flex-wrap items-center gap-2 p-2.5 rounded-xl border border-stone-200/80 bg-stone-50/60">
-                ${isRecurring ? (paid ? '<span class="finance-budget-payment-status px-2 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-[10px] font-bold shrink-0">✓ จ่ายแล้ว</span>' : `<button type="button" onclick="window.markFinanceBudgetItemPaid('${item.id}')" class="finance-budget-payment-status px-3 py-1.5 rounded-lg bg-sage-600 text-white text-[10px] font-bold shrink-0">ยืนยันว่าจ่ายแล้ว</button>`) : ''}
-                <div class="w-7 h-7 rounded-lg bg-white flex items-center justify-center text-sm shrink-0">${item.emoji}</div>
-                <span class="text-[10px] sm:text-[11px] font-semibold text-stone-700 min-w-0 truncate finance-budget-item-name" title="${item.label}">${item.label}</span>
-                ${isRecurring ? `<div class="finance-budget-item-meta"><span class="finance-budget-due-date">ครบกำหนดวันที่ ${dueDay}</span></div>` : ''}
-
-                <div class="relative w-[82px] shrink-0">
-                  <span class="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-stone-400">฿</span>
-                  <input
-                    type="number" min="0" step="1"
-                    value="${value || ''}" placeholder="0.00"
-                    onchange="window.updateFinanceFixedBudget('${group}','${item.id}',this.value)"
-                    class="w-full pl-6 pr-2 py-1.5 text-[10px] sm:text-[11px] font-bold text-right bg-white rounded-lg border border-stone-200 focus:outline-none focus:border-sage-500"
-                  />
-                </div>
-
-                <div class="finance-budget-item-actions">
-                  <button type="button" class="finance-budget-item-action" onclick="window.openFinanceFixedItemModal('${group}','${item.id}')" title="แก้ไข">✏️</button>
-                  <button type="button" class="finance-budget-item-action" onclick="window.deleteFinanceFixedItemByRow('${group}','${item.id}')" title="ลบ">🗑️</button>
-                </div>
-
-              </div>
-            `;
-          }).join('');
-        }
-
-        grandTotal += groupTotal;
-        if (group === 'personal') personalTotal += groupTotal;
-        if (group === 'living') expenseBudgetTotal += groupTotal;
-        if (group === 'personal') items.forEach(item => { if (item.categoryId) expenseBudgetTotal += Math.max(0, Number(plan.personal?.[item.id] || 0)); });
-        const groupTotalEl = document.getElementById(`finance-fixed-total-${group}`);
-        if (groupTotalEl) groupTotalEl.textContent = `รวม ฿${formatTHB(groupTotal)}`;
+      const sections = [{key:'wealth',domId:'personal',totalId:'personal'},{key:'subscriptions',domId:'subscriptions',totalId:'subscriptions'},{key:'fixed',domId:'living',totalId:'living'}];
+      const totals = {wealth:0,subscriptions:0,fixed:0}; let grand=0;
+      sections.forEach(section => {
+        const el = document.getElementById(`finance-fixed-group-${section.domId}`); if (!el) return;
+        const rows = getFinanceBudgetSectionItems(section.key);
+        if (!rows.length) el.innerHTML = '<div class="py-5 text-center rounded-xl border border-dashed border-stone-200 text-[10px] text-stone-400">ยังไม่มีรายการ</div>';
+        else el.innerHTML = rows.map(({group,item,budget}) => {
+          const wealth = section.key==='wealth', recurring=group==='living';
+          const paid = Array.isArray(item.paidMonths)&&item.paidMonths.includes(financeMonthStr);
+          const due=Math.min(Number(item.dueDay||1),new Date(Number(financeMonthStr.slice(0,4)),Number(financeMonthStr.slice(5,7)),0).getDate());
+          const actual=Math.max(0,Number(store.financeWealthActuals?.[financeMonthStr]?.[item.id]||0));
+          return `<div class="finance-budget-item-row flex flex-wrap items-center gap-2 p-2.5 rounded-xl border border-stone-200/80 bg-stone-50/60">
+            ${recurring?(paid?'<span class="finance-budget-payment-status px-2 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-[10px] font-bold shrink-0">✓ จ่ายแล้ว</span>':`<button type="button" onclick="window.markFinanceBudgetItemPaid('${escapeHtml(item.id)}')" class="finance-budget-payment-status px-3 py-1.5 rounded-lg bg-sage-600 text-white text-[10px] font-bold shrink-0">ยืนยันว่าจ่ายแล้ว</button>`):''}
+            <div class="w-7 h-7 rounded-lg bg-white flex items-center justify-center text-sm shrink-0">${escapeHtml(item.emoji||'💰')}</div><span class="text-[10px] sm:text-[11px] font-semibold text-stone-700 min-w-0 truncate finance-budget-item-name" title="${escapeHtml(item.label||'')}">${escapeHtml(item.label||'')}</span>
+            ${recurring?`<div class="finance-budget-item-meta"><span class="finance-budget-due-date">ครบกำหนดวันที่ ${due}</span></div>`:''}
+            ${wealth?`<div class="flex items-end gap-1.5 shrink-0"><label class="block text-[9px] text-stone-400">งบ/เดือน<div class="relative w-[76px]"><span class="absolute left-2 top-1/2 -translate-y-1/2">฿</span><input type="number" min="0" step="1" value="${budget||''}" placeholder="0" aria-label="งบ Wealth Building ต่อเดือน" onchange="window.updateFinanceFixedBudget('${group}','${escapeHtml(item.id)}',this.value)" class="w-full pl-5 pr-1 py-1.5 text-[10px] font-bold text-right bg-white rounded-lg border border-stone-200"></div></label><label class="block text-[9px] text-stone-400">ทำได้เดือนนี้<div class="relative w-[76px]"><span class="absolute left-2 top-1/2 -translate-y-1/2">฿</span><input type="number" min="0" step="1" value="${actual||''}" placeholder="0" aria-label="ยอดออม/ลงทุนจริงเดือนนี้" onchange="window.updateFinanceWealthActual('${escapeHtml(item.id)}',this.value)" class="w-full pl-5 pr-1 py-1.5 text-[10px] font-bold text-right bg-white rounded-lg border border-stone-200"></div></label></div>`:`<div class="relative w-[82px] shrink-0"><span class="absolute left-2 top-1/2 -translate-y-1/2">฿</span><input type="number" min="0" step="1" value="${budget||''}" placeholder="0.00" aria-label="งบประมาณต่อเดือน" onchange="window.updateFinanceFixedBudget('${group}','${escapeHtml(item.id)}',this.value)" class="w-full pl-6 pr-2 py-1.5 text-[10px] font-bold text-right bg-white rounded-lg border border-stone-200"></div>`}
+            <div class="finance-budget-item-actions"><button type="button" class="finance-budget-item-action" onclick="window.openFinanceFixedItemModal('${group}','${escapeHtml(item.id)}')" title="แก้ไข">✏️</button><button type="button" class="finance-budget-item-action" onclick="window.deleteFinanceFixedItemByRow('${group}','${escapeHtml(item.id)}')" title="ลบ">🗑️</button></div></div>`;
+        }).join('');
+        totals[section.key]=rows.reduce((sum,row)=>sum+row.budget,0); grand+=totals[section.key];
+        const total=document.getElementById(`finance-fixed-total-${section.totalId}`); if(total)total.textContent=`รวม ฿${formatTHB(totals[section.key])}`;
       });
-
-      const totalEl = document.getElementById('finance-fixed-total');
-      if (totalEl) totalEl.textContent = `฿${formatTHB(grandTotal)}`;
-      const totalNoteEl = document.getElementById('finance-fixed-total-note');
-      if (totalNoteEl) totalNoteEl.textContent = `งบรายจ่าย ฿${formatTHB(expenseBudgetTotal)} · Personal ฿${formatTHB(personalTotal)}`;
+      const total=document.getElementById('finance-fixed-total'); if(total)total.textContent=`฿${formatTHB(grand)}`;
+      const note=document.getElementById('finance-fixed-total-note'); if(note)note.textContent=`Wealth ฿${formatTHB(totals.wealth)} · Subscriptions & Fixed ฿${formatTHB(totals.subscriptions)} · Fixed Expenses ฿${formatTHB(totals.fixed)}`;
     }
+    function updateFinanceWealthActual(itemId,value) {
+      if(!getFinanceBudgetSectionItems('wealth').some(row=>row.item.id===itemId))return;
+      if(!store.financeWealthActuals||typeof store.financeWealthActuals!=='object')store.financeWealthActuals={};
+      if(!store.financeWealthActuals[financeMonthStr]||typeof store.financeWealthActuals[financeMonthStr]!=='object')store.financeWealthActuals[financeMonthStr]={};
+      store.financeWealthActuals[financeMonthStr][itemId]=Math.max(0,Number(value||0));saveStore();renderFinanceTracker();
+    }
+
+    window.updateFinanceWealthActual=updateFinanceWealthActual;
 
     // Expose Finance Budget actions explicitly for inline HTML buttons.
     window.openFinanceFixedItemModal = openFinanceFixedItemModal;
@@ -4946,51 +4862,30 @@
         </div>
       </div>`);
 
-      // Monthly Budget Plan category budgets compared with actual monthly expense transactions.
-      const budgetPlan = ensureFinanceFixedPlan();
-      const categoryBudgets = {};
-      ['living', 'personal'].forEach(group => {
-        (budgetPlan.items?.[group] || []).forEach(item => {
-          const budget = Math.max(0, Number(budgetPlan[group]?.[item.id] || 0));
-          if (!item.categoryId || budget <= 0) return;
-          categoryBudgets[item.categoryId] = (categoryBudgets[item.categoryId] || 0) + budget;
-        });
+        const contributions=store.financeWealthActuals?.[financeMonthStr]||{};
+      const wealthRows=getFinanceBudgetSectionItems('wealth').filter(row=>row.budget>0||Number(contributions[row.item.id]||0)>0);
+      const cats={};
+      ['subscriptions','fixed'].forEach(section=>getFinanceBudgetSectionItems(section).forEach(row=>{
+        if(!row.item.categoryId||row.budget<=0)return;
+        const id=row.item.categoryId;if(!cats[id])cats[id]={budget:0,sections:new Set()};
+        cats[id].budget+=row.budget;cats[id].sections.add(section);
+      }));
+      const expRows={subscriptions:[],fixed:[]};
+      Object.entries(cats).forEach(([id,entry])=>{
+        const section=entry.sections.has('fixed')?'fixed':'subscriptions',actual=Number(expenseByCat?.[id]||0),pct=Math.round(actual/entry.budget*100),remaining=entry.budget-actual;
+        const meta=FINANCE_CATEGORIES.expense.find(x=>x.id===id)||{emoji:'💸',label:'Other'};
+        const status=pct>100?['เกินงบ','text-rose-700','bg-rose-100','bg-rose-400']:pct>=80?['ใกล้เต็มงบ','text-amber-700','bg-amber-100','bg-amber-400']:['อยู่ในงบ','text-emerald-700','bg-emerald-100','bg-emerald-400'];
+        expRows[section].push({budget:entry.budget,actual,pct,remaining,meta,status,combined:entry.sections.size>1});
       });
-      const budgetRows = Object.entries(categoryBudgets).map(([categoryId, budget]) => {
-        const actual = Number((expenseByCat || {})[categoryId] || 0);
-        const pct = Math.round(actual / budget * 100);
-        const meta = FINANCE_CATEGORIES.expense.find(category => category.id === categoryId) || { emoji: '💸', label: 'Other' };
-        const remaining = budget - actual;
-        const status = pct > 100
-          ? { label: 'เกินงบ', text: 'text-rose-700', bg: 'bg-rose-100', bar: 'bg-rose-400' }
-          : pct >= 80
-            ? { label: 'ใกล้เต็มงบ', text: 'text-amber-700', bg: 'bg-amber-100', bar: 'bg-amber-400' }
-            : { label: 'อยู่ในงบ', text: 'text-emerald-700', bg: 'bg-emerald-100', bar: 'bg-emerald-400' };
-        return { budget, actual, pct, meta, remaining, status };
-      }).sort((a, b) => b.pct - a.pct);
-      const budgetRowsHtml = budgetRows.map(item => `
-        <div class="rounded-xl bg-white border border-stone-200/80 p-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <span class="text-xs font-bold text-stone-700">${item.meta.emoji} ${escapeHtml(item.meta.label)}</span>
-            <span class="px-2 py-1 rounded-full text-[10px] font-bold ${item.status.bg} ${item.status.text}">${item.status.label} · ${item.pct}%</span>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[10px] mb-1.5">
-            <span class="font-bold text-stone-700">ใช้ไป ฿${formatTHB(item.actual)} <span class="font-normal text-stone-400">/ ฿${formatTHB(item.budget)}</span></span>
-            <span class="${item.remaining < 0 ? 'text-rose-600 font-bold' : 'text-stone-500'}">${item.remaining < 0 ? 'เกินงบ ฿' + formatTHB(Math.abs(item.remaining)) : 'เหลือ ฿' + formatTHB(item.remaining)}</span>
-          </div>
-          <div class="h-2 rounded-full bg-stone-100 overflow-hidden"><div class="h-full rounded-full ${item.status.bar} transition-all" style="width:${Math.min(100, item.pct)}%"></div></div>
-        </div>`).join('');
-      cards.push(`<div class="rounded-xl bg-white/75 border border-stone-200/70 p-4 md:col-span-2">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <p class="text-xs font-bold text-stone-700">🧾 Budget by Category</p>
-          <p class="text-[10px] text-stone-400">ยอดใน Monthly Budget Plan เทียบกับรายจ่ายจริง</p>
-        </div>
-        ${budgetRowsHtml
-          ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${budgetRowsHtml}</div>`
-          : '<div class="rounded-xl border border-dashed border-stone-200 bg-white/70 p-4 text-xs text-stone-500">ยังไม่มีหมวดที่กำหนดยอดและ Category ใน Monthly Budget Plan</div>'}
-      </div>`);
+      const renderExpense=rows=>rows.length?rows.map(x=>`<div class="rounded-xl border border-stone-200/80 bg-white p-3"><div class="flex flex-wrap items-center justify-between gap-2 mb-2"><span class="text-xs font-bold">${x.meta.emoji} ${escapeHtml(x.meta.label)}</span><span class="px-2 py-1 rounded-full text-[10px] font-bold ${x.status[2]} ${x.status[1]}">${x.status[0]} · ${x.pct}%</span></div>${x.combined?'<p class="text-[9px] text-stone-400 mb-1">งบหมวดนี้รวมจากทั้งสองกลุ่มรายจ่าย</p>':''}<div class="flex flex-wrap justify-between gap-1 text-[10px] mb-1.5"><span class="font-bold">ใช้ไป ฿${formatTHB(x.actual)} / งบ ฿${formatTHB(x.budget)}</span><span class="${x.remaining<0?'text-rose-600 font-bold':'text-stone-500'}">${x.remaining<0?'เกินงบ ฿'+formatTHB(Math.abs(x.remaining)):'เหลือ ฿'+formatTHB(x.remaining)}</span></div><div class="h-2 rounded-full bg-stone-100 overflow-hidden"><div class="h-full rounded-full ${x.status[3]}" style="width:${Math.min(100,x.pct)}%"></div></div></div>`).join(''):'<div class="rounded-xl border border-dashed border-stone-200 bg-white/70 p-3 text-[10px] text-stone-500">ยังไม่มีรายการงบในกลุ่มนี้</div>';
+      const renderWealth=wealthRows.length?wealthRows.map(row=>{
+        const actual=Math.max(0,Number(contributions[row.item.id]||0)),pct=row.budget>0?Math.round(actual/row.budget*100):null,remaining=row.budget-actual;
+        const s=pct===null?['ตั้งงบก่อน','text-stone-500','bg-stone-100','bg-stone-300']:pct>100?['เกินเป้าจัดสรร','text-rose-700','bg-rose-100','bg-rose-400']:pct>=80?['ใกล้เป้าจัดสรร','text-amber-700','bg-amber-100','bg-amber-400']:['ตามแผน','text-emerald-700','bg-emerald-100','bg-emerald-400'];
+        return `<div class="rounded-xl border border-stone-200/80 bg-white p-3"><div class="flex flex-wrap items-center justify-between gap-2 mb-2"><span class="text-xs font-bold">${escapeHtml(row.item.emoji||'🌱')} ${escapeHtml(row.item.label||'')}</span><span class="px-2 py-1 rounded-full text-[10px] font-bold ${s[2]} ${s[1]}">${s[0]}${pct===null?'':' · '+pct+'%'}</span></div><div class="flex flex-wrap justify-between gap-1 text-[10px] mb-1.5"><span class="font-bold">จัดสรรแล้ว ฿${formatTHB(actual)} / เป้า ฿${formatTHB(row.budget)}</span><span class="${remaining<0?'text-rose-600 font-bold':'text-stone-500'}">${remaining<0?'เกินเป้า ฿'+formatTHB(Math.abs(remaining)):'เหลือ ฿'+formatTHB(remaining)}</span></div><div class="h-2 rounded-full bg-stone-100 overflow-hidden"><div class="h-full rounded-full ${s[3]}" style="width:${pct===null?0:Math.min(100,pct)}%"></div></div></div>`;
+      }).join(''):'<div class="rounded-xl border border-dashed border-stone-200 bg-white/70 p-3 text-[10px] text-stone-500">ยังไม่มีรายการ Wealth Building ที่ตั้งยอดไว้</div>';
+      cards.push(`<div class="rounded-xl bg-white/75 border border-stone-200/70 p-4 md:col-span-2"><div class="flex flex-wrap items-center justify-between gap-2 mb-3"><p class="text-xs font-bold text-stone-700">🧾 Budget Progress</p><p class="text-[10px] text-stone-400">รายจ่ายอ้างอิง Transactions · เงินออมบันทึกแยก ไม่รวมเป็นรายจ่าย</p></div><div class="grid grid-cols-1 lg:grid-cols-3 gap-3"><section class="rounded-xl bg-stone-50/70 border border-stone-200/70 p-3"><h3 class="text-xs font-bold text-stone-700 mb-2">🌱 Wealth Building</h3><div class="space-y-2">${renderWealth}</div><p class="mt-2 text-[9px] text-stone-400">ยอดออม/ลงทุนกรอกที่รายการด้านบน ไม่สร้าง Expense Transaction</p></section><section class="rounded-xl bg-stone-50/70 border border-stone-200/70 p-3"><h3 class="text-xs font-bold text-stone-700 mb-2">🔁 Subscriptions & Fixed</h3><div class="space-y-2">${renderExpense(expRows.subscriptions)}</div></section><section class="rounded-xl bg-stone-50/70 border border-stone-200/70 p-3"><h3 class="text-xs font-bold text-stone-700 mb-2">🏠 Fixed Expenses</h3><div class="space-y-2">${renderExpense(expRows.fixed)}</div></section></div></div>`);
 
-      // Three-month spending trend using actual expense transactions.
+    // Three-month spending trend using actual expense transactions.
       const [trendYear, trendMonth] = financeMonthStr.split('-').map(Number);
       const trendMonths = Array.from({ length: 3 }, (_, index) => {
         const date = new Date(trendYear, trendMonth - 3 + index, 1);
