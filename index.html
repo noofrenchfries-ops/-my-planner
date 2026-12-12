@@ -1580,20 +1580,7 @@
           </form>
         </section>
 
-        <!-- Expense Category Breakdown -->
-        <section class="order-3 lg:order-none bg-white rounded-2xl border border-stone-200/80 shadow-soft p-5">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-base font-bold text-stone-800 flex items-center gap-2">
-              <span>📊</span>
-              <span>Monthly Expense Breakdown</span>
-            </h2>
-            <span class="text-[11px] text-stone-400">Highest to lowest</span>
-          </div>
 
-          <div id="fin-category-breakdown" class="space-y-3">
-            <!-- Rendered by JS -->
-          </div>
-        </section>
       </div>
 
       <!-- Right Column (7 cols): Transaction History List -->
@@ -1641,6 +1628,21 @@
           <button type="button" onclick="printFinanceMonthlyReport()" class="px-3 py-2 rounded-xl bg-rose-50 border border-rose-100 text-[11px] font-bold text-rose-700 hover:bg-rose-100">🖨️ Save as PDF</button>
         </div>
         <div id="money-insights" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+
+        <!-- Expense Category Breakdown -->
+        <section class="order-3 lg:order-none bg-white rounded-2xl border border-stone-200/80 shadow-soft p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-bold text-stone-800 flex items-center gap-2">
+              <span>📊</span>
+              <span>Monthly Expense Breakdown</span>
+            </h2>
+            <span class="text-[11px] text-stone-400">Highest to lowest</span>
+          </div>
+
+          <div id="fin-category-breakdown" class="space-y-3">
+            <!-- Rendered by JS -->
+          </div>
+        </section>
       </details>
     </section>
 
