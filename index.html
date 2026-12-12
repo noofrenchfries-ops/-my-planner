@@ -4772,9 +4772,21 @@
       showToast(financeEntryType === 'income' ? '💰 Income saved!' : '💸 Expense saved!');
     }
 
+    function isDebtManagerTransaction(tx) {
+      if (!tx || tx.categoryId !== 'debt') return false;
+      return (store.debts || []).some(debt => (Array.isArray(debt.paymentHistory) ? debt.paymentHistory : []).some(payment => {
+        if (payment.transactionId) return payment.transactionId === tx.id;
+        return payment.date === tx.date && Number(payment.amount) === Number(tx.amount) && (payment.note || `${debt.name} payment`) === tx.note;
+      }));
+    }
+
     function openFinanceTransactionEdit(id) {
       const tx = (store.transactions || []).find(item => item.id === id);
       if (!tx) return;
+      if (isDebtManagerTransaction(tx)) {
+        showToast('รายการชำระหนี้ต้องแก้ไขผ่าน Debt Manager เพื่อให้ยอดหนี้ตรงกัน');
+        return;
+      }
       document.getElementById('fin-edit-id').value = tx.id;
       document.getElementById('fin-edit-amount').value = tx.amount;
       document.getElementById('fin-edit-date').value = tx.date || getTodayISO();
@@ -4810,6 +4822,11 @@
       const id = document.getElementById('fin-edit-id').value;
       const tx = (store.transactions || []).find(item => item.id === id);
       if (!tx) return;
+      if (isDebtManagerTransaction(tx)) {
+        closeModal('finance-transaction-edit-modal');
+        showToast('รายการชำระหนี้ต้องแก้ไขผ่าน Debt Manager เพื่อให้ยอดหนี้ตรงกัน');
+        return;
+      }
       const amount = Number(document.getElementById('fin-edit-amount').value);
       const date = document.getElementById('fin-edit-date').value;
       const categoryId = document.getElementById('fin-edit-category').value;
@@ -4830,6 +4847,10 @@
     function deleteFinanceTransaction(id) {
       const tx = (store.transactions || []).find(item => item.id === id);
       if (!tx) return;
+      if (isDebtManagerTransaction(tx)) {
+        showToast('รายการชำระหนี้ต้องจัดการผ่าน Debt Manager เพื่อให้ยอดหนี้ตรงกัน');
+        return;
+      }
       financeTransactionToDelete = id;
       document.getElementById('fin-delete-description').textContent = `${tx.note || 'Transaction'} · ฿${formatTHB(tx.amount)} · ${tx.date}`;
       document.getElementById('finance-transaction-delete-modal').classList.remove('hidden');
@@ -4838,6 +4859,13 @@
 
     function confirmDeleteFinanceTransaction() {
       if (!financeTransactionToDelete) return;
+      const txToDelete = (store.transactions || []).find(t => t.id === financeTransactionToDelete);
+      if (isDebtManagerTransaction(txToDelete)) {
+        financeTransactionToDelete = null;
+        closeModal('finance-transaction-delete-modal');
+        showToast('รายการชำระหนี้ต้องจัดการผ่าน Debt Manager เพื่อให้ยอดหนี้ตรงกัน');
+        return;
+      }
       store.transactions = (store.transactions || []).filter(t => t.id !== financeTransactionToDelete);
       financeTransactionToDelete = null;
       saveStore();
@@ -5543,6 +5571,7 @@
         const isIncome = tx.type === 'income';
         const dObj = parseISO(tx.date);
         const englishShortDate = dObj.toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
+        const debtManaged = isDebtManagerTransaction(tx);
 
         return `
           <div class="group flex items-center justify-between gap-3 p-3.5 rounded-xl border border-stone-200/80 bg-cream/60 hover:bg-white transition-all">
@@ -5571,14 +5600,16 @@
               }">
                 ${isIncome ? '+' : '-'}฿${formatTHB(tx.amount)}
               </span>
-              <button type="button" onclick="openFinanceTransactionEdit('${tx.id}')" title="Edit transaction"
-                class="p-1.5 rounded-lg text-stone-400 hover:text-sage-700 hover:bg-sage-50 cursor-pointer" aria-label="Edit transaction">
-                <i data-lucide="pencil" class="w-4 h-4"></i>
-              </button>
-              <button type="button" onclick="deleteFinanceTransaction('${tx.id}')" title="Delete transaction"
-                class="p-1.5 rounded-lg text-stone-300 hover:text-rose-600 hover:bg-rose-50 cursor-pointer" aria-label="Delete transaction">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
+              ${debtManaged
+                ? `<span class="text-[10px] text-stone-400 px-1.5" title="ผ่าน Debt Manager เพื่อรักษาความถูกต้องของยอดหนี้">🔒 Debt Manager</span>`
+                : `<button type="button" onclick="openFinanceTransactionEdit('${tx.id}')" title="Edit transaction"
+                    class="p-1.5 rounded-lg text-stone-400 hover:text-sage-700 hover:bg-sage-50 cursor-pointer" aria-label="Edit transaction">
+                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" onclick="deleteFinanceTransaction('${tx.id}')" title="Delete transaction"
+                    class="p-1.5 rounded-lg text-stone-300 hover:text-rose-600 hover:bg-rose-50 cursor-pointer" aria-label="Delete transaction">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>`}
             </div>
           </div>
         `;
