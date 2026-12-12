@@ -5201,7 +5201,7 @@
       const itemsById = new Map(items.filter(item => item.categoryId).map(item => [item.id, item]));
       let changed = false;
       (store.transactions || []).forEach(tx => {
-        if (tx.type !== 'expense' || !tx.financeBudgetItemId) return;
+        if (tx.type !== 'expense' || !tx.financeBudgetItemId || !tx.date?.startsWith(financeMonthStr)) return;
         const item = itemsById.get(tx.financeBudgetItemId);
         if (item && tx.categoryId !== item.categoryId) {
           tx.categoryId = item.categoryId;
