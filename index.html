@@ -646,11 +646,19 @@
     gap:4px!important;
     flex-wrap:nowrap!important;
   }
-  #finance-fixed-group-living .finance-budget-item-row>.finance-budget-payment-status,
-  #finance-fixed-group-subscriptions .finance-budget-item-row>.finance-budget-payment-status{
-    white-space:nowrap;
-    padding:4px 6px!important;
-    font-size:10px!important;
+  .finance-budget-payment-checkbox{
+    width:16px;height:16px;flex:0 0 16px;
+    display:inline-flex;align-items:center;justify-content:center;
+    padding:0!important;border:1.5px solid #D8CDD9;border-radius:4px;
+    background:#fff;color:#fff;font-size:11px!important;line-height:1;
+    cursor:pointer;transition:.15s ease;
+  }
+  .finance-budget-payment-checkbox:not(.is-paid):hover{
+    border-color:#A889BC;background:#F8F3FA;
+  }
+  .finance-budget-payment-checkbox.is-paid{
+    border-color:#34D399;background:#34D399;color:#fff;
+    cursor:default;
   }
   #finance-fixed-group-living .finance-budget-item-row>div.w-7,
   #finance-fixed-group-subscriptions .finance-budget-item-row>div.w-7{
@@ -2847,7 +2855,7 @@
           const paid = Array.isArray(item.paidMonths)&&item.paidMonths.includes(financeMonthStr);
           const actual=Math.max(0,Number(store.financeWealthActuals?.[financeMonthStr]?.[item.id]||0));
           return `<div class="finance-budget-item-row flex flex-wrap items-center gap-2 p-2.5 rounded-xl border border-stone-200/80 bg-stone-50/60">
-            ${recurring?(paid?'<span class="finance-budget-payment-status px-2 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-[10px] font-bold shrink-0">✓ จ่ายแล้ว</span>':`<button type="button" onclick="window.markFinanceBudgetItemPaid('${escapeHtml(item.id)}')" class="finance-budget-payment-status px-3 py-1.5 rounded-lg bg-sage-600 text-white text-[10px] font-bold shrink-0">ยืนยันว่าจ่ายแล้ว</button>`):''}
+            ${recurring?(paid?'<span class="finance-budget-payment-checkbox is-paid" role="img" aria-label="จ่ายแล้ว" title="จ่ายแล้ว">✓</span>':`<button type="button" onclick="window.markFinanceBudgetItemPaid('${escapeHtml(item.id)}')" class="finance-budget-payment-checkbox" aria-label="ทำเครื่องหมายว่าจ่ายแล้ว" title="ทำเครื่องหมายว่าจ่ายแล้ว"></button>`):''}
             <div class="w-7 h-7 rounded-lg bg-white flex items-center justify-center text-sm shrink-0">${escapeHtml(item.emoji||'💰')}</div><span class="text-[10px] sm:text-[11px] font-semibold text-stone-700 min-w-0 truncate finance-budget-item-name" title="${escapeHtml(item.label||'')}">${escapeHtml(item.label||'')}</span>
             ${wealth?`<div class="flex items-end gap-1.5 shrink-0"><label class="block text-[9px] text-stone-400">งบ/เดือน<div class="relative w-[76px]"><span class="absolute left-2 top-1/2 -translate-y-1/2">฿</span><input type="number" min="0" step="1" value="${budget||''}" placeholder="0" aria-label="งบ Wealth Building ต่อเดือน" onchange="window.updateFinanceFixedBudget('${group}','${escapeHtml(item.id)}',this.value)" class="w-full pl-5 pr-1 py-1.5 text-[10px] font-bold text-right bg-white rounded-lg border border-stone-200"></div></label><label class="block text-[9px] text-stone-400">ทำได้เดือนนี้<div class="relative w-[76px]"><span class="absolute left-2 top-1/2 -translate-y-1/2">฿</span><input type="number" min="0" step="1" value="${actual||''}" placeholder="0" aria-label="ยอดออม/ลงทุนจริงเดือนนี้" onchange="window.updateFinanceWealthActual('${escapeHtml(item.id)}',this.value)" class="w-full pl-5 pr-1 py-1.5 text-[10px] font-bold text-right bg-white rounded-lg border border-stone-200"></div></label></div>`:`<div class="relative w-[82px] shrink-0"><span class="absolute left-2 top-1/2 -translate-y-1/2">฿</span><input type="number" min="0" step="1" value="${budget||''}" placeholder="0.00" aria-label="งบประมาณต่อเดือน" onchange="window.updateFinanceFixedBudget('${group}','${escapeHtml(item.id)}',this.value)" class="w-full pl-6 pr-2 py-1.5 text-[10px] font-bold text-right bg-white rounded-lg border border-stone-200"></div>`}
             <div class="finance-budget-item-actions"><button type="button" class="finance-budget-item-action" onclick="window.openFinanceFixedItemModal('${group}','${escapeHtml(item.id)}')" title="แก้ไข">✏️</button><button type="button" class="finance-budget-item-action" onclick="window.deleteFinanceFixedItemByRow('${group}','${escapeHtml(item.id)}')" title="ลบ">🗑️</button></div></div>`;
