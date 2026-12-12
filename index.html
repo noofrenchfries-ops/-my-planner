@@ -1666,6 +1666,31 @@
 
 
 
+
+    <!-- Financial Goals: collapsed by default while focusing on recovery -->
+    <details class="bg-white rounded-2xl border border-stone-200/80 shadow-card p-4 sm:p-5">
+      <summary class="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2">
+        <div><h3 class="text-sm font-extrabold text-stone-800">🎯 Financial Goals</h3><p class="text-[11px] text-stone-400 mt-0.5">เป้าหมายเก็บเงิน — เปิดเมื่อพร้อมเริ่มวางแผน</p></div>
+        <span class="finance-collapse-chevron text-stone-400 text-sm" aria-hidden="true"></span>
+      </summary>
+      <div class="flex justify-end mt-3 mb-3">
+        <button type="button" onclick="openFinanceGoalForm()" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-100 text-[11px] font-bold hover:bg-rose-100">＋ เพิ่มเป้าหมาย</button>
+      </div>
+      <div id="finance-goals-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      <div id="finance-goal-form" class="hidden mt-4 p-3 rounded-xl bg-stone-50 border border-stone-200">
+        <input id="finance-goal-id" type="hidden">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="finance-goal-name" maxlength="60" placeholder="ชื่อเป้าหมาย เช่น เงินสำรอง / จัดโต๊ะคอม" class="px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-xs focus:outline-none focus:border-rose-300">
+          <input id="finance-goal-target" type="number" min="1" step="1" placeholder="จำนวนเงินเป้าหมาย (บาท)" class="px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-xs focus:outline-none focus:border-rose-300">
+          <input id="finance-goal-saved" type="number" min="0" step="1" placeholder="เก็บได้แล้ว (บาท)" class="px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-xs focus:outline-none focus:border-rose-300">
+          <input id="finance-goal-date" type="date" aria-label="วันที่ต้องการให้สำเร็จ" class="px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-xs text-stone-500 focus:outline-none focus:border-rose-300">
+        </div>
+        <div class="flex justify-end gap-2 mt-3">
+          <button type="button" onclick="closeFinanceGoalForm()" class="px-3 py-2 rounded-xl text-[11px] text-stone-500 hover:bg-stone-200">ยกเลิก</button>
+          <button type="button" onclick="saveFinanceGoal()" class="px-4 py-2 rounded-xl bg-stone-800 text-white text-[11px] font-bold hover:bg-stone-700">บันทึกเป้าหมาย</button>
+        </div>
+      </div>
+    </details>
 </main>
 
  
@@ -5222,6 +5247,85 @@
       el.innerHTML = totalCard + (categoryRows
         ? `<div class="mt-3"><p class="text-[11px] font-bold text-stone-600 mb-2">แจ้งเตือนแยกตาม Category</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${categoryRows}</div></div>`
         : `<p class="mt-3 text-[10px] text-stone-400">เพิ่ม Category ให้รายการในกลุ่มค่าจำเป็น เพื่อดูการแจ้งเตือนแยกตามหมวดหมู่</p>`);
+    }
+
+    function renderFinanceGoals() {
+      if (!Array.isArray(store.financeGoals)) store.financeGoals = [];
+      const el = document.getElementById('finance-goals-list');
+      if (!el) return;
+      if (!store.financeGoals.length) {
+        el.innerHTML = '<div class="md:col-span-2 py-5 text-center rounded-xl border border-dashed border-stone-200 text-[11px] text-stone-400">ยังไม่มีเป้าหมายทางการเงิน เริ่มเพิ่มเป้าหมายแรกได้เลย 🌱</div>';
+        return;
+      }
+      el.innerHTML = store.financeGoals.map(goal => {
+        const target = Math.max(0, Number(goal.target || 0));
+        const saved = Math.max(0, Number(goal.saved || 0));
+        const pct = target > 0 ? Math.min(100, Math.round(saved / target * 100)) : 0;
+        const remaining = Math.max(0, target - saved);
+        const completed = target > 0 && saved >= target;
+        const due = goal.dueDate ? new Date(goal.dueDate + 'T00:00:00').toLocaleDateString('th-TH', {day:'numeric',month:'short',year:'numeric'}) : '';
+        return `<div class="rounded-xl border border-stone-200/80 bg-stone-50/60 p-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0"><p class="text-xs font-bold text-stone-700 truncate">${escapeHtml(goal.name || 'Financial Goal')}</p>
+              <p class="text-[10px] text-stone-400 mt-1">${due ? 'เป้าหมายภายใน ' + due : 'ไม่มีวันที่กำหนด'}</p></div>
+            <span class="shrink-0 text-[10px] font-bold ${completed ? 'text-emerald-700' : 'text-rose-600'}">${completed ? 'สำเร็จแล้ว 🎉' : pct + '%'}</span>
+          </div>
+          <div class="mt-3 h-2 rounded-full bg-stone-200 overflow-hidden"><div class="h-full rounded-full ${completed ? 'bg-emerald-400' : 'bg-rose-300'}" style="width:${pct}%"></div></div>
+          <div class="flex items-center justify-between gap-2 mt-2 text-[10px]">
+            <span class="font-semibold text-stone-700">฿${formatTHB(saved)} <span class="font-normal text-stone-400">/ ฿${formatTHB(target)}</span></span>
+            <span class="text-stone-500">${completed ? 'ครบตามเป้าหมาย' : 'เหลือ ฿' + formatTHB(remaining)}</span>
+          </div>
+          <div class="flex justify-end gap-2 mt-3">
+            <button type="button" onclick="openFinanceGoalForm('${escapeHtml(goal.id)}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 text-[10px] font-semibold text-stone-600">แก้ไข</button>
+            <button type="button" onclick="deleteFinanceGoal('${escapeHtml(goal.id)}')" class="px-2.5 py-1.5 rounded-lg text-[10px] font-semibold text-rose-500 hover:bg-rose-50">ลบ</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function openFinanceGoalForm(id = '') {
+      const form = document.getElementById('finance-goal-form');
+      const goal = (store.financeGoals || []).find(item => item.id === id);
+      document.getElementById('finance-goal-id').value = goal?.id || '';
+      document.getElementById('finance-goal-name').value = goal?.name || '';
+      document.getElementById('finance-goal-target').value = goal?.target ?? '';
+      document.getElementById('finance-goal-saved').value = goal?.saved ?? 0;
+      document.getElementById('finance-goal-date').value = goal?.dueDate || '';
+      form.classList.remove('hidden');
+      document.getElementById('finance-goal-name').focus();
+    }
+
+    function closeFinanceGoalForm() {
+      document.getElementById('finance-goal-form')?.classList.add('hidden');
+    }
+
+    function saveFinanceGoal() {
+      if (!Array.isArray(store.financeGoals)) store.financeGoals = [];
+      const id = document.getElementById('finance-goal-id').value;
+      const name = document.getElementById('finance-goal-name').value.trim();
+      const target = Number(document.getElementById('finance-goal-target').value);
+      const saved = Number(document.getElementById('finance-goal-saved').value || 0);
+      const dueDate = document.getElementById('finance-goal-date').value;
+      if (!name || !(target > 0) || saved < 0) {
+        showToast('กรุณากรอกชื่อเป้าหมายและจำนวนเงินให้ถูกต้อง');
+        return;
+      }
+      const goal = { id: id || 'goal-' + Date.now(), name, target, saved, dueDate };
+      const index = store.financeGoals.findIndex(item => item.id === id);
+      if (index >= 0) store.financeGoals[index] = goal;
+      else store.financeGoals.push(goal);
+      saveStore();
+      closeFinanceGoalForm();
+      renderFinanceGoals();
+      showToast('บันทึกเป้าหมายแล้ว 🎯');
+    }
+
+    function deleteFinanceGoal(id) {
+      if (!confirm('ต้องการลบเป้าหมายนี้ใช่ไหม?')) return;
+      store.financeGoals = (store.financeGoals || []).filter(goal => goal.id !== id);
+      saveStore();
+      renderFinanceGoals();
+      showToast('ลบเป้าหมายแล้ว');
     }
 
     function renderFinanceTracker() {
