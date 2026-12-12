@@ -5732,13 +5732,14 @@
       }
       const paymentNote = note || `${debt.name} payment`;
       if (oldPayment) {
+        const previousPayment = { date: oldPayment.date, amount: oldPayment.amount, note: oldPayment.note, transactionId: oldPayment.transactionId };
         oldPayment.date = date;
         oldPayment.amount = amount;
         oldPayment.note = paymentNote;
         debt.balance = Math.max(0, adjustedBalance);
-        const linkedTx = oldPayment.transactionId
-          ? store.transactions.find(tx => tx.id === oldPayment.transactionId)
-          : store.transactions.find(tx => tx.type === 'expense' && tx.categoryId === 'debt' && tx.date === oldPayment.date && Number(tx.amount) === Number(oldPayment.amount) && tx.note === oldPayment.note);
+        const linkedTx = previousPayment.transactionId
+          ? store.transactions.find(tx => tx.id === previousPayment.transactionId)
+          : store.transactions.find(tx => tx.type === 'expense' && tx.categoryId === 'debt' && tx.date === previousPayment.date && Number(tx.amount) === Number(previousPayment.amount) && tx.note === previousPayment.note);
         if (linkedTx) {
           linkedTx.amount = amount;
           linkedTx.date = date;
