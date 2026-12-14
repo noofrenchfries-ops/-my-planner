@@ -793,6 +793,10 @@
         class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sage-100 text-sage-700 transition-all cursor-pointer">
         🗓️ Monthly
       </button>
+      <button id="daily-subtab-weekly" onclick="switchDailySubTab('weekly')"
+        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-stone-600 hover:text-stone-900 transition-all cursor-pointer">
+        🗓️ Weekly
+      </button>
       <button id="daily-subtab-daily" onclick="switchDailySubTab('daily')"
         class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-stone-600 hover:text-stone-900 transition-all cursor-pointer">
         📅 Today
@@ -875,6 +879,47 @@
           </div>
           <p id="monthly-next-focus" class="text-xs text-stone-600 leading-relaxed">Keep going — small steps count. 💚</p>
         </div>
+      </div>
+    </section>
+
+
+    <section id="daily-weekly-view" class="hidden space-y-5">
+      <section class="rounded-3xl border border-stone-200/80 bg-[#F7EDE7] p-5 shadow-soft">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-rose-900/50">A little plan for the week</p>
+            <h2 class="mt-1 text-3xl font-extrabold text-[#68434D]">This week, at your pace.</h2>
+            <p id="weekly-range-label" class="mt-2 text-xs text-stone-500"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="changeWeeklyViewWeek(-1)" class="w-9 h-9 rounded-full bg-white/80">‹</button>
+            <button type="button" onclick="goToCurrentWeeklyViewWeek()" class="px-3 h-9 rounded-full bg-white/80 text-xs font-bold">This week</button>
+            <button type="button" onclick="changeWeeklyViewWeek(1)" class="w-9 h-9 rounded-full bg-white/80">›</button>
+          </div>
+        </div>
+        <div class="mt-5 rounded-2xl bg-[#EBD4CB] p-4">
+          <label for="weekly-intention-input" class="text-[10px] font-bold uppercase tracking-wider text-[#986A65]">A loose north star</label>
+          <textarea id="weekly-intention-input" rows="2" oninput="updateWeeklyPlanField('intention',this.value)" placeholder="This week, I want to feel..." class="mt-2 w-full bg-transparent text-sm font-semibold text-[#68434D] placeholder:text-[#A77F78] focus:outline-none"></textarea>
+        </div>
+      </section>
+      <section class="rounded-3xl border border-stone-200/80 bg-white p-4 shadow-soft">
+        <div class="flex items-end justify-between mb-4">
+          <div><p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Not a schedule</p><h3 class="text-xl font-extrabold text-stone-800">Seven days, held lightly.</h3></div>
+          <span id="weekly-progress-label" class="text-[10px] font-bold text-stone-400"></span>
+        </div>
+        <div id="weekly-day-cards" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3"></div>
+      </section>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <section class="rounded-3xl border border-stone-200/80 bg-[#F1DDD5] p-5">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-[#986A65]">A softer kind of to-do</p>
+          <h3 class="mt-1 text-lg font-extrabold text-[#68434D]">Weekly focus</h3>
+          <textarea id="weekly-focus-input" rows="6" oninput="updateWeeklyPlanField('focus',this.value)" placeholder="What would make this week meaningful?" class="mt-3 w-full rounded-2xl bg-white/60 p-3 text-sm focus:outline-none"></textarea>
+        </section>
+        <section class="rounded-3xl border border-stone-200/80 bg-[#FCF7F1] p-5">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Before a new week begins</p>
+          <h3 class="mt-1 text-lg font-extrabold text-stone-800">A gentle reflection</h3>
+          <textarea id="weekly-reflection-input" rows="6" oninput="updateWeeklyPlanField('reflection',this.value)" placeholder="This week, I’m glad I..." class="mt-3 w-full rounded-2xl border border-stone-200 bg-white p-3 text-sm focus:outline-none"></textarea>
+        </section>
       </div>
     </section>
 
@@ -1121,8 +1166,6 @@
           ></textarea>
         </section>
     </div>
-  </main>
-
     </section>
   </main>
 
@@ -2427,6 +2470,7 @@
     // 2. APPLICATION STATE & SEED DATA
     // =========================================================
     let currentDateStr = getTodayISO();
+    let weeklyViewDate = new Date();
     let todoFilter = 'all';
     window.currentSelfRating = 5;
     let draggedContentId = null;
@@ -2439,6 +2483,7 @@
 
     let store = {
       days: {},
+      weeklyPlans: {},
       habits: [],
       contents: [],
       transactions: [],
@@ -2479,6 +2524,7 @@
 
       return {
         importantDates: [],
+        weeklyPlans: {},
         days: {
           [todayStr]: {
             mood: 'great',
@@ -6962,6 +7008,123 @@
       renderWeeklyGoals();
     }
 
+
+    function getWeeklyStart(date) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      d.setDate(d.getDate() + (d.getDay() === 0 ? -6 : 1 - d.getDay()));
+      return d;
+    }
+
+    function ensureWeeklyPlan(weekKey) {
+      if (!store.weeklyPlans || typeof store.weeklyPlans !== 'object' || Array.isArray(store.weeklyPlans)) store.weeklyPlans = {};
+      if (!store.weeklyPlans[weekKey]) store.weeklyPlans[weekKey] = { intention: '', focus: '', reflection: '' };
+      return store.weeklyPlans[weekKey];
+    }
+
+    function updateWeeklyPlanField(field, value) {
+      const key = formatISO(getWeeklyStart(weeklyViewDate));
+      ensureWeeklyPlan(key)[field] = value;
+      saveStore();
+    }
+
+    function changeWeeklyViewWeek(amount) {
+      weeklyViewDate = getWeeklyStart(weeklyViewDate);
+      weeklyViewDate.setDate(weeklyViewDate.getDate() + amount * 7);
+      renderWeeklyPlanner();
+    }
+
+    function goToCurrentWeeklyViewWeek() {
+      weeklyViewDate = new Date();
+      renderWeeklyPlanner();
+    }
+
+    function addWeeklyDayTask(dateKey, inputId, categoryId) {
+      const input = document.getElementById(inputId);
+      const title = (input && input.value || '').trim();
+      if (!title) return;
+      const day = ensureDayRecord(dateKey);
+      normalizeTimeBlocks(day);
+      day.timeBlocks.push({
+        id: 'tb-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+        start: '09:00', end: '10:00', title: title,
+        category: TB_CATEGORIES[categoryId] ? categoryId : 'personal', done: false
+      });
+      saveStore();
+      renderWeeklyPlanner();
+      showToast('Added to your day 🌷');
+    }
+
+    function toggleWeeklyDayTask(dateKey, blockId) {
+      const day = ensureDayRecord(dateKey);
+      normalizeTimeBlocks(day);
+      const block = day.timeBlocks.find(item => item.id === blockId);
+      if (!block) return;
+      block.done = !block.done;
+      saveStore();
+      renderWeeklyPlanner();
+    }
+
+    function openWeeklyDay(dateKey) {
+      currentDateStr = dateKey;
+      switchDailySubTab('daily');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderWeeklyPlanner() {
+      const start = getWeeklyStart(weeklyViewDate);
+      const end = new Date(start);
+      end.setDate(end.getDate() + 6);
+      const fmt = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+      document.getElementById('weekly-range-label').textContent = fmt.format(start) + ' – ' + fmt.format(end) + ', ' + end.getFullYear();
+
+      const key = formatISO(start);
+      const plan = store.weeklyPlans?.[key] || { intention: '', focus: '', reflection: '' };
+      document.getElementById('weekly-intention-input').value = plan.intention || '';
+      document.getElementById('weekly-focus-input').value = plan.focus || '';
+      document.getElementById('weekly-reflection-input').value = plan.reflection || '';
+
+      const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+      const colors = ['#F3D8C8', '#EAD1D5', '#E6DCCB', '#DCE9DC', '#E7DDF0', '#F2E4C8', '#E9D8CE'];
+      let total = 0;
+      let done = 0;
+
+      document.getElementById('weekly-day-cards').innerHTML = names.map((name, index) => {
+        const date = new Date(start);
+        date.setDate(start.getDate() + index);
+        const dateKey = formatISO(date);
+        const day = store.days && store.days[dateKey] ? store.days[dateKey] : { timeBlocks: [] };
+        normalizeTimeBlocks(day);
+        const blocks = day.timeBlocks || [];
+        total += blocks.length;
+        done += blocks.filter(item => item.done).length;
+
+        const taskHtml = blocks.length ? blocks.map(item => {
+          const cat = TB_CATEGORIES[item.category] || TB_CATEGORIES.personal;
+          return '<div class="flex items-start gap-2 rounded-xl border border-white/70 bg-white/65 px-2.5 py-2">' +
+            '<button type="button" onclick="toggleWeeklyDayTask(\'' + dateKey + '\',\'' + item.id + '\')" class="mt-0.5 w-4 h-4 shrink-0 rounded border flex items-center justify-center text-[10px] ' +
+            (item.done ? 'bg-sage-500 border-sage-500 text-white' : 'bg-white border-stone-300') + '">' + (item.done ? '✓' : '') + '</button>' +
+            '<div class="min-w-0 flex-1"><p class="text-[11px] font-semibold break-words ' +
+            (item.done ? 'line-through text-stone-400' : 'text-stone-700') + '">' + escapeHtml(item.title || 'Untitled task') +
+            '</p><span class="inline-flex mt-1 rounded-full px-2 py-0.5 text-[9px] font-bold ' + cat.badge + '">' + cat.label + '</span></div></div>';
+        }).join('') : '<p class="py-3 text-center text-[10px] italic text-stone-400">A little room to breathe.</p>';
+
+        const isToday = dateKey === getTodayISO();
+        return '<article class="rounded-2xl border border-white/80 p-3.5 ' + (isToday ? 'ring-2 ring-rose-300' : '') + '" style="background:' + colors[index] + '">' +
+          '<button type="button" onclick="openWeeklyDay(\'' + dateKey + '\')" class="w-full flex items-center justify-between gap-2 text-left">' +
+          '<span><span class="block text-[9px] font-bold uppercase tracking-wider text-stone-500">' + name.slice(0, 3) + ' · ' + fmt.format(date) +
+          '</span><span class="block mt-0.5 text-lg font-extrabold text-[#68434D]">' + name + '</span></span>' +
+          '<span class="text-[10px] font-bold text-stone-500">' + blocks.length + ' item' + (blocks.length === 1 ? '' : 's') + (isToday ? ' · Today' : '') + '</span></button>' +
+          '<div class="mt-3 space-y-1.5 min-h-[48px]">' + taskHtml + '</div>' +
+          '<form class="mt-3 flex gap-1.5" onsubmit="event.preventDefault();addWeeklyDayTask(\'' + dateKey + '\',\'weekly-add-' + dateKey + '\',document.getElementById(\'weekly-cat-' + dateKey + '\').value)">' +
+          '<input id="weekly-add-' + dateKey + '" maxlength="100" placeholder="+ Add a plan" class="min-w-0 flex-1 w-1 rounded-lg border border-white/80 bg-white/70 px-2 py-2 text-[10px] focus:outline-none">' +
+          '<select id="weekly-cat-' + dateKey + '" class="w-[76px] rounded-lg border border-white/80 bg-white/70 px-1 text-[9px]">' +
+          '<option value="work">Work</option><option value="personal" selected>Personal</option><option value="health">Health</option><option value="rest">Rest</option></select>' +
+          '<button type="submit" class="rounded-lg bg-white/80 px-2 text-sm font-bold text-[#986A65]">＋</button></form></article>';
+      }).join('');
+
+      document.getElementById('weekly-progress-label').textContent = done + '/' + total + ' plans completed';
+    }
+
     function renderMonthlyOverview() {
       const monthKey = getMonthKey();
       const monthData = ensureMonthRecord(monthKey);
@@ -7142,25 +7305,24 @@
 
     function switchDailySubTab(tab) {
       const monthly = document.getElementById('daily-monthly-view');
+      const weekly = document.getElementById('daily-weekly-view');
       const daily = document.getElementById('daily-detail-view');
       const mb = document.getElementById('daily-subtab-monthly');
+      const wb = document.getElementById('daily-subtab-weekly');
       const db = document.getElementById('daily-subtab-daily');
-
-      if (tab === 'monthly') {
-        monthly.classList.remove('hidden');
-        daily.classList.add('hidden');
-        mb.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sage-100 text-sage-700 transition-all cursor-pointer';
-        db.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-stone-600 hover:text-stone-900 transition-all cursor-pointer';
-        renderMonthlyOverview();
-      } else {
-        monthly.classList.add('hidden');
-        daily.classList.remove('hidden');
-        db.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sage-100 text-sage-700 transition-all cursor-pointer';
-        mb.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-stone-600 hover:text-stone-900 transition-all cursor-pointer';
-      }
+      const active = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sage-100 text-sage-700 transition-all cursor-pointer';
+      const inactive = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-stone-600 hover:text-stone-900 transition-all cursor-pointer';
+      monthly.classList.toggle('hidden', tab !== 'monthly');
+      weekly.classList.toggle('hidden', tab !== 'weekly');
+      daily.classList.toggle('hidden', tab !== 'daily');
+      mb.className = tab === 'monthly' ? active : inactive;
+      wb.className = tab === 'weekly' ? active : inactive;
+      db.className = tab === 'daily' ? active : inactive;
+      if (tab === 'monthly') renderMonthlyOverview();
+      else if (tab === 'weekly') renderWeeklyPlanner();
+      else renderDailyPlanner();
       lucide.createIcons();
     }
-
     function toggleHabitScheduleDay(dayValue) {
       const selected = new Set(getSelectedHabitSchedule());
       if (selected.has(dayValue)) selected.delete(dayValue);
