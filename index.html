@@ -1166,8 +1166,6 @@
           ></textarea>
         </section>
     </div>
-  </main>
-
     </section>
   </main>
 
@@ -2485,6 +2483,7 @@
 
     let store = {
       days: {},
+      weeklyPlans: {},
       habits: [],
       contents: [],
       transactions: [],
@@ -2525,6 +2524,7 @@
 
       return {
         importantDates: [],
+        weeklyPlans: {},
         days: {
           [todayStr]: {
             mood: 'great',
@@ -7016,7 +7016,7 @@
     }
 
     function ensureWeeklyPlan(weekKey) {
-      if (!store.weeklyPlans || typeof store.weeklyPlans !== 'object') store.weeklyPlans = {};
+      if (!store.weeklyPlans || typeof store.weeklyPlans !== 'object' || Array.isArray(store.weeklyPlans)) store.weeklyPlans = {};
       if (!store.weeklyPlans[weekKey]) store.weeklyPlans[weekKey] = { intention: '', focus: '', reflection: '' };
       return store.weeklyPlans[weekKey];
     }
@@ -7078,7 +7078,7 @@
       document.getElementById('weekly-range-label').textContent = fmt.format(start) + ' – ' + fmt.format(end) + ', ' + end.getFullYear();
 
       const key = formatISO(start);
-      const plan = ensureWeeklyPlan(key);
+      const plan = store.weeklyPlans?.[key] || { intention: '', focus: '', reflection: '' };
       document.getElementById('weekly-intention-input').value = plan.intention || '';
       document.getElementById('weekly-focus-input').value = plan.focus || '';
       document.getElementById('weekly-reflection-input').value = plan.reflection || '';
