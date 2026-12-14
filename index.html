@@ -1021,20 +1021,13 @@
         </div>
         <div id="weekly-day-cards" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3"></div>
       </section>
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <section class="weekly-habits-card rounded-3xl border border-stone-200/80 p-5">
-          <div class="flex flex-wrap items-start justify-between gap-3">
-            <div><p class="text-[10px] font-bold uppercase tracking-wider text-emerald-800/60">Small steps, gently repeated</p><h3 class="mt-1 text-lg font-extrabold text-stone-800">🌱 Habit Tracker</h3><p id="weekly-habit-range" class="mt-1 text-[11px] text-stone-500"></p></div>
-            <button type="button" onclick="openWeeklyHabitManager()" class="rounded-full border border-white/90 bg-white/75 px-3 py-1.5 text-[10px] font-bold text-emerald-800 shadow-sm hover:bg-white">Manage habits in Today ↗</button>
-          </div>
-          <div id="weekly-habit-tracker" class="mt-4"></div>
-        </section>
-        <section class="weekly-reflection-card rounded-3xl border border-stone-200/80 bg-[#FCF7F1] p-5">
-          <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Before a new week begins</p>
-          <h3 class="mt-1 text-lg font-extrabold text-stone-800">A gentle reflection</h3>
-          <textarea id="weekly-reflection-input" rows="6" oninput="updateWeeklyPlanField('reflection',this.value)" placeholder="This week, I’m glad I..." class="mt-3 w-full rounded-2xl border border-stone-200 bg-white p-3 text-sm focus:outline-none"></textarea>
-        </section>
-      </div>
+      <section class="weekly-habits-card rounded-3xl border border-stone-200/80 p-5">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div><p class="text-[10px] font-bold uppercase tracking-wider text-emerald-800/60">Small steps, gently repeated</p><h3 class="mt-1 text-lg font-extrabold text-stone-800">🌱 Habit Tracker</h3><p id="weekly-habit-range" class="mt-1 text-[11px] text-stone-500"></p></div>
+                  <button type="button" onclick="openWeeklyHabitManager()" class="rounded-full border border-white/90 bg-white/75 px-3 py-1.5 text-[10px] font-bold text-emerald-800 shadow-sm hover:bg-white">Manage habits in Today ↗</button>
+                </div>
+                <div id="weekly-habit-tracker" class="mt-4"></div>
+              </section>
     </section>
 
     <!-- DAILY VIEW -->
@@ -7260,7 +7253,7 @@
       const plan = store.weeklyPlans?.[key] || { intention: '', focus: '', reflection: '' };
       document.getElementById('weekly-intention-input').value = plan.intention || '';
 
-      document.getElementById('weekly-reflection-input').value = plan.reflection || '';
+
 
       const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
       const categoryEmoji = { work: '💼', personal: '🏡', health: '🌿', rest: '☕' };
@@ -7300,6 +7293,15 @@
           '<option value="work">💼 Work</option><option value="personal" selected>🏡 Personal</option><option value="health">🌿 Health</option><option value="rest">☕ Rest</option></select>' +
           '<button type="submit" class="rounded-lg bg-white/80 px-2 text-sm font-bold text-[#986A65]">＋</button></form></article>';
       }).join('');
+
+      document.getElementById('weekly-day-cards').insertAdjacentHTML('beforeend', `
+        <section class="weekly-reflection-card h-full min-h-[210px] rounded-2xl border p-3.5 flex flex-col">
+          <p class="text-[9px] font-bold uppercase tracking-wider text-stone-500">Before a new week begins</p>
+          <h3 class="mt-1 text-base font-extrabold text-stone-800">A gentle reflection</h3>
+          <textarea id="weekly-reflection-input" rows="4" oninput="updateWeeklyPlanField('reflection',this.value)" placeholder="This week, I’m glad I..." class="mt-3 min-h-[110px] w-full flex-1 rounded-xl border border-white/90 bg-white/75 p-3 text-xs focus:outline-none"></textarea>
+        </section>
+      `);
+      document.getElementById('weekly-reflection-input').value = plan.reflection || '';
 
       document.getElementById('weekly-progress-label').textContent = done + '/' + total + ' plans completed';
       renderWeeklyHabitTracker(start);
