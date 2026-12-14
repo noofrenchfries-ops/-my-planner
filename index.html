@@ -1031,8 +1031,8 @@
 
 
     <section id="daily-weekly-view" class="hidden space-y-5">
-      <section class="weekly-hero rounded-3xl border border-stone-200/80 bg-[#F7EDE7] p-4 shadow-soft">
-        <div class="space-y-4">
+      <section class="weekly-hero rounded-3xl border border-stone-200/80 bg-[#F7EDE7] p-3 shadow-soft">
+        <div class="space-y-3">
           <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-rose-900/50">A little plan for the week</p>
@@ -1045,8 +1045,8 @@
               <button type="button" onclick="changeWeeklyViewWeek(1)" aria-label="Next week" class="w-9 h-9 rounded-full bg-white/80">›</button>
             </div>
           </div>
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
-            <div class="weekly-intention-card h-full rounded-3xl border border-white/80 bg-[#EBD4CB] p-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-stretch">
+            <div class="weekly-intention-card h-full rounded-3xl border border-white/80 bg-[#EBD4CB] p-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <label class="text-[10px] font-bold uppercase tracking-wider text-[#986A65]">A loose north star</label>
                 <button type="button" onclick="addWeeklyIntentionItem()" class="rounded-full border border-white/80 bg-white/65 px-2.5 py-1 text-[10px] font-bold text-[#80618B] hover:bg-white">＋ Add a point</button>
@@ -1054,12 +1054,12 @@
               <p class="mt-1 text-[10px] text-stone-600">เขียนแยกเป็นข้อ ๆ ได้ แต่ละบรรทัดคือหนึ่งข้อ</p>
               <div id="weekly-intention-list" class="mt-2 space-y-2"></div>
             </div>
-            <section class="weekly-habit-panel flex min-h-0 h-full flex-col rounded-3xl border border-stone-200/80 p-4">
+            <section class="weekly-habit-panel flex min-h-0 h-full flex-col rounded-3xl border border-stone-200/80 p-3">
               <div class="flex flex-wrap items-end justify-between gap-3">
-                <div><p class="text-[10px] font-bold uppercase tracking-wider text-emerald-800/60">Small steps, gently repeated</p><h3 class="mt-1 text-lg font-extrabold text-stone-800">🌱 Habit Tracker</h3><p id="weekly-habit-range" class="mt-1 text-[11px] text-stone-500"></p></div>
-                <button type="button" onclick="openWeeklyHabitManager()" class="rounded-full border border-white/90 bg-white/75 px-3 py-1.5 text-[10px] font-bold text-emerald-800 shadow-sm hover:bg-white">Manage habits in Today ↗</button>
+                <div><p class="text-[10px] font-bold uppercase tracking-wider text-emerald-800/60">Small steps, gently repeated</p><h3 class="mt-1 text-base font-extrabold text-stone-800">🌱 Habit Tracker</h3><p id="weekly-habit-range" class="mt-1 text-[11px] text-stone-500"></p></div>
+                <button type="button" onclick="openWeeklyHabitManager()" class="rounded-full border border-white/90 bg-white/75 px-2.5 py-1 text-[10px] font-bold text-emerald-800 shadow-sm hover:bg-white">Manage habits in Today ↗</button>
               </div>
-              <div id="weekly-habit-tracker" class="mt-3 min-h-0 flex-1"></div>
+              <div id="weekly-habit-tracker" class="mt-2 min-h-0 flex-1"></div>
             </section>
           </div>
         </div>
@@ -7318,22 +7318,22 @@
       document.getElementById('weekly-habit-range').textContent = rangeFormat.format(weekStart) + ' – ' + rangeFormat.format(end);
 
       if (!Array.isArray(store.habits) || store.habits.length === 0) {
-        container.innerHTML = '<div class="weekly-habit-empty rounded-2xl border border-dashed border-emerald-200 bg-white/65 px-3 py-5 text-center"><p class="text-sm font-semibold text-stone-600">No habits yet 🌱</p><p class="mt-1 text-xs text-stone-400">Add a habit in Today, then track it here each week.</p></div>';
+        container.innerHTML = '<div class="weekly-habit-empty rounded-2xl border border-dashed border-emerald-200 bg-white/65 px-3 py-3 text-center"><p class="text-sm font-semibold text-stone-600">No habits yet 🌱</p><p class="mt-1 text-xs text-stone-400">Add a habit in Today, then track it here each week.</p></div>';
         return;
       }
 
-      const header = weekDates.map(date => '<th scope="col" class="px-1 py-1.5 text-center text-[9px] font-bold text-stone-500"><span class="block">' + date.day + '</span><span class="mt-0.5 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-white/75 text-stone-600">' + date.number + '</span></th>').join('');
+      const header = weekDates.map(date => '<th scope="col" class="px-1 py-1 text-center text-[9px] font-bold text-stone-500"><span class="block">' + date.day + '</span><span class="mt-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-white/75 text-stone-600">' + date.number + '</span></th>').join('');
       const rows = store.habits.map(habit => {
         const checkedCount = weekDates.filter(date => isHabitScheduled(habit, date.iso) && !!(habit.logs && habit.logs[date.iso])).length;
         const scheduledCount = weekDates.filter(date => isHabitScheduled(habit, date.iso)).length;
         const cells = weekDates.map(date => {
-          if (!isHabitScheduled(habit, date.iso)) return '<td class="px-1 py-1.5 text-center"><span class="text-xs text-stone-300" aria-hidden="true">—</span></td>';
+          if (!isHabitScheduled(habit, date.iso)) return '<td class="px-1 py-1 text-center"><span class="text-xs text-stone-300" aria-hidden="true">—</span></td>';
           const checked = !!(habit.logs && habit.logs[date.iso]);
-          return '<td class="px-1 py-1.5 text-center"><button type="button" onclick="toggleWeeklyHabitLog(\'' + escapeHtml(habit.id) + '\',\'' + date.iso + '\')" aria-label="' + (checked ? 'Unmark ' : 'Mark ') + escapeHtml(habit.name || 'habit') + ' for ' + date.iso + '" title="' + (checked ? 'Completed' : 'Mark complete') + '" class="weekly-habit-check inline-flex h-7 w-7 items-center justify-center rounded-full border text-xs font-bold transition-all ' + (checked ? 'is-complete' : '') + '">' + (checked ? '✓' : '') + '</button></td>';
+          return '<td class="px-1 py-1 text-center"><button type="button" onclick="toggleWeeklyHabitLog(\'' + escapeHtml(habit.id) + '\',\'' + date.iso + '\')" aria-label="' + (checked ? 'Unmark ' : 'Mark ') + escapeHtml(habit.name || 'habit') + ' for ' + date.iso + '" title="' + (checked ? 'Completed' : 'Mark complete') + '" class="weekly-habit-check inline-flex h-6 w-6 items-center justify-center rounded-full border text-xs font-bold transition-all ' + (checked ? 'is-complete' : '') + '">' + (checked ? '✓' : '') + '</button></td>';
         }).join('');
-        return '<tr class="border-t border-white/70"><th scope="row" class="min-w-[115px] py-2 pr-2 text-left"><span class="block truncate text-xs font-bold text-stone-700">' + escapeHtml((habit.emoji || '✨') + ' ' + (habit.name || 'Habit')) + '</span><span class="text-[9px] font-semibold text-stone-400">' + checkedCount + '/' + scheduledCount + ' this week</span></th>' + cells + '</tr>';
+        return '<tr class="border-t border-white/70"><th scope="row" class="min-w-[115px] py-1 pr-2 text-left"><span class="block truncate text-xs font-bold text-stone-700">' + escapeHtml((habit.emoji || '✨') + ' ' + (habit.name || 'Habit')) + '</span><span class="text-[9px] font-semibold text-stone-400">' + checkedCount + '/' + scheduledCount + ' this week</span></th>' + cells + '</tr>';
       }).join('');
-      container.innerHTML = '<div class="weekly-habit-scroll overflow-x-auto rounded-2xl border border-white/80 bg-white/50 p-1"><table class="w-full min-w-[390px] border-collapse"><thead><tr><th class="min-w-[115px]"></th>' + header + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+      container.innerHTML = '<div class="weekly-habit-scroll overflow-x-auto rounded-2xl border border-white/80 bg-white/50 p-0.5"><table class="w-full min-w-[390px] border-collapse"><thead><tr><th class="min-w-[115px]"></th>' + header + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
     }
 
     function renderWeeklyPlanner() {
