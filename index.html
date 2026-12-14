@@ -786,8 +786,7 @@
     #daily-weekly-view .weekly-day-card:hover{transform:none}
   }
 
-  #daily-weekly-view .weekly-intention-card,
-  #daily-weekly-view .weekly-habit-frame{
+  #daily-weekly-view .weekly-intention-card{
     display:flex;
     flex-direction:column;
     height:100%;
@@ -797,8 +796,16 @@
     border:1px solid rgba(255,255,255,.9);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 5px 16px rgba(195,158,179,.10);
   }
-  #daily-weekly-view .weekly-habit-frame{padding:0}
   #daily-weekly-view #weekly-intention-list{flex:1}
+  #daily-weekly-view .weekly-habit-panel{
+    min-width:0;
+    background:
+      radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.95),transparent 44%),
+      radial-gradient(ellipse at 92% 10%,rgba(233,221,247,.45),transparent 40%),
+      linear-gradient(135deg,#fff3f7 0%,#fff8eb 48%,#f5efff 100%) !important;
+    border-color:#f0dce8 !important;
+    box-shadow:0 12px 32px rgba(184,145,174,.13),inset 0 1px 0 rgba(255,255,255,.95);
+  }
 
   #daily-weekly-view #weekly-habit-tracker{display:flex;flex:1;width:100%;height:100%;min-height:0}
   #daily-weekly-view #weekly-habit-tracker>.weekly-habit-scroll,
@@ -807,11 +814,9 @@
     display:flex;
     height:100%;
     align-items:stretch;
-    background:
-      radial-gradient(ellipse at 10% 0%,rgba(255,255,255,.9),transparent 48%),
-      linear-gradient(125deg,#ffe6ef 0%,#fff1d8 58%,#f0e8ff 100%) !important;
-    border-color:rgba(255,255,255,.9) !important;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 15px rgba(188,158,177,.08);
+    background:rgba(255,255,255,.27) !important;
+    border-color:rgba(255,255,255,.65) !important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.75);
     scrollbar-width:thin;
   }
   #daily-weekly-view .weekly-habit-scroll table{height:100%}
@@ -1040,10 +1045,6 @@
               <button type="button" onclick="changeWeeklyViewWeek(1)" aria-label="Next week" class="w-9 h-9 rounded-full bg-white/80">›</button>
             </div>
           </div>
-          <div class="weekly-habit-header order-3 lg:order-2 flex flex-wrap items-end justify-between gap-3">
-            <div><p class="text-[10px] font-bold uppercase tracking-wider text-emerald-800/60">Small steps, gently repeated</p><h3 class="mt-1 text-lg font-extrabold text-stone-800">🌱 Habit Tracker</h3><p id="weekly-habit-range" class="mt-1 text-[11px] text-stone-500"></p></div>
-            <button type="button" onclick="openWeeklyHabitManager()" class="rounded-full border border-white/90 bg-white/75 px-3 py-1.5 text-[10px] font-bold text-emerald-800 shadow-sm hover:bg-white">Manage habits in Today ↗</button>
-          </div>
           <div class="weekly-intention-card order-2 lg:order-3 h-full rounded-2xl bg-[#EBD4CB] p-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <label class="text-[10px] font-bold uppercase tracking-wider text-[#986A65]">A loose north star</label>
@@ -1052,7 +1053,13 @@
             <p class="mt-1 text-[10px] text-stone-600">เขียนแยกเป็นข้อ ๆ ได้ แต่ละบรรทัดคือหนึ่งข้อ</p>
             <div id="weekly-intention-list" class="mt-2 space-y-2"></div>
           </div>
-          <div id="weekly-habit-tracker" class="weekly-habit-frame order-4 lg:order-4 min-h-0"></div>
+          <section class="weekly-habit-panel order-3 lg:order-2 lg:row-span-2 flex min-h-0 flex-col rounded-3xl border border-stone-200/80 p-5">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <div><p class="text-[10px] font-bold uppercase tracking-wider text-emerald-800/60">Small steps, gently repeated</p><h3 class="mt-1 text-lg font-extrabold text-stone-800">🌱 Habit Tracker</h3><p id="weekly-habit-range" class="mt-1 text-[11px] text-stone-500"></p></div>
+              <button type="button" onclick="openWeeklyHabitManager()" class="rounded-full border border-white/90 bg-white/75 px-3 py-1.5 text-[10px] font-bold text-emerald-800 shadow-sm hover:bg-white">Manage habits in Today ↗</button>
+            </div>
+            <div id="weekly-habit-tracker" class="mt-4 min-h-0 flex-1"></div>
+          </section>
         </div>
       </section>
 <section class="weekly-overview-card rounded-3xl border border-stone-200/80 bg-white p-4 shadow-soft">
