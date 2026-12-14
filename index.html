@@ -695,6 +695,98 @@
   }
 </style>
 
+
+<style id="weekly-planner-pastel-light">
+  /* Weekly Planner only: weekday pastels with a soft light sheen. */
+  #daily-weekly-view .weekly-hero{
+    background:
+      radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.95),transparent 42%),
+      radial-gradient(ellipse at 92% 12%,rgba(233,221,247,.58),transparent 36%),
+      linear-gradient(135deg,#fff3f7 0%,#fff8eb 48%,#f5efff 100%) !important;
+    border-color:#f0dce8 !important;
+    box-shadow:0 12px 32px rgba(184,145,174,.13),inset 0 1px 0 rgba(255,255,255,.95) !important;
+  }
+  #daily-weekly-view .weekly-intention-card{
+    background:
+      radial-gradient(ellipse at 8% 0%,rgba(255,255,255,.82),transparent 48%),
+      linear-gradient(125deg,#ffe6ef,#fff1d8 58%,#f0e8ff) !important;
+    border:1px solid rgba(255,255,255,.9);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 5px 16px rgba(195,158,179,.10);
+  }
+  #daily-weekly-view .weekly-overview-card{
+    background:
+      radial-gradient(ellipse at 50% 0%,rgba(255,247,250,.82),transparent 56%),
+      linear-gradient(145deg,#fffdfb,#fff9f4) !important;
+    border-color:#eee4e8 !important;
+  }
+  #daily-weekly-view .weekly-focus-card{
+    background:
+      radial-gradient(ellipse at 10% 0%,rgba(255,255,255,.9),transparent 50%),
+      linear-gradient(135deg,#e9f7ee,#f4f0ff) !important;
+    border-color:#dcebe2 !important;
+    box-shadow:0 8px 22px rgba(151,186,164,.12),inset 0 1px 0 rgba(255,255,255,.95);
+  }
+  #daily-weekly-view .weekly-reflection-card{
+    background:
+      radial-gradient(ellipse at 90% 0%,rgba(255,255,255,.92),transparent 48%),
+      linear-gradient(135deg,#fff2e6,#fff0f5 55%,#f0ebff) !important;
+    border-color:#eee0e4 !important;
+    box-shadow:0 8px 22px rgba(190,153,168,.11),inset 0 1px 0 rgba(255,255,255,.95);
+  }
+  #daily-weekly-view .weekly-day-card{
+    position:relative;
+    overflow:hidden;
+    isolation:isolate;
+    border-width:1px !important;
+    box-shadow:0 6px 16px rgba(106,83,100,.08),inset 0 1px 0 rgba(255,255,255,.9);
+    transition:transform .18s ease,box-shadow .18s ease;
+  }
+  #daily-weekly-view .weekly-day-card:hover{
+    transform:translateY(-2px);
+    box-shadow:0 10px 22px rgba(106,83,100,.13),inset 0 1px 0 rgba(255,255,255,.95);
+  }
+  #daily-weekly-view .weekly-day-0{
+    background:radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.9),transparent 48%),linear-gradient(145deg,#fff0b8,#fff9df 70%,#fff4d0) !important;
+    border-color:#eedb9a !important;
+  }
+  #daily-weekly-view .weekly-day-1{
+    background:radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.9),transparent 48%),linear-gradient(145deg,#f8dce9,#fff0f5 70%,#fce5ef) !important;
+    border-color:#edc4d5 !important;
+  }
+  #daily-weekly-view .weekly-day-2{
+    background:radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.9),transparent 48%),linear-gradient(145deg,#d8f0e1,#f0fbf4 70%,#e2f5e9) !important;
+    border-color:#b8dec5 !important;
+  }
+  #daily-weekly-view .weekly-day-3{
+    background:radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.9),transparent 48%),linear-gradient(145deg,#ffe0c6,#fff3e7 70%,#ffe9d7) !important;
+    border-color:#f0c9a9 !important;
+  }
+  #daily-weekly-view .weekly-day-4{
+    background:radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.92),transparent 48%),linear-gradient(145deg,#dceafd,#f0f6ff 70%,#e4efff) !important;
+    border-color:#c3d8f0 !important;
+  }
+  #daily-weekly-view .weekly-day-5{
+    background:radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.92),transparent 48%),linear-gradient(145deg,#e8ddfa,#f7f2ff 70%,#eee6fc) !important;
+    border-color:#d4c2ec !important;
+  }
+  #daily-weekly-view .weekly-day-6{
+    background:radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.92),transparent 48%),linear-gradient(145deg,#f8d9df,#fff0f2 70%,#fce5e8) !important;
+    border-color:#edbdc5 !important;
+  }
+  #daily-weekly-view .weekly-day-card.weekly-day-today{
+    box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 4px rgba(174,130,190,.55),0 10px 24px rgba(174,130,190,.19),inset 0 1px 0 rgba(255,255,255,.95);
+  }
+  #daily-weekly-view .weekly-day-card input:focus,
+  #daily-weekly-view .weekly-day-card select:focus{
+    border-color:#c7a9df;
+    box-shadow:0 0 0 3px rgba(199,169,223,.18);
+  }
+  @media (prefers-reduced-motion:reduce){
+    #daily-weekly-view .weekly-day-card{transition:none}
+    #daily-weekly-view .weekly-day-card:hover{transform:none}
+  }
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-sage-100 selection:text-sage-700">
 
@@ -884,7 +976,7 @@
 
 
     <section id="daily-weekly-view" class="hidden space-y-5">
-      <section class="rounded-3xl border border-stone-200/80 bg-[#F7EDE7] p-5 shadow-soft">
+      <section class="weekly-hero rounded-3xl border border-stone-200/80 bg-[#F7EDE7] p-5 shadow-soft">
         <div class="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-rose-900/50">A little plan for the week</p>
@@ -897,12 +989,12 @@
             <button type="button" onclick="changeWeeklyViewWeek(1)" class="w-9 h-9 rounded-full bg-white/80">›</button>
           </div>
         </div>
-        <div class="mt-5 rounded-2xl bg-[#EBD4CB] p-4">
+        <div class="weekly-intention-card mt-5 rounded-2xl bg-[#EBD4CB] p-4">
           <label for="weekly-intention-input" class="text-[10px] font-bold uppercase tracking-wider text-[#986A65]">A loose north star</label>
           <textarea id="weekly-intention-input" rows="2" oninput="updateWeeklyPlanField('intention',this.value)" placeholder="This week, I want to feel..." class="mt-2 w-full bg-transparent text-sm font-semibold text-[#68434D] placeholder:text-[#A77F78] focus:outline-none"></textarea>
         </div>
       </section>
-      <section class="rounded-3xl border border-stone-200/80 bg-white p-4 shadow-soft">
+      <section class="weekly-overview-card rounded-3xl border border-stone-200/80 bg-white p-4 shadow-soft">
         <div class="flex items-end justify-between mb-4">
           <div><p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Not a schedule</p><h3 class="text-xl font-extrabold text-stone-800">Seven days, held lightly.</h3></div>
           <span id="weekly-progress-label" class="text-[10px] font-bold text-stone-400"></span>
@@ -910,12 +1002,12 @@
         <div id="weekly-day-cards" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3"></div>
       </section>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <section class="rounded-3xl border border-stone-200/80 bg-[#F1DDD5] p-5">
+        <section class="weekly-focus-card rounded-3xl border border-stone-200/80 bg-[#F1DDD5] p-5">
           <p class="text-[10px] font-bold uppercase tracking-wider text-[#986A65]">A softer kind of to-do</p>
           <h3 class="mt-1 text-lg font-extrabold text-[#68434D]">Weekly focus</h3>
           <textarea id="weekly-focus-input" rows="6" oninput="updateWeeklyPlanField('focus',this.value)" placeholder="What would make this week meaningful?" class="mt-3 w-full rounded-2xl bg-white/60 p-3 text-sm focus:outline-none"></textarea>
         </section>
-        <section class="rounded-3xl border border-stone-200/80 bg-[#FCF7F1] p-5">
+        <section class="weekly-reflection-card rounded-3xl border border-stone-200/80 bg-[#FCF7F1] p-5">
           <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Before a new week begins</p>
           <h3 class="mt-1 text-lg font-extrabold text-stone-800">A gentle reflection</h3>
           <textarea id="weekly-reflection-input" rows="6" oninput="updateWeeklyPlanField('reflection',this.value)" placeholder="This week, I’m glad I..." class="mt-3 w-full rounded-2xl border border-stone-200 bg-white p-3 text-sm focus:outline-none"></textarea>
@@ -7084,7 +7176,6 @@
       document.getElementById('weekly-reflection-input').value = plan.reflection || '';
 
       const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-      const colors = ['#F3D8C8', '#EAD1D5', '#E6DCCB', '#DCE9DC', '#E7DDF0', '#F2E4C8', '#E9D8CE'];
       let total = 0;
       let done = 0;
 
@@ -7109,7 +7200,7 @@
         }).join('') : '<p class="py-3 text-center text-[10px] italic text-stone-400">A little room to breathe.</p>';
 
         const isToday = dateKey === getTodayISO();
-        return '<article class="rounded-2xl border border-white/80 p-3.5 ' + (isToday ? 'ring-2 ring-rose-300' : '') + '" style="background:' + colors[index] + '">' +
+        return '<article class="weekly-day-card weekly-day-' + index + (isToday ? ' weekly-day-today' : '') + ' rounded-2xl border p-3.5">' +
           '<button type="button" onclick="openWeeklyDay(\'' + dateKey + '\')" class="w-full flex items-center justify-between gap-2 text-left">' +
           '<span><span class="block text-[9px] font-bold uppercase tracking-wider text-stone-500">' + name.slice(0, 3) + ' · ' + fmt.format(date) +
           '</span><span class="block mt-0.5 text-lg font-extrabold text-[#68434D]">' + name + '</span></span>' +
