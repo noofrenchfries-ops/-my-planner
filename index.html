@@ -1032,8 +1032,8 @@
 
     <section id="daily-weekly-view" class="hidden space-y-5">
       <section class="weekly-hero rounded-3xl border border-stone-200/80 bg-[#F7EDE7] p-5 shadow-soft">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
-          <div class="weekly-title-header order-1 lg:order-1 flex flex-wrap items-end justify-between gap-3">
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-rose-900/50">A little plan for the week</p>
               <h2 class="mt-1 text-3xl font-extrabold text-[#68434D]">This week, at your pace.</h2>
@@ -1045,21 +1045,23 @@
               <button type="button" onclick="changeWeeklyViewWeek(1)" aria-label="Next week" class="w-9 h-9 rounded-full bg-white/80">›</button>
             </div>
           </div>
-          <div class="weekly-intention-card order-2 lg:order-3 h-full rounded-2xl bg-[#EBD4CB] p-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <label class="text-[10px] font-bold uppercase tracking-wider text-[#986A65]">A loose north star</label>
-              <button type="button" onclick="addWeeklyIntentionItem()" class="rounded-full border border-white/80 bg-white/65 px-2.5 py-1 text-[10px] font-bold text-[#80618B] hover:bg-white">＋ Add a point</button>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+            <div class="weekly-intention-card h-full rounded-3xl border border-white/80 bg-[#EBD4CB] p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="text-[10px] font-bold uppercase tracking-wider text-[#986A65]">A loose north star</label>
+                <button type="button" onclick="addWeeklyIntentionItem()" class="rounded-full border border-white/80 bg-white/65 px-2.5 py-1 text-[10px] font-bold text-[#80618B] hover:bg-white">＋ Add a point</button>
+              </div>
+              <p class="mt-1 text-[10px] text-stone-600">เขียนแยกเป็นข้อ ๆ ได้ แต่ละบรรทัดคือหนึ่งข้อ</p>
+              <div id="weekly-intention-list" class="mt-2 space-y-2"></div>
             </div>
-            <p class="mt-1 text-[10px] text-stone-600">เขียนแยกเป็นข้อ ๆ ได้ แต่ละบรรทัดคือหนึ่งข้อ</p>
-            <div id="weekly-intention-list" class="mt-2 space-y-2"></div>
+            <section class="weekly-habit-panel flex min-h-0 h-full flex-col rounded-3xl border border-stone-200/80 p-5">
+              <div class="flex flex-wrap items-end justify-between gap-3">
+                <div><p class="text-[10px] font-bold uppercase tracking-wider text-emerald-800/60">Small steps, gently repeated</p><h3 class="mt-1 text-lg font-extrabold text-stone-800">🌱 Habit Tracker</h3><p id="weekly-habit-range" class="mt-1 text-[11px] text-stone-500"></p></div>
+                <button type="button" onclick="openWeeklyHabitManager()" class="rounded-full border border-white/90 bg-white/75 px-3 py-1.5 text-[10px] font-bold text-emerald-800 shadow-sm hover:bg-white">Manage habits in Today ↗</button>
+              </div>
+              <div id="weekly-habit-tracker" class="mt-4 min-h-0 flex-1"></div>
+            </section>
           </div>
-          <section class="weekly-habit-panel order-3 lg:order-2 lg:row-span-2 flex min-h-0 flex-col rounded-3xl border border-stone-200/80 p-5">
-            <div class="flex flex-wrap items-end justify-between gap-3">
-              <div><p class="text-[10px] font-bold uppercase tracking-wider text-emerald-800/60">Small steps, gently repeated</p><h3 class="mt-1 text-lg font-extrabold text-stone-800">🌱 Habit Tracker</h3><p id="weekly-habit-range" class="mt-1 text-[11px] text-stone-500"></p></div>
-              <button type="button" onclick="openWeeklyHabitManager()" class="rounded-full border border-white/90 bg-white/75 px-3 py-1.5 text-[10px] font-bold text-emerald-800 shadow-sm hover:bg-white">Manage habits in Today ↗</button>
-            </div>
-            <div id="weekly-habit-tracker" class="mt-4 min-h-0 flex-1"></div>
-          </section>
         </div>
       </section>
 <section class="weekly-overview-card rounded-3xl border border-stone-200/80 bg-white p-4 shadow-soft">
