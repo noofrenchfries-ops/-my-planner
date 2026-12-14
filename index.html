@@ -787,11 +787,37 @@
   }
 
   #daily-weekly-view .weekly-habits-card{
-    background:radial-gradient(ellipse at 10% 0%,rgba(255,255,255,.96),transparent 52%),linear-gradient(135deg,#e5f7eb 0%,#f0f8e9 48%,#eff5ff 100%) !important;
-    border-color:#d8ebde !important;
-    box-shadow:0 9px 24px rgba(139,181,151,.13),inset 0 1px 0 rgba(255,255,255,.95);
+    display:flex;
+    flex-direction:column;
+    min-height:100%;
+    background:
+      radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.95),transparent 44%),
+      radial-gradient(ellipse at 92% 10%,rgba(233,221,247,.45),transparent 40%),
+      linear-gradient(135deg,#fff3f7 0%,#fff8eb 48%,#f5efff 100%) !important;
+    border-color:#f0dce8 !important;
+    box-shadow:0 12px 32px rgba(184,145,174,.13),inset 0 1px 0 rgba(255,255,255,.95);
   }
-  #daily-weekly-view .weekly-habit-scroll{scrollbar-width:thin}
+  #daily-weekly-view #weekly-habit-tracker{display:flex;flex:1;min-height:0}
+  #daily-weekly-view #weekly-habit-tracker>.weekly-habit-scroll,
+  #daily-weekly-view #weekly-habit-tracker>.weekly-habit-empty{flex:1;min-height:0}
+  #daily-weekly-view .weekly-habit-scroll{
+    display:flex;
+    align-items:stretch;
+    background:
+      radial-gradient(ellipse at 10% 0%,rgba(255,255,255,.9),transparent 48%),
+      linear-gradient(125deg,#ffe6ef 0%,#fff1d8 58%,#f0e8ff 100%) !important;
+    border-color:rgba(255,255,255,.9) !important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 15px rgba(188,158,177,.08);
+    scrollbar-width:thin;
+  }
+  #daily-weekly-view .weekly-habit-scroll table{height:100%}
+  #daily-weekly-view .weekly-habit-empty{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:
+      radial-gradient(ellipse at 10% 0%,rgba(255,255,255,.9),transparent 48%),
+      linear-gradient(125deg,#ffe6ef 0%,#fff1d8 58%,#f0e8ff 100%) !important;
+    border-color:rgba(255,255,255,.9) !important;
+  }
   #daily-weekly-view .weekly-habit-check{border-color:#cfe4d5;background:rgba(255,255,255,.78);color:transparent}
   #daily-weekly-view .weekly-habit-check:hover{border-color:#8fc9a0;box-shadow:0 0 0 3px rgba(143,201,160,.18)}
   #daily-weekly-view .weekly-habit-check.is-complete{border-color:#83c99a;background:linear-gradient(145deg,#a9dfb7,#78c792);color:#fff;box-shadow:0 3px 9px rgba(93,169,115,.25),inset 0 1px 0 rgba(255,255,255,.6)}
@@ -7283,7 +7309,7 @@
       document.getElementById('weekly-habit-range').textContent = rangeFormat.format(weekStart) + ' – ' + rangeFormat.format(end);
 
       if (!Array.isArray(store.habits) || store.habits.length === 0) {
-        container.innerHTML = '<div class="rounded-2xl border border-dashed border-emerald-200 bg-white/65 px-4 py-8 text-center"><p class="text-sm font-semibold text-stone-600">No habits yet 🌱</p><p class="mt-1 text-xs text-stone-400">Add a habit in Today, then track it here each week.</p></div>';
+        container.innerHTML = '<div class="weekly-habit-empty rounded-2xl border border-dashed border-emerald-200 bg-white/65 px-4 py-8 text-center"><p class="text-sm font-semibold text-stone-600">No habits yet 🌱</p><p class="mt-1 text-xs text-stone-400">Add a habit in Today, then track it here each week.</p></div>';
         return;
       }
 
