@@ -785,6 +785,16 @@
     #daily-weekly-view .weekly-day-card{transition:none}
     #daily-weekly-view .weekly-day-card:hover{transform:none}
   }
+
+  #daily-weekly-view .weekly-habits-card{
+    background:radial-gradient(ellipse at 10% 0%,rgba(255,255,255,.96),transparent 52%),linear-gradient(135deg,#e5f7eb 0%,#f0f8e9 48%,#eff5ff 100%) !important;
+    border-color:#d8ebde !important;
+    box-shadow:0 9px 24px rgba(139,181,151,.13),inset 0 1px 0 rgba(255,255,255,.95);
+  }
+  #daily-weekly-view .weekly-habit-scroll{scrollbar-width:thin}
+  #daily-weekly-view .weekly-habit-check{border-color:#cfe4d5;background:rgba(255,255,255,.78);color:transparent}
+  #daily-weekly-view .weekly-habit-check:hover{border-color:#8fc9a0;box-shadow:0 0 0 3px rgba(143,201,160,.18)}
+  #daily-weekly-view .weekly-habit-check.is-complete{border-color:#83c99a;background:linear-gradient(145deg,#a9dfb7,#78c792);color:#fff;box-shadow:0 3px 9px rgba(93,169,115,.25),inset 0 1px 0 rgba(255,255,255,.6)}
 </style>
 
 </head>
@@ -1002,10 +1012,12 @@
         <div id="weekly-day-cards" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3"></div>
       </section>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <section class="weekly-focus-card rounded-3xl border border-stone-200/80 bg-[#F1DDD5] p-5">
-          <p class="text-[10px] font-bold uppercase tracking-wider text-[#986A65]">A softer kind of to-do</p>
-          <h3 class="mt-1 text-lg font-extrabold text-[#68434D]">Weekly focus</h3>
-          <textarea id="weekly-focus-input" rows="6" oninput="updateWeeklyPlanField('focus',this.value)" placeholder="What would make this week meaningful?" class="mt-3 w-full rounded-2xl bg-white/60 p-3 text-sm focus:outline-none"></textarea>
+        <section class="weekly-habits-card rounded-3xl border border-stone-200/80 p-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div><p class="text-[10px] font-bold uppercase tracking-wider text-emerald-800/60">Small steps, gently repeated</p><h3 class="mt-1 text-lg font-extrabold text-stone-800">🌱 Habit Tracker</h3><p id="weekly-habit-range" class="mt-1 text-[11px] text-stone-500"></p></div>
+            <button type="button" onclick="openWeeklyHabitManager()" class="rounded-full border border-white/90 bg-white/75 px-3 py-1.5 text-[10px] font-bold text-emerald-800 shadow-sm hover:bg-white">Manage habits in Today ↗</button>
+          </div>
+          <div id="weekly-habit-tracker" class="mt-4"></div>
         </section>
         <section class="weekly-reflection-card rounded-3xl border border-stone-200/80 bg-[#FCF7F1] p-5">
           <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Before a new week begins</p>
@@ -7162,6 +7174,49 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function openWeeklyHabitManager() {
+      switchDailySubTab('daily');
+      toggleAddHabitForm();
+      document.getElementById('inline-habit-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function toggleWeeklyHabitLog(habitId, dateIso) {
+      toggleHabitLog(habitId, dateIso);
+      renderWeeklyHabitTracker(getWeeklyStart(weeklyViewDate));
+    }
+
+    function renderWeeklyHabitTracker(weekStart = getWeeklyStart(weeklyViewDate)) {
+      const container = document.getElementById('weekly-habit-tracker');
+      if (!container) return;
+      const weekDates = Array.from({ length: 7 }, (_, index) => {
+        const date = new Date(weekStart);
+        date.setDate(weekStart.getDate() + index);
+        return { iso: formatISO(date), day: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][index], number: date.getDate() };
+      });
+      const end = new Date(weekStart);
+      end.setDate(end.getDate() + 6);
+      const rangeFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+      document.getElementById('weekly-habit-range').textContent = rangeFormat.format(weekStart) + ' – ' + rangeFormat.format(end);
+
+      if (!Array.isArray(store.habits) || store.habits.length === 0) {
+        container.innerHTML = '<div class="rounded-2xl border border-dashed border-emerald-200 bg-white/65 px-4 py-8 text-center"><p class="text-sm font-semibold text-stone-600">No habits yet 🌱</p><p class="mt-1 text-xs text-stone-400">Add a habit in Today, then track it here each week.</p></div>';
+        return;
+      }
+
+      const header = weekDates.map(date => '<th scope="col" class="px-1.5 py-2 text-center text-[9px] font-bold text-stone-500"><span class="block">' + date.day + '</span><span class="mt-0.5 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-white/75 text-stone-600">' + date.number + '</span></th>').join('');
+      const rows = store.habits.map(habit => {
+        const checkedCount = weekDates.filter(date => isHabitScheduled(habit, date.iso) && !!(habit.logs && habit.logs[date.iso])).length;
+        const scheduledCount = weekDates.filter(date => isHabitScheduled(habit, date.iso)).length;
+        const cells = weekDates.map(date => {
+          if (!isHabitScheduled(habit, date.iso)) return '<td class="px-1.5 py-2 text-center"><span class="text-xs text-stone-300" aria-hidden="true">—</span></td>';
+          const checked = !!(habit.logs && habit.logs[date.iso]);
+          return '<td class="px-1.5 py-2 text-center"><button type="button" onclick="toggleWeeklyHabitLog(\'' + escapeHtml(habit.id) + '\',\'' + date.iso + '\')" aria-label="' + (checked ? 'Unmark ' : 'Mark ') + escapeHtml(habit.name || 'habit') + ' for ' + date.iso + '" title="' + (checked ? 'Completed' : 'Mark complete') + '" class="weekly-habit-check inline-flex h-7 w-7 items-center justify-center rounded-full border text-xs font-bold transition-all ' + (checked ? 'is-complete' : '') + '">' + (checked ? '✓' : '') + '</button></td>';
+        }).join('');
+        return '<tr class="border-t border-white/70"><th scope="row" class="min-w-[115px] py-2.5 pr-2 text-left"><span class="block truncate text-xs font-bold text-stone-700">' + escapeHtml((habit.emoji || '✨') + ' ' + (habit.name || 'Habit')) + '</span><span class="text-[9px] font-semibold text-stone-400">' + checkedCount + '/' + scheduledCount + ' this week</span></th>' + cells + '</tr>';
+      }).join('');
+      container.innerHTML = '<div class="weekly-habit-scroll overflow-x-auto rounded-2xl border border-white/80 bg-white/50 p-2"><table class="w-full min-w-[390px] border-collapse"><thead><tr><th class="min-w-[115px]"></th>' + header + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+    }
+
     function renderWeeklyPlanner() {
       const start = getWeeklyStart(weeklyViewDate);
       const end = new Date(start);
@@ -7172,7 +7227,7 @@
       const key = formatISO(start);
       const plan = store.weeklyPlans?.[key] || { intention: '', focus: '', reflection: '' };
       document.getElementById('weekly-intention-input').value = plan.intention || '';
-      document.getElementById('weekly-focus-input').value = plan.focus || '';
+
       document.getElementById('weekly-reflection-input').value = plan.reflection || '';
 
       const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -7214,6 +7269,7 @@
       }).join('');
 
       document.getElementById('weekly-progress-label').textContent = done + '/' + total + ' plans completed';
+      renderWeeklyHabitTracker(start);
     }
 
     function renderMonthlyOverview() {
