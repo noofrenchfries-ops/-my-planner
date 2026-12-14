@@ -997,21 +997,36 @@
 
     <section id="daily-weekly-view" class="hidden space-y-5">
       <section class="weekly-hero rounded-3xl border border-stone-200/80 bg-[#F7EDE7] p-5 shadow-soft">
-        <div class="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-rose-900/50">A little plan for the week</p>
-            <h2 class="mt-1 text-3xl font-extrabold text-[#68434D]">This week, at your pace.</h2>
-            <p id="weekly-range-label" class="mt-2 text-xs text-stone-500"></p>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+          <div class="flex min-w-0 flex-col">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-rose-900/50">A little plan for the week</p>
+                <h2 class="mt-1 text-3xl font-extrabold text-[#68434D]">This week, at your pace.</h2>
+                <p id="weekly-range-label" class="mt-2 text-xs text-stone-500"></p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="changeWeeklyViewWeek(-1)" aria-label="Previous week" class="w-9 h-9 rounded-full bg-white/80">‹</button>
+                <button type="button" onclick="goToCurrentWeeklyViewWeek()" class="px-3 h-9 rounded-full bg-white/80 text-xs font-bold">This week</button>
+                <button type="button" onclick="changeWeeklyViewWeek(1)" aria-label="Next week" class="w-9 h-9 rounded-full bg-white/80">›</button>
+              </div>
+            </div>
+            <div class="weekly-intention-card mt-5 flex-1 rounded-2xl bg-[#EBD4CB] p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="text-[10px] font-bold uppercase tracking-wider text-[#986A65]">A loose north star</label>
+                <button type="button" onclick="addWeeklyIntentionItem()" class="rounded-full border border-white/80 bg-white/65 px-2.5 py-1 text-[10px] font-bold text-[#80618B] hover:bg-white">＋ Add a point</button>
+              </div>
+              <p class="mt-1 text-[10px] text-stone-600">เขียนแยกเป็นข้อ ๆ ได้ แต่ละบรรทัดคือหนึ่งข้อ</p>
+              <div id="weekly-intention-list" class="mt-2 space-y-2"></div>
+            </div>
           </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="changeWeeklyViewWeek(-1)" class="w-9 h-9 rounded-full bg-white/80">‹</button>
-            <button type="button" onclick="goToCurrentWeeklyViewWeek()" class="px-3 h-9 rounded-full bg-white/80 text-xs font-bold">This week</button>
-            <button type="button" onclick="changeWeeklyViewWeek(1)" class="w-9 h-9 rounded-full bg-white/80">›</button>
-          </div>
-        </div>
-        <div class="weekly-intention-card mt-5 rounded-2xl bg-[#EBD4CB] p-4">
-          <label for="weekly-intention-input" class="text-[10px] font-bold uppercase tracking-wider text-[#986A65]">A loose north star</label>
-          <textarea id="weekly-intention-input" rows="2" oninput="updateWeeklyPlanField('intention',this.value)" placeholder="This week, I want to feel..." class="mt-2 w-full bg-transparent text-sm font-semibold text-[#68434D] placeholder:text-[#A77F78] focus:outline-none"></textarea>
+          <section class="weekly-habits-card rounded-3xl border border-stone-200/80 p-5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div><p class="text-[10px] font-bold uppercase tracking-wider text-emerald-800/60">Small steps, gently repeated</p><h3 class="mt-1 text-lg font-extrabold text-stone-800">🌱 Habit Tracker</h3><p id="weekly-habit-range" class="mt-1 text-[11px] text-stone-500"></p></div>
+              <button type="button" onclick="openWeeklyHabitManager()" class="rounded-full border border-white/90 bg-white/75 px-3 py-1.5 text-[10px] font-bold text-emerald-800 shadow-sm hover:bg-white">Manage habits in Today ↗</button>
+            </div>
+            <div id="weekly-habit-tracker" class="mt-4"></div>
+          </section>
         </div>
       </section>
       <section class="weekly-overview-card rounded-3xl border border-stone-200/80 bg-white p-4 shadow-soft">
@@ -1021,13 +1036,7 @@
         </div>
         <div id="weekly-day-cards" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3"></div>
       </section>
-      <section class="weekly-habits-card rounded-3xl border border-stone-200/80 p-5">
-                <div class="flex flex-wrap items-start justify-between gap-3">
-                  <div><p class="text-[10px] font-bold uppercase tracking-wider text-emerald-800/60">Small steps, gently repeated</p><h3 class="mt-1 text-lg font-extrabold text-stone-800">🌱 Habit Tracker</h3><p id="weekly-habit-range" class="mt-1 text-[11px] text-stone-500"></p></div>
-                  <button type="button" onclick="openWeeklyHabitManager()" class="rounded-full border border-white/90 bg-white/75 px-3 py-1.5 text-[10px] font-bold text-emerald-800 shadow-sm hover:bg-white">Manage habits in Today ↗</button>
-                </div>
-                <div id="weekly-habit-tracker" class="mt-4"></div>
-              </section>
+
     </section>
 
     <!-- DAILY VIEW -->
@@ -7199,6 +7208,56 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function getWeeklyIntentionItems() {
+      const key = formatISO(getWeeklyStart(weeklyViewDate));
+      const value = store.weeklyPlans?.[key]?.intention || '';
+      return value ? String(value).split('\n') : [''];
+    }
+
+    function saveWeeklyIntentionItems(items) {
+      const key = formatISO(getWeeklyStart(weeklyViewDate));
+      ensureWeeklyPlan(key).intention = items.join('\n');
+      saveStore();
+    }
+
+    function renderWeeklyIntentionList(value) {
+      const container = document.getElementById('weekly-intention-list');
+      if (!container) return;
+      const items = value ? String(value).split('\n') : [''];
+      container.innerHTML = items.map((text, index) => `
+        <div class="flex items-center gap-2 rounded-xl border border-white/80 bg-white/55 px-2.5 py-1.5">
+          <span class="text-sm font-bold text-[#9A6F91]" aria-hidden="true">•</span>
+          <input type="text" maxlength="140" value="${escapeHtml(text)}" oninput="updateWeeklyIntentionItem(${index},this.value)" placeholder="สิ่งที่อยากให้ความสำคัญ..." aria-label="Weekly intention point ${index + 1}" class="weekly-intention-point min-w-0 flex-1 bg-transparent text-xs font-semibold text-[#68434D] placeholder:text-[#A77F78] focus:outline-none">
+          <button type="button" onclick="removeWeeklyIntentionItem(${index})" aria-label="Remove intention point ${index + 1}" class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-stone-400 hover:bg-white hover:text-rose-600">×</button>
+        </div>
+      `).join('');
+    }
+
+    function updateWeeklyIntentionItem(index, value) {
+      const items = getWeeklyIntentionItems();
+      if (index < 0 || index >= items.length) return;
+      items[index] = value;
+      saveWeeklyIntentionItems(items);
+    }
+
+    function addWeeklyIntentionItem() {
+      const items = getWeeklyIntentionItems();
+      items.push('');
+      saveWeeklyIntentionItems(items);
+      renderWeeklyIntentionList(items.join('\n'));
+      const input = document.querySelector('#weekly-intention-list input:last-of-type');
+      if (input) input.focus();
+    }
+
+    function removeWeeklyIntentionItem(index) {
+      const items = getWeeklyIntentionItems();
+      if (index < 0 || index >= items.length) return;
+      items.splice(index, 1);
+      if (!items.length) items.push('');
+      saveWeeklyIntentionItems(items);
+      renderWeeklyIntentionList(items.join('\n'));
+    }
+
     function openWeeklyHabitManager() {
       switchDailySubTab('daily');
       toggleAddHabitForm();
@@ -7251,7 +7310,7 @@
 
       const key = formatISO(start);
       const plan = store.weeklyPlans?.[key] || { intention: '', focus: '', reflection: '' };
-      document.getElementById('weekly-intention-input').value = plan.intention || '';
+      renderWeeklyIntentionList(plan.intention || '');
 
 
 
