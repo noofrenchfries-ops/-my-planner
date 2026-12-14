@@ -7092,7 +7092,7 @@
         const date = new Date(start);
         date.setDate(start.getDate() + index);
         const dateKey = formatISO(date);
-        const day = ensureDayRecord(dateKey);
+        const day = store.days && store.days[dateKey] ? store.days[dateKey] : { timeBlocks: [] };
         normalizeTimeBlocks(day);
         const blocks = day.timeBlocks || [];
         total += blocks.length;
@@ -7123,7 +7123,6 @@
       }).join('');
 
       document.getElementById('weekly-progress-label').textContent = done + '/' + total + ' plans completed';
-      saveStore();
     }
 
     function renderMonthlyOverview() {
