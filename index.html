@@ -853,6 +853,21 @@
   }
 </style>
 
+
+<style id="weekly-left-alignment-adjustment">
+  /* Weekly Planner only: align the day-card grid with the section's inner left content edge. */
+  #daily-weekly-view #weekly-day-cards{
+    margin-left:-7px !important;
+    width:calc(100% + 7px) !important;
+  }
+  @media (max-width:640px){
+    #daily-weekly-view #weekly-day-cards{
+      margin-left:0 !important;
+      width:100% !important;
+    }
+  }
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-sage-100 selection:text-sage-700">
 
