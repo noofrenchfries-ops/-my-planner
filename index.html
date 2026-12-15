@@ -842,6 +842,32 @@
   #daily-weekly-view .weekly-hero p.text-rose-900\/50{color:rgba(104,67,77,.72) !important}
 </style>
 
+
+<style id="weekly-inner-spacing-adjustment">
+  /* Weekly Planner only: give content a little more breathing room inside its frames. */
+  #daily-weekly-view .weekly-hero{padding:18px !important;}
+  #daily-weekly-view .weekly-habit-panel{padding:16px !important;}
+  @media (max-width:640px){
+    #daily-weekly-view .weekly-hero{padding:14px !important;}
+    #daily-weekly-view .weekly-habit-panel{padding:14px !important;}
+  }
+</style>
+
+
+<style id="weekly-left-alignment-adjustment">
+  /* Weekly Planner only: align the day-card grid with the section's inner left content edge. */
+  #daily-weekly-view #weekly-day-cards{
+    margin-left:-7px !important;
+    width:calc(100% + 7px) !important;
+  }
+  @media (max-width:640px){
+    #daily-weekly-view #weekly-day-cards{
+      margin-left:0 !important;
+      width:100% !important;
+    }
+  }
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-sage-100 selection:text-sage-700">
 
