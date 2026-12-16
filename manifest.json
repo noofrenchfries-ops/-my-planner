@@ -8,8 +8,8 @@
   "theme_color": "#F8DDE7",
   "icons": [
     {
-      "src": "./my-planner-icon.jpg",
-      "sizes": "180x180",
+      "src": "./my-planner-icon-final.jpg",
+      "sizes": "256x256",
       "type": "image/jpeg",
       "purpose": "any"
     }
