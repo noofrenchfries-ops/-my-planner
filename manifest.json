@@ -8,10 +8,10 @@
   "theme_color": "#F8DDE7",
   "icons": [
     {
-      "src": "./my-planner-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "./my-planner-icon.jpg",
+      "sizes": "180x180",
+      "type": "image/jpeg",
+      "purpose": "any"
     }
   ]
 }
