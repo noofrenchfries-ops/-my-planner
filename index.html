@@ -993,7 +993,7 @@
       <div class="flex items-end justify-between gap-3 px-1"><div><p class="text-[10px] font-bold uppercase tracking-wider text-[#B58A9F]">01 · Reflect on your year</p><h2 class="mt-1 text-xl font-extrabold text-[#755E72]">🪞 Look Back</h2><p class="mt-1 text-xs text-[#A58AA0]">มองย้อนกลับไปด้วยความเข้าใจ ไม่ใช่เพื่อตัดสินตัวเอง</p></div><span id="reflection-progress-label" class="shrink-0 text-[10px] font-bold text-[#A58AA0]">0 / 8 completed</span></div>
       <div class="h-2 rounded-full bg-white overflow-hidden"><div id="reflection-progress" class="h-full rounded-full bg-gradient-to-r from-[#E8BFD0] to-[#C9B5DF]" style="width:0%"></div></div>
       <div id="reflection-card-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
-      <section id="reflection-editor" class="hidden rounded-3xl border border-[#EADCE7] bg-white p-5 sm:p-7 shadow-soft"><div class="flex items-center justify-between gap-3 mb-4"><div><p class="text-[10px] uppercase tracking-wider font-bold text-[#B58A9F]">Your reflection</p><h3 id="reflection-editor-title" class="mt-1 text-lg font-extrabold text-[#755E72]"></h3></div><button type="button" onclick="reflectionCloseEditor()" class="rounded-xl border border-[#EADCE7] px-3 py-2 text-xs font-bold text-[#927D8D]">Close ×</button></div><p id="reflection-editor-question" class="mb-3 rounded-2xl bg-[#FFF7FA] p-4 text-sm leading-relaxed text-[#856D80]"></p><textarea id="reflection-answer" rows="7" maxlength="10000" oninput="reflectionSaveAnswer()" placeholder="เขียนทบทวนเรื่องราวของคุณได้อย่างอิสระ..." class="w-full rounded-2xl border border-[#EADCE7] bg-[#FFFCFD] p-4 text-sm leading-relaxed text-[#715B6D] placeholder:text-[#C1B1BE] outline-none focus:border-[#D7B5CC] focus:ring-4 focus:ring-[#F8EAF1]"></textarea><p id="reflection-save-status" class="mt-2 text-right text-[10px] text-[#A58AA0]">บันทึกอัตโนมัติในอุปกรณ์นี้</p></section>
+
     </section>
     <section id="annual-reset-myself" class="scroll-mt-5 rounded-3xl border border-[#EADCE7] bg-white/85 p-5 sm:p-7 shadow-soft space-y-4">
       <div><p class="text-[10px] font-bold uppercase tracking-wider text-[#B58A9F]">02 · Make space for change</p><h2 class="mt-1 text-xl font-extrabold text-[#755E72]">🌱 Reset Myself</h2><p class="mt-1 text-xs text-[#A58AA0]">เลือกสิ่งที่อยากพาไปต่อ และสิ่งที่พร้อมวางลง</p></div>
@@ -3629,42 +3629,76 @@
       select.value=y+1;annualResetLoadFields();reflectionRender();
       document.getElementById('vision-board-heading').textContent='✨ My '+annualResetYear()+' Vision Board';
     }
+    function reflectionNormalizeData(data){
+      const normalized={};
+      REFLECTION_TOPICS.forEach(t=>{
+        const value=data[t.id];
+        if(Array.isArray(value))normalized[t.id]=value.map(v=>String(v??''));
+        else if(typeof value==='string'&&value.trim())normalized[t.id]=[value];
+        else normalized[t.id]=[];
+      });
+      return normalized;
+    }
+    function reflectionEscapeHtml(value){
+      return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function reflectionPersistData(data){
+      try{localStorage.setItem(reflectionStorageKey(),JSON.stringify(data));return true;}
+      catch(e){showToast('Unable to save reflection. Device storage may be full.');return false;}
+    }
+    function reflectionUpdateProgress(data){
+      const done=REFLECTION_TOPICS.filter(t=>(data[t.id]||[]).some(v=>String(v).trim())).length;
+      document.getElementById('reflection-progress-label').textContent=done+' / 8 completed';
+      document.getElementById('reflection-progress').style.width=(done/8*100)+'%';
+    }
     function reflectionRender(){
       if(!document.getElementById('annual-reset-year'))return;
-      const data=reflectionGetData();let done=0;
+      const raw=reflectionGetData(),data=reflectionNormalizeData(raw);
+      const changed=REFLECTION_TOPICS.some(t=>!Array.isArray(raw[t.id])&&(Array.isArray(data[t.id])?data[t.id].length>0:!!data[t.id]));
+      if(changed)reflectionPersistData(data);
       const grid=document.getElementById('reflection-card-grid');
-      grid.innerHTML=REFLECTION_TOPICS.map(t=>{const filled=!!(data[t.id]&&data[t.id].trim());if(filled)done++;return '<button type="button" onclick="reflectionOpenTopic(\''+t.id+'\')" class="min-h-[132px] rounded-2xl border border-[#EADCE7] bg-white p-4 text-left shadow-sm hover:-translate-y-0.5 hover:shadow-md hover:border-[#D9B9CF] transition"><span class="text-2xl">'+t.icon+'</span><span class="mt-3 block text-xs sm:text-sm font-extrabold text-[#755E72]">'+t.title+'</span><span class="mt-1 block text-[10px] text-[#A58AA0]">'+(filled?'✓ Written':'Tap to reflect')+'</span></button>';}).join('');
-      document.getElementById('reflection-progress-label').textContent=done+' / 8 completed';
-      document.getElementById('reflection-progress').style.width=(done/8*100)+'%';
-      if(reflectionActiveTopic)reflectionOpenTopic(reflectionActiveTopic);
+      grid.innerHTML=REFLECTION_TOPICS.map(t=>{
+        const items=data[t.id]||[];
+        const rows=items.map((value,index)=>'<div class="flex items-start gap-2 rounded-xl bg-[#FFFAFC] px-3 py-2.5"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D8AEC7]"></span><input type="text" data-reflection-topic="'+t.id+'" data-reflection-index="'+index+'" value="'+reflectionEscapeHtml(value)+'" maxlength="1000" placeholder="เขียนสิ่งที่อยากจดจำ..." class="min-w-0 flex-1 bg-transparent text-xs leading-relaxed text-[#806B7C] outline-none placeholder:text-[#C1B1BE] focus:ring-0"><button type="button" data-reflection-delete="'+t.id+'" data-reflection-index="'+index+'" aria-label="Delete item" class="shrink-0 rounded-lg px-2 text-sm text-[#B99CAD] hover:bg-[#F8EAF1] hover:text-[#8D637C]">×</button></div>').join('');
+        return '<article class="min-w-0 rounded-2xl border border-[#EADCE7] bg-white p-3 sm:p-4 shadow-sm"><div class="flex items-center gap-2"><span class="text-2xl">'+t.icon+'</span><h3 class="min-w-0 text-xs sm:text-sm font-extrabold text-[#755E72]">'+t.title+'</h3></div><div class="mt-3 space-y-2" data-reflection-list="'+t.id+'">'+rows+'</div><div class="mt-3 flex items-center justify-between gap-2"><button type="button" data-reflection-add="'+t.id+'" aria-label="Add reflection" class="flex h-8 w-8 items-center justify-center rounded-xl border border-[#EADCE7] bg-[#FFF8FB] text-lg font-medium text-[#A77D98] hover:bg-[#F8EAF1]">+</button><span class="text-[10px] text-[#A58AA0]" data-reflection-count="'+t.id+'">'+items.filter(v=>String(v).trim()).length+' items</span></div></article>';
+      }).join('');
+      grid.querySelectorAll('[data-reflection-add]').forEach(button=>button.addEventListener('click',()=>reflectionAddItem(button.dataset.reflectionAdd)));
+      grid.querySelectorAll('[data-reflection-delete]').forEach(button=>button.addEventListener('click',()=>reflectionDeleteItem(button.dataset.reflectionDelete,Number(button.dataset.reflectionIndex))));
+      grid.querySelectorAll('[data-reflection-topic][data-reflection-index]').forEach(input=>input.addEventListener('input',()=>reflectionUpdateItem(input.dataset.reflectionTopic,Number(input.dataset.reflectionIndex),input.value)));
+      reflectionUpdateProgress(data);
     }
-    function reflectionOpenTopic(id){
-      const topic=REFLECTION_TOPICS.find(t=>t.id===id);if(!topic)return;
-      reflectionActiveTopic=id;const data=reflectionGetData();
-      document.getElementById('reflection-editor-title').textContent=topic.icon+' '+topic.title;
-      document.getElementById('reflection-editor-question').textContent=topic.question;
-      document.getElementById('reflection-answer').value=data[id]||'';
-      document.getElementById('reflection-editor').classList.remove('hidden');
-      document.getElementById('reflection-editor').scrollIntoView({behavior:'smooth',block:'start'});
-      document.getElementById('reflection-answer').focus({preventScroll:true});
+    function reflectionAddItem(topicId){
+      const data=reflectionNormalizeData(reflectionGetData());
+      if(!data[topicId])return;
+      data[topicId].push('');
+      if(!reflectionPersistData(data))return;
+      reflectionRender();
+      const inputs=document.querySelectorAll('#reflection-card-grid input[data-reflection-topic="'+topicId+'"]');
+      if(inputs.length)inputs[inputs.length-1].focus();
     }
-    function reflectionSaveAnswer(){
-      if(!reflectionActiveTopic)return;
-      const data=reflectionGetData();data[reflectionActiveTopic]=document.getElementById('reflection-answer').value;
-      try{localStorage.setItem(reflectionStorageKey(),JSON.stringify(data));document.getElementById('reflection-save-status').textContent='✓ Saved on this device';}
-      catch(e){document.getElementById('reflection-save-status').textContent='Unable to save — device storage is full';}
-      const topic=REFLECTION_TOPICS.find(t=>t.id===reflectionActiveTopic);
-      const card=[...document.querySelectorAll('#reflection-card-grid button')].find(b=>b.textContent.includes(topic.title));
-      if(card)card.querySelector('span:last-child').textContent=data[reflectionActiveTopic].trim()?'✓ Written':'Tap to reflect';
-      const done=REFLECTION_TOPICS.filter(t=>(data[t.id]||'').trim()).length;
-      document.getElementById('reflection-progress-label').textContent=done+' / 8 completed';
-      document.getElementById('reflection-progress').style.width=(done/8*100)+'%';
+    function reflectionUpdateItem(topicId,index,value){
+      const data=reflectionNormalizeData(reflectionGetData());
+      if(!data[topicId]||index<0||index>=data[topicId].length)return;
+      data[topicId][index]=value;
+      if(!reflectionPersistData(data))return;
+      const count=document.querySelector('[data-reflection-count="'+topicId+'"]');
+      if(count)count.textContent=data[topicId].filter(v=>String(v).trim()).length+' items';
+      reflectionUpdateProgress(data);
     }
-    function reflectionCloseEditor(){reflectionActiveTopic=null;document.getElementById('reflection-editor').classList.add('hidden');}
+    function reflectionDeleteItem(topicId,index){
+      const data=reflectionNormalizeData(reflectionGetData());
+      if(!data[topicId]||index<0||index>=data[topicId].length)return;
+      data[topicId].splice(index,1);
+      if(!reflectionPersistData(data))return;
+      reflectionRender();
+    }
+    function reflectionOpenTopic(id){reflectionAddItem(id);}
+    function reflectionSaveAnswer(){}
+    function reflectionCloseEditor(){}
     function reflectionShowSummary(){
       const data=reflectionGetData(),reset=annualResetGetData(),box=document.getElementById('reflection-summary');
       const escapeText=v=>(v||'ยังไม่มีบันทึก').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-      const review=REFLECTION_TOPICS.map(t=>'<article class="rounded-2xl bg-[#FFFAFC] p-4"><h3 class="text-sm font-bold text-[#755E72]">'+t.icon+' '+t.title+'</h3><p class="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-[#806B7C]">'+escapeText(data[t.id])+'</p></article>').join('');
+      const review=REFLECTION_TOPICS.map(t=>{const value=Array.isArray(data[t.id])?data[t.id].filter(v=>String(v).trim()).join('\\n• '):data[t.id];return '<article class="rounded-2xl bg-[#FFFAFC] p-4"><h3 class="text-sm font-bold text-[#755E72]">'+t.icon+' '+t.title+'</h3><p class="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-[#806B7C]">'+escapeText(value)+'</p></article>';}).join('');
       const resetCards=[['💗 สิ่งที่อยากเก็บไว้',reset.keep],['🍃 สิ่งที่อยากปล่อยวาง',reset.release],['🌷 สิ่งที่อยากเปลี่ยนแปลง',reset.change],['✨ ชีวิตแบบที่อยากสร้าง',reset.life]].map(x=>'<article class="rounded-2xl bg-[#F9F5FA] p-4"><h3 class="text-sm font-bold text-[#755E72]">'+x[0]+'</h3><p class="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-[#806B7C]">'+escapeText(x[1])+'</p></article>').join('');
       box.innerHTML='<h3 class="text-sm font-extrabold text-[#755E72]">🪞 Look Back</h3>'+review+'<h3 class="pt-2 text-sm font-extrabold text-[#755E72]">🌱 Reset Myself</h3>'+resetCards;
       box.classList.toggle('hidden');
