@@ -1215,7 +1215,7 @@
     </section>
 
     <!-- DAILY VIEW -->
-    <section id="daily-detail-view" class="space-y-5">
+    <section id="daily-detail-view" class="hidden space-y-5">
 
     <!-- Date Navigator Bar -->
     <div class="bg-white rounded-2xl border border-stone-200/80 shadow-card px-4 py-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
@@ -3462,6 +3462,7 @@
     function renderPlannerApp() {
       setFinanceEntryType('expense');
       renderDailyPlanner();
+      if (!document.getElementById('daily-monthly-view').classList.contains('hidden')) renderMonthlyOverview();
       renderContentStudio();
       renderFinanceTracker();
       renderWorkDashboard();
