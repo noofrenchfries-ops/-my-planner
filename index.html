@@ -174,6 +174,16 @@
     }
   }
 
+  .vision-board-canvas{min-height:680px;background-color:#FFFCFA;background-image:radial-gradient(#EADCE7 1px,transparent 1px);background-size:22px 22px;touch-action:pan-y}
+  .vision-item{position:absolute;touch-action:none;cursor:grab;user-select:none;max-width:90%;box-shadow:0 5px 18px rgba(151,119,145,.13);border:1px solid rgba(235,218,231,.9);border-radius:13px;overflow:hidden}
+  .vision-item:active{cursor:grabbing}
+  .vision-item img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+  .vision-item-note{min-width:150px;min-height:90px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;color:#715B6D;font-size:13px;line-height:1.6}
+  .vision-item-tools{position:absolute;top:4px;right:4px;display:flex;gap:3px;opacity:0;transition:opacity .15s}
+  .vision-item:hover .vision-item-tools,.vision-item.selected .vision-item-tools{opacity:1}
+  .vision-item-tools button{width:24px;height:24px;border-radius:8px;background:rgba(255,255,255,.94);color:#8E7189;font-size:12px}
+  @media(max-width:640px){.vision-board-canvas{min-height:620px}.vision-item-tools{opacity:1}.vision-item-note{font-size:12px}}
+
   /* Monthly calendar — balanced, airy, cute spacing */
   #monthly-calendar{
     gap:8px !important;
@@ -894,6 +904,7 @@
 
       <!-- Main Mode Navigation Tabs -->
       <nav class="flex items-center p-1 rounded-2xl bg-stone-200/70 border border-stone-200/80 order-3 lg:order-2 w-full lg:w-auto justify-center overflow-x-auto">
+        <button id="tab-btn-vision" onclick="switchMainTab('vision')" class="flex-1 lg:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-white text-sage-700 shadow-xs whitespace-nowrap"><span>✨ Vision Board</span></button>
         <button
           id="tab-btn-daily"
           onclick="switchMainTab('daily')"
@@ -954,6 +965,30 @@
       </div>
     </div>
   </header>
+
+  <!-- ========================================================= -->
+  <!-- VISION BOARD -->
+  <!-- ========================================================= -->
+  <main id="view-tab-vision" class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+    <section class="rounded-3xl border border-[#F0DCE7] bg-gradient-to-br from-[#FFF8F5] via-[#FFF9FC] to-[#F7F0FC] p-5 sm:p-7 shadow-soft">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div><p class="text-xs font-bold tracking-wider text-[#B58A9F] uppercase">Dream it · See it · Make it happen</p>
+          <h1 class="mt-1 text-2xl sm:text-3xl font-extrabold text-[#6E5368]">✨ My 2027 Vision Board</h1>
+          <p class="mt-2 text-xs sm:text-sm text-[#927D8D]">พื้นที่เล็ก ๆ สำหรับภาพ ความฝัน เป้าหมาย และแรงบันดาลใจของคุณ</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <label class="inline-flex items-center gap-2 rounded-xl bg-white border border-[#EEDDE8] px-4 py-2.5 text-xs font-bold text-[#896A83] cursor-pointer hover:bg-[#FFF4F8]">🖼️ Add Image<input id="vision-image-input" type="file" accept="image/*" multiple class="hidden" onchange="visionAddImages(event)"></label>
+          <button type="button" onclick="visionAddText()" class="rounded-xl bg-white border border-[#EEDDE8] px-4 py-2.5 text-xs font-bold text-[#896A83] hover:bg-[#FFF4F8]">＋ Add Note</button>
+          <button type="button" onclick="visionAddQuote()" class="rounded-xl bg-white border border-[#EEDDE8] px-4 py-2.5 text-xs font-bold text-[#896A83] hover:bg-[#FFF4F8]">♡ Add Quote</button>
+        </div>
+      </div>
+    </section>
+    <section class="rounded-3xl border border-[#EADCE7] bg-white/80 p-3 sm:p-5 shadow-soft">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1 pb-3"><div><h2 class="text-sm font-extrabold text-[#755E72]">My little universe 🌷</h2><p class="text-[10px] text-stone-400 mt-0.5">ลากวางเพื่อจัดตำแหน่ง · แตะรายการเพื่อแก้ไข · บันทึกอัตโนมัติในอุปกรณ์นี้</p></div><span id="vision-board-count" class="text-[10px] text-[#A58AA0]">0 items</span></div>
+      <div id="vision-board-canvas" class="vision-board-canvas relative overflow-hidden rounded-2xl border border-dashed border-[#E8D5E2]" aria-label="Vision board canvas"><div id="vision-board-empty" class="absolute inset-0 flex items-center justify-center p-6 text-center text-xs text-[#B49EAE] pointer-events-none">Your dreams deserve a space. Add your first image or note ✨</div></div>
+    </section>
+    <p class="text-[10px] text-stone-400 text-center">ข้อมูล Vision Board แยกจาก Planner / Finance / Work และยังไม่ซิงก์ขึ้น Cloud</p>
+  </main>
 
   <!-- ========================================================= -->
   <!-- TAB 1: DAILY PLANNER & HABIT TRACKER                      -->
@@ -3458,6 +3493,8 @@
 
 
     function switchMainTab(tab) {
+      const visionView = document.getElementById('view-tab-vision');
+      const btnVision = document.getElementById('tab-btn-vision');
       const dailyView = document.getElementById('view-tab-daily');
       const contentView = document.getElementById('view-tab-content');
       const financeView = document.getElementById('view-tab-finance');
@@ -3470,16 +3507,22 @@
       const activeClass = 'flex-1 lg:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-white text-sage-700 shadow-xs whitespace-nowrap';
       const inactiveClass = 'flex-1 lg:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer text-stone-600 hover:text-stone-900 whitespace-nowrap';
 
+      visionView.classList.add('hidden');
       dailyView.classList.add('hidden');
       contentView.classList.add('hidden');
       financeView.classList.add('hidden');
       workView.classList.add('hidden');
+      btnVision.className = inactiveClass;
       btnDaily.className = inactiveClass;
       btnContent.className = inactiveClass;
       btnFinance.className = inactiveClass;
       btnWork.className = inactiveClass;
 
-      if (tab === 'daily') {
+      if (tab === 'vision') {
+        visionView.classList.remove('hidden');
+        btnVision.className = activeClass;
+        renderVisionBoard();
+      } else if (tab === 'daily') {
         dailyView.classList.remove('hidden');
         btnDaily.className = activeClass;
         renderDailyPlanner();
@@ -3498,6 +3541,87 @@
       }
       lucide.createIcons();
     }
+
+    // =========================================================
+    // VISION BOARD — isolated local storage (does not touch Cloud store)
+    // =========================================================
+    const VISION_STORAGE_KEY = 'myPlannerVisionBoard_v1';
+    let visionItems = [];
+    let visionDrag = null;
+
+    function visionLoad(){
+      try { const saved = localStorage.getItem(VISION_STORAGE_KEY); visionItems = saved ? JSON.parse(saved) : []; }
+      catch(e){ visionItems = []; }
+      if(!Array.isArray(visionItems)) visionItems = [];
+    }
+    function visionSave(){ try { localStorage.setItem(VISION_STORAGE_KEY, JSON.stringify(visionItems)); } catch(e){ showToast('Storage is full. Try a smaller image.'); } }
+    function visionAddText(){
+      const text = prompt('Write a goal or reminder ✨');
+      if(!text || !text.trim()) return;
+      visionItems.push({id:'v-'+Date.now(),type:'note',text:text.trim(),x:30+Math.random()*100,y:35+Math.random()*100,w:190,h:120,rotation:(Math.random()*4-2),color:['#FFF1F5','#F5F0FF','#FFF7E5','#EFF8F1'][visionItems.length%4]});
+      visionSave(); renderVisionBoard();
+    }
+    function visionAddQuote(){
+      const text = prompt('Add a quote that inspires you ♡');
+      if(!text || !text.trim()) return;
+      visionItems.push({id:'v-'+Date.now(),type:'quote',text:'“'+text.trim()+'”',x:50+Math.random()*100,y:55+Math.random()*100,w:220,h:130,rotation:(Math.random()*3-1.5),color:'#FFF3F7'});
+      visionSave(); renderVisionBoard();
+    }
+    function visionAddImages(event){
+      const files = Array.from(event.target.files || []);
+      files.forEach(file=>{
+        if(!file.type.startsWith('image/')) return;
+        if(file.size > 4*1024*1024){ showToast('Please choose images under 4 MB each'); return; }
+        const reader = new FileReader();
+        reader.onload = e=>{
+          visionItems.push({id:'v-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),type:'image',src:e.target.result,x:25+Math.random()*100,y:25+Math.random()*100,w:190,h:190,rotation:(Math.random()*5-2.5)});
+          visionSave(); renderVisionBoard();
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value='';
+    }
+    function visionDelete(id){ visionItems=visionItems.filter(item=>item.id!==id); visionSave(); renderVisionBoard(); }
+    function visionRotate(id){ const item=visionItems.find(x=>x.id===id); if(!item)return; item.rotation=(Number(item.rotation)||0)+5; visionSave(); renderVisionBoard(); }
+    function visionEdit(id){
+      const item=visionItems.find(x=>x.id===id); if(!item || item.type==='image')return;
+      const text=prompt('Edit your note',item.text||''); if(text===null)return;
+      item.text=text; visionSave(); renderVisionBoard();
+    }
+    function renderVisionBoard(){
+      const canvas=document.getElementById('vision-board-canvas'); if(!canvas)return;
+      const empty=document.getElementById('vision-board-empty');
+      if(empty) empty.classList.toggle('hidden',visionItems.length>0);
+      document.getElementById('vision-board-count').textContent=visionItems.length+' items';
+      canvas.querySelectorAll('.vision-item').forEach(el=>el.remove());
+      visionItems.forEach(item=>{
+        const el=document.createElement('div'); el.className='vision-item'+(item.type==='note'||item.type==='quote'?' vision-item-note':'');
+        el.dataset.id=item.id; el.style.left=(item.x||0)+'px'; el.style.top=(item.y||0)+'px'; el.style.width=(item.w||190)+'px'; el.style.height=(item.h||150)+'px'; el.style.transform='rotate('+(item.rotation||0)+'deg)';
+        if(item.type==='image'){const img=document.createElement('img');img.src=item.src;img.alt='Vision board image';el.appendChild(img);}
+        else {el.style.background=item.color||'#FFF1F5';el.textContent=item.text||'';el.style.height='auto';el.style.minHeight=(item.h||100)+'px';}
+        const tools=document.createElement('div');tools.className='vision-item-tools';
+        tools.innerHTML='<button type="button" title="Rotate" aria-label="Rotate">↻</button><button type="button" title="Delete" aria-label="Delete">×</button>';
+        tools.children[0].onclick=e=>{e.stopPropagation();visionRotate(item.id);};
+        tools.children[1].onclick=e=>{e.stopPropagation();visionDelete(item.id);};
+        el.appendChild(tools);
+        if(item.type!=='image') el.addEventListener('dblclick',()=>visionEdit(item.id));
+        el.addEventListener('pointerdown',e=>{
+          if(e.target.closest('.vision-item-tools'))return;
+          visionDrag={id:item.id,startX:e.clientX,startY:e.clientY,origX:item.x||0,origY:item.y||0};
+          el.setPointerCapture(e.pointerId); el.classList.add('selected');
+        });
+        el.addEventListener('pointermove',e=>{
+          if(!visionDrag||visionDrag.id!==item.id)return;
+          const rect=canvas.getBoundingClientRect();
+          item.x=Math.max(0,Math.min(rect.width-el.offsetWidth,visionDrag.origX+e.clientX-visionDrag.startX));
+          item.y=Math.max(0,Math.min(rect.height-el.offsetHeight,visionDrag.origY+e.clientY-visionDrag.startY));
+          el.style.left=item.x+'px';el.style.top=item.y+'px';
+        });
+        el.addEventListener('pointerup',()=>{if(visionDrag&&visionDrag.id===item.id){visionDrag=null;visionSave();el.classList.remove('selected');}});
+        canvas.appendChild(el);
+      });
+    }
+    visionLoad();
 
     // =========================================================
     // 4. TAB 1: DAILY PLANNER RENDER & ACTIONS
