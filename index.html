@@ -331,16 +331,16 @@
   .daily-welcome-banner.is-night #daily-welcome-greeting{color:#FFF7E8}
   .daily-welcome-banner.is-night #daily-welcome-date{color:#E4DCEB}
   .daily-welcome-banner.is-night .welcome-eyebrow{color:#E8D8C7}
-  .daily-welcome-butterfly{position:absolute;z-index:2;right:29%;top:42%;font-size:clamp(20px,2.6vw,29px);filter:drop-shadow(0 2px 2px rgba(120,100,110,.12));animation:welcomeButterflyFloat 9s ease-in-out infinite!important;animation-play-state:running!important;will-change:transform}
-  .daily-welcome-butterfly-two{right:11%;top:25%;font-size:18px;animation-delay:-4s;animation-duration:12s}
-  .daily-welcome-sparkle{position:absolute;z-index:2;color:#FFF8D6;text-shadow:0 0 10px rgba(255,255,255,.9);animation:welcomeSparkle 4s ease-in-out infinite!important;animation-play-state:running!important;will-change:transform,opacity}
-  .daily-welcome-sparkle-one{right:24%;top:19%;font-size:20px}.daily-welcome-sparkle-two{right:8%;top:58%;font-size:14px;animation-delay:-1.5s}
+  .daily-welcome-banner.is-night .welcome-note{color:#D9D3E6}
+  /* Motion layers: scene = moving artwork (WebGL), life = petals, fireflies and butterflies (2D) */
+  .welcome-motion{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .welcome-motion-scene{z-index:0;opacity:0;transition:opacity .6s ease}
+  .welcome-motion-scene.is-ready{opacity:1}
+  .welcome-motion-life{z-index:2}
   .welcome-water-ripple{position:absolute;z-index:3;width:18px;height:18px;border:2px solid rgba(255,255,255,.88);border-radius:50%;transform:translate(-50%,-50%) scale(.25);pointer-events:none;animation:welcomeWaterRipple 1.35s ease-out forwards;box-shadow:0 0 8px rgba(210,239,255,.45)}
   .welcome-water-ripple:after{content:"";position:absolute;inset:7px;border:1px solid rgba(255,255,255,.65);border-radius:50%}
   @keyframes welcomeWaterRipple{0%{opacity:.9;transform:translate(-50%,-50%) scale(.25)}100%{opacity:0;transform:translate(-50%,-50%) scale(5.5)}}
-  @keyframes welcomeButterflyFloat{0%{transform:translate(0,5px) rotate(-5deg)}35%{transform:translate(-12px,-9px) rotate(5deg)}70%{transform:translate(-24px,2px) rotate(-3deg)}100%{transform:translate(0,5px) rotate(-5deg)}}
-  @keyframes welcomeSparkle{0%,100%{opacity:.35;transform:scale(.8) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(20deg)}}
-  @media(max-width:640px){.daily-welcome-banner{aspect-ratio:auto;min-height:270px;background-position:center center;background-size:cover}.daily-welcome-banner .relative.z-10{min-height:270px;padding:20px}.daily-welcome-banner:after{background:linear-gradient(90deg,rgba(255,248,239,.97),rgba(255,248,239,.88) 54%,rgba(255,248,239,.28) 100%)}.daily-welcome-banner.is-night:after{background:linear-gradient(90deg,rgba(12,24,48,.88),rgba(12,24,48,.72) 54%,rgba(12,24,48,.25) 100%)}.daily-welcome-butterfly{right:25%;top:44%;font-size:19px}.daily-welcome-butterfly-two{right:8%;top:20%;font-size:15px}}
+  @media(max-width:640px){.daily-welcome-banner{aspect-ratio:auto;min-height:270px;background-position:center center;background-size:cover}.daily-welcome-banner .relative.z-10{min-height:270px;padding:20px}.daily-welcome-banner:after{background:linear-gradient(90deg,rgba(255,248,239,.97),rgba(255,248,239,.88) 54%,rgba(255,248,239,.28) 100%)}.daily-welcome-banner.is-night:after{background:linear-gradient(90deg,rgba(12,24,48,.88),rgba(12,24,48,.72) 54%,rgba(12,24,48,.25) 100%)}}
   /* Keep gentle welcome-banner motion active across device motion preferences. */
 </style>
 
@@ -1041,17 +1041,15 @@
 
     <!-- Daily Welcome Banner -->
     <section class="daily-welcome-banner relative overflow-hidden rounded-[26px] border border-[#F1DCCF] shadow-soft">
+      <canvas class="welcome-motion welcome-motion-scene" aria-hidden="true"></canvas>
+      <canvas class="welcome-motion welcome-motion-life" aria-hidden="true"></canvas>
       <div class="relative z-10 flex min-h-[190px] sm:min-h-[220px] items-center px-5 py-6 sm:px-9 sm:py-8">
         <div class="max-w-xl">
-          <p class="mb-2 text-[10px] sm:text-xs font-bold uppercase tracking-[0.22em] text-[#987C70]">A little space for a better day</p>
+          <p class="welcome-eyebrow mb-2 text-[10px] sm:text-xs font-bold uppercase tracking-[0.22em] text-[#987C70]">A little space for a better day</p>
           <h1 id="daily-welcome-greeting" class="text-2xl sm:text-4xl font-bold leading-tight text-[#51443F]">Good morning!</h1>
           <p id="daily-welcome-date" class="mt-2 text-xs sm:text-sm font-medium text-[#806F67]"></p>
-          <p class="mt-3 max-w-sm text-[11px] sm:text-xs leading-relaxed text-[#8A776E]">Take a breath, find your focus, and make today your own. 🌷</p>
+          <p class="welcome-note mt-3 max-w-sm text-[11px] sm:text-xs leading-relaxed text-[#8A776E]">Take a breath, find your focus, and make today your own. 🌷</p>
         </div>
-        <span class="daily-welcome-butterfly" aria-hidden="true">🦋</span>
-        <span class="daily-welcome-butterfly daily-welcome-butterfly-two" aria-hidden="true">🦋</span>
-        <span class="daily-welcome-sparkle daily-welcome-sparkle-one" aria-hidden="true">✦</span>
-        <span class="daily-welcome-sparkle daily-welcome-sparkle-two" aria-hidden="true">✧</span>
       </div>
     </section>
 
@@ -7115,6 +7113,358 @@
       }).format(now);
     }
 
+    // ---- Welcome banner motion (visual only: no planner data is read or saved) ----
+    // All coordinates below are pixels of the 2172 x 724 banner artwork.
+    const WELCOME_ART = { width: 2172, height: 724 };
+    const WELCOME_LAKE = [[130,440],[330,428],[600,425],[950,424],[1125,434],[1250,452],[1390,480],[1435,497],[1330,522],[1260,534],[1150,550],[1000,578],[850,602],[650,612],[480,612],[330,592],[250,560],[180,520]];
+
+    // Matches CSS "background-size:cover; background-position:center".
+    function welcomeArtFit(width, height) {
+      const scale = Math.max(width / WELCOME_ART.width, height / WELCOME_ART.height);
+      return { scale, x: (width - WELCOME_ART.width * scale) / 2, y: (height - WELCOME_ART.height * scale) / 2 };
+    }
+
+    function welcomeBannerToArt(width, height, x, y) {
+      const fit = welcomeArtFit(width, height);
+      return { x: (x - fit.x) / fit.scale, y: (y - fit.y) / fit.scale };
+    }
+
+    function isWelcomeLakePoint(x, y) {
+      let inside = false;
+      for (let i = 0, j = WELCOME_LAKE.length - 1; i < WELCOME_LAKE.length; j = i++) {
+        const [xi, yi] = WELCOME_LAKE[i];
+        const [xj, yj] = WELCOME_LAKE[j];
+        if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+      }
+      return inside;
+    }
+
+    // Red = water, green = how far leaves and flowers may sway. Black stays still.
+    function createWelcomeMotionMask() {
+      const mask = document.createElement('canvas');
+      mask.width = 724;
+      mask.height = 242;
+      const ctx = mask.getContext('2d');
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, mask.width, mask.height);
+      ctx.scale(mask.width / WELCOME_ART.width, mask.height / WELCOME_ART.height);
+      ctx.globalCompositeOperation = 'lighten';
+      ctx.fillStyle = '#f00';
+      ctx.beginPath();
+      WELCOME_LAKE.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.fill();
+      // [x, y, radiusX, radiusY, strength]
+      [
+        [1050,20,140,95,1],[1240,45,150,100,1],[1430,50,130,95,1],[1590,50,150,100,1],[1730,85,105,85,.9],[1845,100,75,60,.6],
+        [1550,220,200,140,.8],
+        [85,495,140,120,.8],[225,625,140,120,.75],[222,500,65,110,1],[410,622,90,80,.7],[532,655,85,70,.7],[85,655,75,65,.7],[360,675,70,60,.6],
+        [1945,530,105,85,.8],[2110,490,95,150,1],[2065,640,130,110,.7],[1872,625,100,90,.7],[1770,650,70,95,.8]
+      ].forEach(([x, y, rx, ry, strength]) => {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(rx, ry);
+        const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+        [[0,1],[.35,.86],[.6,.5],[.82,.14],[1,0]].forEach(([stop, level]) => {
+          glow.addColorStop(stop, `rgb(0,${Math.round(255 * level * strength)},0)`);
+        });
+        ctx.fillStyle = glow;
+        ctx.fillRect(-1, -1, 2, 2);
+        ctx.restore();
+      });
+      return mask;
+    }
+
+    const WELCOME_VERTEX_SHADER = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+    const WELCOME_FRAGMENT_SHADER = `
+      precision highp float;
+      uniform sampler2D art, mask;
+      uniform vec2 offset;
+      uniform float height, scale, time, night;
+      uniform vec3 wings[4];
+      const vec2 ART = vec2(2172., 724.);
+      float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+      float noise(vec2 p){
+        vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+        return mix(mix(hash(i), hash(i + vec2(1,0)), f.x), mix(hash(i + vec2(0,1)), hash(i + vec2(1,1)), f.x), f.y);
+      }
+      float lamp(vec2 p, vec2 c, float r){ vec2 d = (p - c) / r; return exp(-dot(d, d)); }
+      void main(){
+        vec2 p = (vec2(gl_FragCoord.x, height - gl_FragCoord.y) - offset) / scale;
+        vec4 m = texture2D(mask, p / ART);
+        vec3 still = texture2D(art, p / ART).rgb;
+        // Flowers in front of the lake are not blue, so they do not wobble with the water.
+        float water = m.r * max(smoothstep(-.02, .1, still.b - still.r), smoothstep(.72, .9, min(still.r, still.g)));
+        vec2 q = p;
+        // Water: wider waves nearer to the viewer.
+        float depth = clamp((p.y - 420.) / 190., 0., 1.);
+        float swell = sin(p.y * mix(.55, .2, depth) - time * 1.7 + 2.5 * noise(vec2(p.x * .012, time * .25)));
+        q.x += water * swell * mix(2., 6.5, depth);
+        q.y += water * mix(.6, 2.4, depth) * sin(p.x * .022 + p.y * .11 + time * 1.3);
+        // Breeze: a slow gust travelling across leaves, blossom and flowers.
+        float gust = .6 + .4 * sin(time * .33 - p.x * .0012);
+        q.x += m.g * gust * (7.5 * sin(time * 1.15 - p.x * .006) + 3. * sin(time * 2.6 + p.x * .021 + p.y * .012));
+        q.y += m.g * gust * 3. * sin(time * 1.45 + p.x * .013);
+        // Butterflies painted in the artwork flap and hover in place.
+        for (int i = 0; i < 4; i++) {
+          vec2 d = p - wings[i].xy;
+          float near = 1. - smoothstep(wings[i].z * .62, wings[i].z, length(d));
+          float k = float(i);
+          float flap = .72 + .28 * sin(time * (5.2 + k * .6) + k * 2.);
+          q.x += near * d.x * (1. / flap - 1.);
+          q.y += near * 4. * sin(time * 1.4 + k * 1.7);
+        }
+        vec3 c = texture2D(art, clamp(q / ART, .001, .999)).rgb;
+        // Shimmer on the reflections and small glints on the surface.
+        float bright = smoothstep(.5, .85, dot(c, vec3(.3, .5, .2)));
+        float glitter = noise(vec2(p.x * .07, p.y * .42 - time * 1.5) + time * .35);
+        c += water * bright * (glitter - .45) * mix(.45, .75, night);
+        float beam = exp(-pow((p.x - 1015.) / 95., 2.)) + .5 * exp(-pow((p.x - 690.) / 45., 2.));
+        c += water * (.12 + beam) * smoothstep(.72, .92, glitter) * mix(vec3(1., .93, .75), vec3(.85, .92, 1.), night) * .55;
+        // Night: twinkling stars, moon halo, warm flickering lights.
+        float sky = (1. - smoothstep(215., 250., p.y)) * smoothstep(.12, .24, c.b - c.g) * (1. - smoothstep(.3, .5, c.g));
+        vec2 cell = floor(p / 34.);
+        float seed = hash(cell);
+        vec2 star = (cell + .2 + .6 * vec2(hash(cell + 7.), hash(cell + 19.))) * 34.;
+        float twinkle = pow(.5 + .5 * sin(time * (.8 + seed * 1.6) + seed * 40.), 3.);
+        c += night * sky * step(.58, seed) * twinkle * exp(-dot(p - star, p - star) / 3.4) * vec3(.95, .97, 1.);
+        c += night * lamp(p, vec2(1292., 232.), 120.) * (.1 + .07 * sin(time * .9)) * vec3(.75, .85, 1.);
+        float flicker = .5 + .3 * sin(time * 2.1) * sin(time * 1.3 + 1.) + .4 * (noise(vec2(time * 2.4, 3.)) - .5);
+        float lights = lamp(p, vec2(2023., 317.), 85.) + .9 * lamp(p, vec2(1757., 307.), 48.) + .9 * lamp(p, vec2(1868., 305.), 48.) + .5 * lamp(p, vec2(1817., 232.), 34.);
+        c += night * lights * (flicker - .22) * vec3(.5, .29, .08);
+        // Day: the sun breathes softly.
+        c += (1. - night) * lamp(p, vec2(1298., 235.), 210.) * (.09 + .08 * sin(time * .8)) * vec3(1., .85, .55);
+        gl_FragColor = vec4(clamp(c, 0., 1.), 1.);
+      }`;
+
+    function initWelcomeBannerMotion() {
+      const banner = document.querySelector('.daily-welcome-banner');
+      const sceneCanvas = banner && banner.querySelector('.welcome-motion-scene');
+      const lifeCanvas = banner && banner.querySelector('.welcome-motion-life');
+      if (!sceneCanvas || !lifeCanvas) return;
+      const life = lifeCanvas.getContext('2d');
+      const gl = sceneCanvas.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' });
+      const TAU = Math.PI * 2;
+      const wings = {
+        day: [[497,202,40],[324,452,46],[520,536,42],[-999,0,1]],
+        night: [[492,208,42],[162,366,46],[332,461,46],[537,527,42]]
+      };
+      let scene = null;      // GL uniforms, once the shader is ready
+      let artPeriod = '';    // period whose picture is on the GPU
+      let wantedPeriod = ''; // period requested last
+      let width = 0, height = 0, ratio = 1;
+      let frame = 0, visible = false, last = 0, time = 0;
+
+      function setupScene() {
+        scene = null;
+        artPeriod = wantedPeriod = '';
+        if (!gl) return;
+        const program = gl.createProgram();
+        [[gl.VERTEX_SHADER, WELCOME_VERTEX_SHADER], [gl.FRAGMENT_SHADER, WELCOME_FRAGMENT_SHADER]].forEach(([type, source]) => {
+          const shader = gl.createShader(type);
+          gl.shaderSource(shader, source);
+          gl.compileShader(shader);
+          gl.attachShader(program, shader);
+        });
+        gl.linkProgram(program);
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return; // still image stays visible
+        gl.useProgram(program);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+        const corner = gl.getAttribLocation(program, 'a');
+        gl.enableVertexAttribArray(corner);
+        gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
+        [0, 1].forEach(unit => {
+          gl.activeTexture(gl.TEXTURE0 + unit);
+          gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        });
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, createWelcomeMotionMask());
+        scene = {};
+        ['art', 'mask', 'offset', 'height', 'scale', 'time', 'night', 'wings'].forEach(name => {
+          scene[name] = gl.getUniformLocation(program, name);
+        });
+        gl.uniform1i(scene.art, 0);
+        gl.uniform1i(scene.mask, 1);
+      }
+
+      // Uses the same picture as the CSS background, so there is one place to change it.
+      function loadArt(period) {
+        if (!scene || wantedPeriod === period) return;
+        wantedPeriod = period;
+        const url = (getComputedStyle(banner).backgroundImage.match(/url\(["']?(.*?)["']?\)/) || [])[1];
+        if (!url) return;
+        const image = new Image();
+        image.crossOrigin = 'anonymous';
+        image.onload = () => {
+          if (!scene || wantedPeriod !== period) return;
+          try {
+            gl.activeTexture(gl.TEXTURE0);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+            artPeriod = period;
+          } catch (error) {
+            sceneCanvas.classList.remove('is-ready');
+          }
+        };
+        image.onerror = () => { sceneCanvas.classList.remove('is-ready'); artPeriod = ''; };
+        image.src = url;
+      }
+
+      function resize() {
+        width = banner.clientWidth;
+        height = banner.clientHeight;
+        ratio = Math.min(window.devicePixelRatio || 1, 2, 2172 / Math.max(width, 1));
+        [sceneCanvas, lifeCanvas].forEach(canvas => {
+          canvas.width = Math.max(1, Math.round(width * ratio));
+          canvas.height = Math.max(1, Math.round(height * ratio));
+        });
+      }
+
+      function drawScene(fit) {
+        if (!scene || !artPeriod) return;
+        gl.viewport(0, 0, sceneCanvas.width, sceneCanvas.height);
+        gl.uniform2f(scene.offset, fit.x * ratio, fit.y * ratio);
+        gl.uniform1f(scene.height, sceneCanvas.height);
+        gl.uniform1f(scene.scale, fit.scale * ratio);
+        gl.uniform1f(scene.time, time);
+        gl.uniform1f(scene.night, artPeriod === 'night' ? 1 : 0);
+        gl.uniform3fv(scene.wings, new Float32Array(wings[artPeriod].flat()));
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        sceneCanvas.classList.add('is-ready');
+      }
+
+      // Repeatable pseudo-random value, so particles need no stored state.
+      const random = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+
+      function drawGlow(x, y, radius, color, alpha) {
+        const glow = life.createRadialGradient(x, y, 0, x, y, radius);
+        glow.addColorStop(0, `rgba(255,255,235,${alpha})`);
+        glow.addColorStop(.22, `rgba(${color},${alpha * .75})`);
+        glow.addColorStop(1, `rgba(${color},0)`);
+        life.fillStyle = glow;
+        life.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+      }
+
+      function drawPetals(night) {
+        for (let i = 0; i < 16; i++) {
+          const duration = 13 + random(i) * 9;
+          const turn = time / duration + random(i + 40);
+          const progress = turn % 1;
+          const trip = i + Math.floor(turn) * 17;
+          const x = 1420 + random(trip) * 260 - progress * (420 + random(trip + 5) * 380) + Math.sin(progress * 14 + i) * 26;
+          const y = 180 + random(trip + 9) * 110 + progress * (330 + random(trip + 3) * 90) + Math.sin(progress * 19 + i) * 12;
+          life.save();
+          life.globalAlpha = Math.min(1, progress * 7, (1 - progress) * 5) * .92;
+          life.translate(x, y);
+          life.rotate(progress * 9 + i);
+          life.scale(1, .45 + .5 * Math.abs(Math.sin(time * 1.5 + i)));
+          life.fillStyle = night ? '#EBC0F2' : (i % 3 ? '#F9A9C6' : '#FFD3E2');
+          const r = 7 + random(i + 11) * 4;
+          life.beginPath();
+          life.moveTo(-r, 0);
+          life.bezierCurveTo(-r * .4, -r * .95, r * .8, -r * .8, r, 0);
+          life.bezierCurveTo(r * .8, r * .8, -r * .4, r * .95, -r, 0);
+          life.fill();
+          life.restore();
+        }
+      }
+
+      function drawFloatingLights(night) {
+        const count = night ? 24 : 18;
+        for (let i = 0; i < count; i++) {
+          const x = 60 + (i + random(i + 70)) / count * 2050 + Math.sin(time * (.22 + random(i) * .2) + i * 2) * 60;
+          const y = (night ? 330 : 240) + random(i + 90) * (night ? 270 : 350) + Math.sin(time * (.35 + random(i + 3) * .3) + i) * 34;
+          const pulse = .5 + .5 * Math.sin(time * (.9 + random(i + 8)) + i * 1.9);
+          if (night) drawGlow(x, y, 17 + random(i + 21) * 9, '255,214,110', .12 + pulse * .83);
+          else drawGlow(x, y, 9 + random(i + 21) * 8, '255,240,190', .1 + pulse * .6);
+        }
+      }
+
+      function drawButterfly(x, y, size, heading, beat, night) {
+        if (night) drawGlow(x, y, size * 2.3, '255,205,120', .38);
+        life.save();
+        life.translate(x, y);
+        life.rotate(heading);
+        const open = .22 + .78 * Math.abs(Math.cos(beat));
+        [-1, 1].forEach(side => {
+          life.save();
+          life.scale(side * open, 1);
+          const wing = life.createLinearGradient(0, 0, size, -size * .4);
+          wing.addColorStop(0, night ? '#FFF6D2' : '#FFE9A8');
+          wing.addColorStop(1, night ? '#FFD58A' : '#F7A65A');
+          life.fillStyle = wing;
+          life.strokeStyle = night ? 'rgba(196,134,60,.75)' : 'rgba(168,92,40,.75)';
+          life.lineWidth = size * .055;
+          life.beginPath();
+          life.moveTo(0, 0);
+          life.bezierCurveTo(size * .15, -size * .95, size * 1.15, -size * 1.05, size, -size * .4);
+          life.bezierCurveTo(size * .92, -size * .02, size * .4, size * .08, 0, 0);
+          life.bezierCurveTo(size * .55, 0, size * .95, size * .3, size * .62, size * .66);
+          life.bezierCurveTo(size * .4, size * .86, size * .1, size * .5, 0, 0);
+          life.fill();
+          life.stroke();
+          life.restore();
+        });
+        life.strokeStyle = '#7A4B2A';
+        life.lineCap = 'round';
+        life.lineWidth = size * .13;
+        life.beginPath();
+        life.moveTo(0, -size * .24);
+        life.lineTo(0, size * .38);
+        life.stroke();
+        life.lineWidth = size * .045;
+        life.beginPath();
+        life.moveTo(-size * .2, -size * .62);
+        life.lineTo(0, -size * .24);
+        life.lineTo(size * .2, -size * .62);
+        life.stroke();
+        life.restore();
+      }
+
+      function drawLife(fit, night) {
+        life.setTransform(1, 0, 0, 1, 0, 0);
+        life.clearRect(0, 0, lifeCanvas.width, lifeCanvas.height);
+        life.setTransform(fit.scale * ratio, 0, 0, fit.scale * ratio, fit.x * ratio, fit.y * ratio);
+        drawFloatingLights(night);
+        drawPetals(night);
+        [[1330, 385, 150, 62, 25, 0], [1700, 470, 170, 58, 21, 2.4]].forEach(([cx, cy, rx, ry, size, phase]) => {
+          const a = time * .3 + phase;
+          const dx = Math.cos(a) * rx;
+          drawButterfly(cx + Math.sin(a) * rx, cy + Math.sin(a * 2.3) * ry + Math.sin(time * 2.2 + phase) * 6,
+            size, dx / rx * .4, time * 6.5 + Math.sin(time * .8 + phase) * 2.2, night);
+        });
+      }
+
+      function render(now) {
+        frame = visible ? requestAnimationFrame(render) : 0;
+        if (now - last < 30) return; // about 30 fps: smooth enough here and easy on the battery
+        time += Math.min((now - last) / 1000, .1);
+        last = now;
+        const night = banner.classList.contains('is-night');
+        const fit = welcomeArtFit(width, height);
+        loadArt(night ? 'night' : 'day');
+        drawScene(fit);
+        drawLife(fit, night);
+      }
+
+      sceneCanvas.addEventListener('webglcontextlost', event => {
+        event.preventDefault();
+        scene = null;
+        sceneCanvas.classList.remove('is-ready');
+      });
+      sceneCanvas.addEventListener('webglcontextrestored', setupScene);
+
+      setupScene();
+      resize();
+      new ResizeObserver(resize).observe(banner);
+      // Runs only while the banner is on screen; switching to another tab stops it.
+      new IntersectionObserver(entries => {
+        visible = entries[entries.length - 1].isIntersecting;
+        if (visible && !frame) frame = requestAnimationFrame(render);
+      }).observe(banner);
+    }
+
     function initWelcomeWaterRipple() {
       const banner = document.querySelector('.daily-welcome-banner');
       if (!banner) return;
@@ -7122,10 +7472,9 @@
 
       function createWaterRipple(event) {
         const rect = banner.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / rect.width;
-        const y = (event.clientY - rect.top) / rect.height;
         // Restrict the interaction to the illustrated lake area.
-        if (x < 0.43 || x > 0.82 || y < 0.48 || y > 0.92) return false;
+        const point = welcomeBannerToArt(rect.width, rect.height, event.clientX - rect.left, event.clientY - rect.top);
+        if (!isWelcomeLakePoint(point.x, point.y)) return false;
         const ripple = document.createElement('span');
         ripple.className = 'welcome-water-ripple';
         ripple.setAttribute('aria-hidden', 'true');
@@ -7154,6 +7503,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       updateDailyWelcomeBanner();
       initWelcomeWaterRipple();
+      try { initWelcomeBannerMotion(); } catch (error) { console.warn('Banner motion unavailable; showing the still image.', error); }
       window.setInterval(updateDailyWelcomeBanner, 60000);
       void initCloud();
     });
