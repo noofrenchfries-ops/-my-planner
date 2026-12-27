@@ -2673,9 +2673,30 @@
     let isCloudHydrating = false;
     let hasUserScopedLocalData = false;
     let cloudIdentityVersion = 0;
+    let isCloudReady = false; // true only after this account's cloud row was read successfully
+    let storeSaveCount = 0;
+    const CLOUD_NOT_LOADED_MESSAGE = 'ยังโหลดข้อมูลจาก Cloud ไม่ได้ การแก้ไขตอนนี้จะไม่ถูกบันทึก';
 
     function getPlannerStorageKey(userId = cloudUser?.id) {
       return userId ? `${STORAGE_KEY}:user:${userId}` : STORAGE_KEY;
+    }
+
+    // Per-account sync marker: { pending, base, sentAt }.
+    // base = cloud version last loaded/saved here; sentAt = version of the last upload attempt.
+    function getSyncMeta(userId) {
+      try {
+        return JSON.parse(localStorage.getItem(`${getPlannerStorageKey(userId)}:sync`)) || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function updateSyncMeta(userId, patch) {
+      try {
+        localStorage.setItem(`${getPlannerStorageKey(userId)}:sync`, JSON.stringify({ ...getSyncMeta(userId), ...patch }));
+      } catch (e) {
+        console.error('Error saving sync marker:', e);
+      }
     }
 
 
@@ -3313,8 +3334,17 @@
     }
 
     function saveStore() {
+      // Signed out = sample mode. Never write sample data over the legacy shared cache.
+      if (!cloudUser && cloudConfigured()) return true;
+      // Signed in, but neither cloud nor local data could be loaded: only sample data is in memory.
+      if (cloudUser && !isCloudReady && !hasUserScopedLocalData) {
+        showToast(CLOUD_NOT_LOADED_MESSAGE);
+        return false;
+      }
       try {
         localStorage.setItem(getPlannerStorageKey(), JSON.stringify(store));
+        storeSaveCount++;
+        if (cloudUser) updateSyncMeta(cloudUser.id, { pending: true });
       } catch (e) {
         console.error('Error saving localStorage:', e);
         return false;
@@ -3395,6 +3425,7 @@
       const identityVersion = ++cloudIdentityVersion;
       clearTimeout(cloudSaveTimer);
       isCloudHydrating = false;
+      isCloudReady = false;
       cloudUser = user || null;
       store = getSeedData();
       hasUserScopedLocalData = false;
@@ -3409,7 +3440,7 @@
         setCloudStatus('Offline', 'offline');
       } else {
         // Do not reopen the legacy shared cache after logout. Keep it untouched for recovery.
-        setCloudStatus('Signed out', 'offline');
+        setCloudStatus('Demo — not saved', 'offline');
       }
 
       if (identityVersion === cloudIdentityVersion) renderPlannerApp();
@@ -3479,72 +3510,139 @@
       }
     }
 
+    // Keep the copy the user did not choose: in this browser, and as a file usable with Import.
+    function keepRecoveryCopy(userId, data) {
+      const json = JSON.stringify(data);
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+      localStorage.setItem(`${getPlannerStorageKey(userId)}:recovery:${stamp}`, json);
+      const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `my-planner-recovery-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Returns true only when this device and the cloud are actually in sync.
     async function hydrateFromCloud({ identityVersion = cloudIdentityVersion } = {}) {
-      if (!supabaseClient || !cloudUser) return;
+      if (!supabaseClient || !cloudUser) return false;
       const userId = cloudUser.id;
       let shouldUploadLocalCache = false;
       isCloudHydrating = true;
       setCloudStatus('Syncing...', 'syncing');
       try {
-        const { data, error } = await supabaseClient.from(CLOUD_TABLE).select('data, updated_at').eq('user_id', cloudUser.id).maybeSingle();
+        const { data, error } = await supabaseClient.from(CLOUD_TABLE).select('data, updated_at').eq('user_id', userId).maybeSingle();
         if (error) throw error;
-        if (identityVersion !== cloudIdentityVersion || cloudUser?.id !== userId) return;
+        if (identityVersion !== cloudIdentityVersion || cloudUser?.id !== userId) return false;
         if (data?.data) {
-          store = data.data;
-          if (!Array.isArray(store.importantDates)) store.importantDates = [];
-          normalizeHabits();
-          normalizeDebts();
-          if (!Array.isArray(store.financePaymentMethods)) store.financePaymentMethods = [];
-          ensureIdeaStore();
-          ensureWorkStore();
-          localStorage.setItem(getPlannerStorageKey(userId), JSON.stringify(store));
-          showToast('Cloud data loaded ☁️');
+          const meta = getSyncMeta(userId);
+          if (hasUserScopedLocalData && meta.pending) {
+            const cloudTime = Date.parse(data.updated_at);
+            const cloudUnchanged = [meta.base, meta.sentAt].some(v => v && Date.parse(v) === cloudTime);
+            shouldUploadLocalCache = cloudUnchanged || confirm(
+              'พบข้อมูล 2 ชุดที่ไม่ตรงกัน\n\n' +
+              'เครื่องนี้มีการแก้ไขที่ยังไม่ได้ sync และข้อมูลบน Cloud ถูกแก้จากที่อื่น\n' +
+              `Cloud บันทึกล่าสุด: ${new Date(cloudTime).toLocaleString('th-TH')}\n\n` +
+              'OK = ใช้ข้อมูลในเครื่องนี้\nCancel = ใช้ข้อมูลจาก Cloud\n\n' +
+              'ชุดที่ไม่ได้เลือกจะถูกดาวน์โหลดเป็นไฟล์สำรองให้'
+            );
+            // If the copy cannot be kept, this throws and neither version is overwritten.
+            if (!cloudUnchanged) keepRecoveryCopy(userId, shouldUploadLocalCache ? data.data : store);
+          }
+          if (shouldUploadLocalCache) {
+            updateSyncMeta(userId, { base: data.updated_at });
+          } else {
+            store = data.data;
+            if (!Array.isArray(store.importantDates)) store.importantDates = [];
+            normalizeHabits();
+            normalizeDebts();
+            if (!Array.isArray(store.financePaymentMethods)) store.financePaymentMethods = [];
+            ensureIdeaStore();
+            ensureWorkStore();
+            try {
+              localStorage.setItem(getPlannerStorageKey(userId), JSON.stringify(store));
+            } catch (e) {
+              console.error('Error caching cloud data:', e);
+            }
+            updateSyncMeta(userId, { base: data.updated_at, sentAt: null, pending: false });
+            showToast('Cloud data loaded ☁️');
+          }
         } else if (hasUserScopedLocalData) {
           shouldUploadLocalCache = true;
         } else {
           // Start this account independently; never seed it from another account's legacy cache.
           localStorage.setItem(getPlannerStorageKey(userId), JSON.stringify(store));
         }
-        if (identityVersion === cloudIdentityVersion && cloudUser?.id === userId) setCloudStatus('Synced', 'online');
+        hasUserScopedLocalData = true;
+        isCloudReady = true;
+        setCloudStatus('Synced', 'online');
       } catch (err) {
         console.error(err);
         if (identityVersion === cloudIdentityVersion && cloudUser?.id === userId) {
           setCloudStatus('Sync error', 'error');
-          showToast('Could not sync cloud data');
+          showToast(hasUserScopedLocalData ? 'Could not sync cloud data' : CLOUD_NOT_LOADED_MESSAGE);
         }
+        return false;
       } finally {
         if (identityVersion === cloudIdentityVersion) isCloudHydrating = false;
       }
-      if (shouldUploadLocalCache && identityVersion === cloudIdentityVersion && cloudUser?.id === userId) {
-        await pushStoreToCloud();
-      }
+      return shouldUploadLocalCache ? pushStoreToCloud() : true;
     }
 
     function scheduleCloudSave() {
       clearTimeout(cloudSaveTimer);
-      cloudSaveTimer = setTimeout(pushStoreToCloud, 700);
+      cloudSaveTimer = setTimeout(retryCloudSync, 700);
     }
 
+    // Returns true only when the upload succeeded.
     async function pushStoreToCloud() {
-      if (!supabaseClient || !cloudUser || isCloudHydrating) return;
+      if (!supabaseClient || !cloudUser || isCloudHydrating || !isCloudReady) return false;
       const userId = cloudUser.id;
       const identityVersion = cloudIdentityVersion;
+      const saveCount = storeSaveCount;
+      const sentAt = new Date().toISOString();
       setCloudStatus('Saving...', 'syncing');
       try {
-        const { error } = await supabaseClient.from(CLOUD_TABLE).upsert({ user_id: userId, data: store, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+        // Recorded first, so an upload whose reply is lost is still recognised as ours.
+        updateSyncMeta(userId, { sentAt });
+        const { error } = await supabaseClient.from(CLOUD_TABLE).upsert({ user_id: userId, data: store, updated_at: sentAt }, { onConflict: 'user_id' });
         if (error) throw error;
+        updateSyncMeta(userId, saveCount === storeSaveCount ? { base: sentAt, pending: false } : { base: sentAt });
         if (identityVersion === cloudIdentityVersion && cloudUser?.id === userId) setCloudStatus('Synced', 'online');
+        return true;
       } catch (err) {
         console.error(err);
-        if (identityVersion === cloudIdentityVersion && cloudUser?.id === userId) setCloudStatus('Sync error', 'error');
+        if (identityVersion === cloudIdentityVersion && cloudUser?.id === userId) {
+          isCloudReady = false; // re-read the cloud before the next upload; it may have changed meanwhile
+          setCloudStatus('Sync error', 'error');
+        }
+        return false;
       }
+    }
+
+    // Upload this device's data, re-reading the cloud first if the last read or upload failed.
+    async function retryCloudSync() {
+      if (!cloudUser || isCloudHydrating) return false;
+      if (isCloudReady) return pushStoreToCloud();
+      const identityVersion = cloudIdentityVersion;
+      const storeBefore = store;
+      const synced = await hydrateFromCloud({ identityVersion });
+      // Redraw only when cloud data replaced what is on screen, so typing is not interrupted.
+      if (identityVersion === cloudIdentityVersion && store !== storeBefore) renderPlannerApp();
+      return synced;
     }
 
     async function syncNow() {
       closeModal('account-modal');
-      await pushStoreToCloud();
-      showToast('Synced ☁️');
+      const synced = await retryCloudSync();
+      showToast(synced ? 'Synced ☁️' : 'Sync ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
     }
+
+    window.addEventListener('online', () => {
+      if (cloudUser && (!isCloudReady || getSyncMeta(cloudUser.id).pending)) void retryCloudSync();
+    });
 
     async function signOutCloud() {
       if (supabaseClient) {
