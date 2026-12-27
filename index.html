@@ -183,7 +183,8 @@
 
   .vision-item-tools{position:absolute;top:4px;right:4px;display:flex;gap:3px;opacity:0;transition:opacity .15s}
   .vision-item:hover .vision-item-tools,.vision-item.selected .vision-item-tools{opacity:1}
-  .vision-item-tools button{width:24px;height:24px;border-radius:8px;background:rgba(255,255,255,.94);color:#8E7189;font-size:12px}
+  .vision-item-tools button{width:24px;height:24px;border-radius:8px;background:rgba(255,255,255,.96);color:#8E7189;font-size:13px;box-shadow:0 1px 4px rgba(100,70,95,.10)}
+  .vision-item-tools button:hover{background:#FFF0F5;color:#8C6683}
   @media(max-width:640px){.vision-board-canvas{min-height:620px}.vision-item-tools{opacity:1}.vision-item-note{font-size:12px}}
 
   /* Monthly calendar — balanced, airy, cute spacing */
@@ -3638,7 +3639,8 @@
       event.target.value='';
     }
     function visionDelete(id){ visionItems=visionItems.filter(item=>item.id!==id); visionSave(); renderVisionBoard(); }
-    function visionRotate(id){ const item=visionItems.find(x=>x.id===id); if(!item)return; item.rotation=(Number(item.rotation)||0)+5; visionSave(); renderVisionBoard(); }
+    function visionRotate(id,direction=1){ const item=visionItems.find(x=>x.id===id); if(!item)return; item.rotation=(Number(item.rotation)||0)+(5*direction); visionSave(); renderVisionBoard(); }
+    function visionResetRotation(id){ const item=visionItems.find(x=>x.id===id); if(!item)return; item.rotation=0; visionSave(); renderVisionBoard(); }
     function visionEdit(id){
       const item=visionItems.find(x=>x.id===id); if(!item || item.type==='image')return;
       visionOpenTextModal(item.type==='quote'?'quote':'note',item);
@@ -3655,9 +3657,11 @@
         if(item.type==='image'){const img=document.createElement('img');img.src=item.src;img.alt='Vision board image';el.appendChild(img);}
         else {el.style.background=item.color||'#FFF1F5';el.textContent=item.text||'';el.style.height=(item.h||120)+'px';el.style.minHeight='80px';}
         const tools=document.createElement('div');tools.className='vision-item-tools';
-        tools.innerHTML='<button type="button" title="Rotate" aria-label="Rotate">↻</button><button type="button" title="Delete" aria-label="Delete">×</button>';
-        tools.children[0].onclick=e=>{e.stopPropagation();visionRotate(item.id);};
-        tools.children[1].onclick=e=>{e.stopPropagation();visionDelete(item.id);};
+        tools.innerHTML='<button type="button" title="Rotate left 5°" aria-label="Rotate left">↶</button><button type="button" title="Rotate right 5°" aria-label="Rotate right">↻</button><button type="button" title="Reset rotation" aria-label="Reset rotation">⟲</button><button type="button" title="Delete" aria-label="Delete">×</button>';
+        tools.children[0].onclick=e=>{e.stopPropagation();visionRotate(item.id,-1);};
+        tools.children[1].onclick=e=>{e.stopPropagation();visionRotate(item.id,1);};
+        tools.children[2].onclick=e=>{e.stopPropagation();visionResetRotation(item.id);};
+        tools.children[3].onclick=e=>{e.stopPropagation();visionDelete(item.id);};
         el.appendChild(tools);
         if(item.type==='image'){
           const img=el.querySelector('img');
