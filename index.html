@@ -322,16 +322,21 @@
     color:#B65E72 !important;
   }
 
-  /* Daily welcome banner — illustrated garden background with gentle motion */
-  .daily-welcome-banner{min-height:350px;background-color:#F7E9DF;background-image:url('https://noofrenchfries-ops.github.io/-my-planner/Dreamy_Sunrise_Cottage_Banner.gif');background-size:100% 100%;background-repeat:no-repeat;background-position:center center;isolation:isolate}
-  .daily-welcome-banner:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,248,239,.94) 0%,rgba(255,248,239,.82) 36%,rgba(255,248,239,.32) 62%,rgba(255,248,239,.04) 100%);z-index:1;pointer-events:none}
-  .daily-welcome-butterfly{position:absolute;z-index:2;right:29%;top:42%;font-size:clamp(20px,2.6vw,29px);filter:drop-shadow(0 2px 2px rgba(120,100,110,.12));animation:welcomeButterflyFloat 6s ease-in-out infinite!important;animation-play-state:running!important;will-change:transform}
-  .daily-welcome-butterfly-two{right:11%;top:25%;font-size:18px;animation-delay:-4s;animation-duration:10s}
-  .daily-welcome-sparkle{position:absolute;z-index:2;color:#FFF8D6;text-shadow:0 0 10px rgba(255,255,255,.9);animation:welcomeSparkle 2.4s ease-in-out infinite!important;animation-play-state:running!important;will-change:transform,opacity}
+  /* Daily welcome banner — day/night still backgrounds with gentle foreground motion */
+  .daily-welcome-banner{min-height:350px;background-color:#F7E9DF;background-image:url('https://noofrenchfries-ops.github.io/-my-planner/Planner_Day.jpg');background-size:100% 100%;background-repeat:no-repeat;background-position:center center;isolation:isolate;transition:background-color .5s ease}
+  .daily-welcome-banner.is-night{background-image:url('https://noofrenchfries-ops.github.io/-my-planner/Planner_Night.jpg');background-color:#17243B}
+  .daily-welcome-banner:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,248,239,.94) 0%,rgba(255,248,239,.82) 36%,rgba(255,248,239,.32) 62%,rgba(255,248,239,.04) 100%);z-index:1;pointer-events:none;transition:background .5s ease}
+  .daily-welcome-banner.is-night:after{background:linear-gradient(90deg,rgba(12,24,48,.82) 0%,rgba(12,24,48,.68) 36%,rgba(12,24,48,.24) 66%,rgba(12,24,48,.04) 100%)}
+  .daily-welcome-banner.is-night #daily-welcome-greeting{color:#FFF7E8}
+  .daily-welcome-banner.is-night #daily-welcome-date{color:#E4DCEB}
+  .daily-welcome-banner.is-night .welcome-eyebrow{color:#E8D8C7}
+  .daily-welcome-butterfly{position:absolute;z-index:2;right:29%;top:42%;font-size:clamp(20px,2.6vw,29px);filter:drop-shadow(0 2px 2px rgba(120,100,110,.12));animation:welcomeButterflyFloat 9s ease-in-out infinite!important;animation-play-state:running!important;will-change:transform}
+  .daily-welcome-butterfly-two{right:11%;top:25%;font-size:18px;animation-delay:-4s;animation-duration:12s}
+  .daily-welcome-sparkle{position:absolute;z-index:2;color:#FFF8D6;text-shadow:0 0 10px rgba(255,255,255,.9);animation:welcomeSparkle 4s ease-in-out infinite!important;animation-play-state:running!important;will-change:transform,opacity}
   .daily-welcome-sparkle-one{right:24%;top:19%;font-size:20px}.daily-welcome-sparkle-two{right:8%;top:58%;font-size:14px;animation-delay:-1.5s}
-  @keyframes welcomeButterflyFloat{0%{transform:translate(0,8px) rotate(-8deg)}35%{transform:translate(-22px,-17px) rotate(8deg)}70%{transform:translate(-45px,2px) rotate(-5deg)}100%{transform:translate(0,8px) rotate(-8deg)}}
-  @keyframes welcomeSparkle{0%,100%{opacity:.35;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(35deg)}}
-  @media(max-width:640px){.daily-welcome-banner{background-position:center center}.daily-welcome-banner{min-height:270px;background-size:100% 100%}.daily-welcome-banner .relative.z-10{min-height:270px;padding:20px}.daily-welcome-banner:after{background:linear-gradient(90deg,rgba(255,248,239,.97),rgba(255,248,239,.88) 54%,rgba(255,248,239,.28) 100%)}.daily-welcome-butterfly{right:25%;top:44%;font-size:19px}.daily-welcome-butterfly-two{right:8%;top:20%;font-size:15px}}
+  @keyframes welcomeButterflyFloat{0%{transform:translate(0,5px) rotate(-5deg)}35%{transform:translate(-12px,-9px) rotate(5deg)}70%{transform:translate(-24px,2px) rotate(-3deg)}100%{transform:translate(0,5px) rotate(-5deg)}}
+  @keyframes welcomeSparkle{0%,100%{opacity:.35;transform:scale(.8) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(20deg)}}
+  @media(max-width:640px){.daily-welcome-banner{background-position:center center;min-height:270px;background-size:100% 100%}.daily-welcome-banner .relative.z-10{min-height:270px;padding:20px}.daily-welcome-banner:after{background:linear-gradient(90deg,rgba(255,248,239,.97),rgba(255,248,239,.88) 54%,rgba(255,248,239,.28) 100%)}.daily-welcome-banner.is-night:after{background:linear-gradient(90deg,rgba(12,24,48,.88),rgba(12,24,48,.72) 54%,rgba(12,24,48,.25) 100%)}.daily-welcome-butterfly{right:25%;top:44%;font-size:19px}.daily-welcome-butterfly-two{right:8%;top:20%;font-size:15px}}
   /* Keep gentle welcome-banner motion active across device motion preferences. */
 </style>
 
@@ -6827,9 +6832,13 @@
     function updateDailyWelcomeBanner() {
       const greeting = document.getElementById('daily-welcome-greeting');
       const dateLabel = document.getElementById('daily-welcome-date');
-      if (!greeting || !dateLabel) return;
+      const banner = document.querySelector('.daily-welcome-banner');
+      if (!greeting || !dateLabel || !banner) return;
       const now = new Date();
       const hour = now.getHours();
+      const isNight = hour >= 18 || hour < 6;
+      banner.classList.toggle('is-night', isNight);
+      banner.dataset.period = isNight ? 'night' : 'day';
       greeting.textContent = hour < 12 ? 'Good morning!' : hour < 17 ? 'Good afternoon!' : 'Good evening!';
       dateLabel.textContent = new Intl.DateTimeFormat('en-US', {
         weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
@@ -6838,6 +6847,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       updateDailyWelcomeBanner();
+      window.setInterval(updateDailyWelcomeBanner, 60000);
       void initCloud();
     });
 
