@@ -982,65 +982,35 @@
   <!-- VISION BOARD -->
   <!-- ========================================================= -->
   <main id="view-tab-vision" class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
-    <div class="flex justify-center">
-      <div class="inline-flex rounded-2xl border border-[#EADCE7] bg-white/90 p-1.5 shadow-sm gap-1">
-        <button id="vision-subtab-reflection" type="button" onclick="switchVisionMode('reflection')" class="rounded-xl px-5 py-2.5 text-xs sm:text-sm font-bold text-[#8D7488] hover:bg-[#FFF5F8] transition">🪞 Reflection</button>
-        <button id="vision-subtab-board" type="button" onclick="switchVisionMode('board')" class="rounded-xl px-5 py-2.5 text-xs sm:text-sm font-bold bg-[#F8EAF1] text-[#815F78] shadow-sm transition">✨ Vision Board</button>
-      </div>
-    </div>
-    <div id="vision-mode-board">
-
     <section class="rounded-3xl border border-[#F0DCE7] bg-gradient-to-br from-[#FFF8F5] via-[#FFF9FC] to-[#F7F0FC] p-5 sm:p-7 shadow-soft">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div><p class="text-xs font-bold tracking-wider text-[#B58A9F] uppercase">Dream it · See it · Make it happen</p>
-          <h1 class="mt-1 text-2xl sm:text-3xl font-extrabold text-[#6E5368]">✨ My 2027 Vision Board</h1>
-          <p class="mt-2 text-xs sm:text-sm text-[#927D8D]">พื้นที่เล็ก ๆ สำหรับภาพ ความฝัน เป้าหมาย และแรงบันดาลใจของคุณ</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <label class="inline-flex items-center gap-2 rounded-xl bg-white border border-[#EEDDE8] px-4 py-2.5 text-xs font-bold text-[#896A83] cursor-pointer hover:bg-[#FFF4F8]">🖼️ Add Image<input id="vision-image-input" type="file" accept="image/*" multiple class="hidden" onchange="visionAddImages(event)"></label>
-          <button type="button" onclick="visionAddText()" class="rounded-xl bg-white border border-[#EEDDE8] px-4 py-2.5 text-xs font-bold text-[#896A83] hover:bg-[#FFF4F8]">＋ Add Note</button>
-          <button type="button" onclick="visionAddQuote()" class="rounded-xl bg-white border border-[#EEDDE8] px-4 py-2.5 text-xs font-bold text-[#896A83] hover:bg-[#FFF4F8]">♡ Add Quote</button>
-        </div>
+        <div><p class="text-xs font-bold tracking-wider text-[#B58A9F] uppercase">Look Back · Reset · Look Forward</p><h1 class="mt-1 text-2xl sm:text-3xl font-extrabold text-[#6E5368]">✨ My Annual Reset</h1><p class="mt-2 text-xs sm:text-sm text-[#927D8D]">ทบทวนตัวเอง ปรับทิศทางชีวิต และสร้างภาพปีที่อยากใช้ชีวิต</p></div>
+        <label class="text-xs font-bold text-[#896A83] shrink-0">My Year <select id="annual-reset-year" onchange="annualResetChangeYear()" class="ml-2 rounded-xl border border-[#EEDDE8] bg-white px-3 py-2.5 text-sm text-[#755E72]"></select></label>
       </div>
+      <div class="mt-5 flex flex-wrap gap-2 text-[10px] sm:text-xs font-bold text-[#896A83]"><a href="#annual-look-back" class="rounded-full bg-white/80 px-3 py-2 hover:bg-white">01 🪞 Look Back</a><a href="#annual-reset-myself" class="rounded-full bg-white/80 px-3 py-2 hover:bg-white">02 🌱 Reset Myself</a><a href="#annual-look-forward" class="rounded-full bg-white/80 px-3 py-2 hover:bg-white">03 🌈 Look Forward</a></div>
     </section>
-    <section class="rounded-3xl border border-[#EADCE7] bg-white/80 p-3 sm:p-5 shadow-soft">
-      <div class="flex flex-wrap items-center justify-between gap-2 px-1 pb-3"><div><h2 class="text-sm font-extrabold text-[#755E72]">My little universe 🌷</h2><p class="text-[10px] text-stone-400 mt-0.5">ลากวางเพื่อจัดตำแหน่ง · แตะรายการเพื่อแก้ไข · บันทึกอัตโนมัติในอุปกรณ์นี้</p></div><span id="vision-board-count" class="text-[10px] text-[#A58AA0]">0 items</span></div>
-      <div id="vision-board-canvas" class="vision-board-canvas relative overflow-hidden rounded-2xl border border-dashed border-[#E8D5E2]" aria-label="Vision board canvas"><div id="vision-board-empty" class="absolute inset-0 flex items-center justify-center p-6 text-center text-xs text-[#B49EAE] pointer-events-none">Your dreams deserve a space. Add your first image or note ✨</div></div>
-    </section>
-
-    </div>
-    <section id="vision-mode-reflection" class="hidden space-y-5">
-      <div class="rounded-3xl border border-[#F0DCE7] bg-gradient-to-br from-[#FFF8F5] via-[#FFF9FC] to-[#F7F0FC] p-5 sm:p-7 shadow-soft">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div><p class="text-xs font-bold tracking-wider text-[#B58A9F] uppercase">Look back · Learn · Grow</p>
-            <h1 class="mt-1 text-2xl sm:text-3xl font-extrabold text-[#6E5368]">🪞 Annual Reflection</h1>
-            <p class="mt-2 text-xs sm:text-sm text-[#927D8D]">พื้นที่ทบทวนเรื่องราว บทเรียน และการเติบโตของตัวเองในแต่ละปี</p>
-          </div>
-          <label class="text-xs font-bold text-[#896A83]">Year
-            <select id="reflection-year" onchange="reflectionRender()" class="ml-2 rounded-xl border border-[#EEDDE8] bg-white px-3 py-2.5 text-sm text-[#755E72]"></select>
-          </label>
-        </div>
-        <div class="mt-5">
-          <div class="flex justify-between text-xs font-semibold text-[#927D8D] mb-2"><span>Reflection progress</span><span id="reflection-progress-label">0 / 8 completed</span></div>
-          <div class="h-2.5 rounded-full bg-white/80 overflow-hidden"><div id="reflection-progress" class="h-full rounded-full bg-gradient-to-r from-[#E8BFD0] to-[#C9B5DF]" style="width:0%"></div></div>
-        </div>
-      </div>
+    <section id="annual-look-back" class="scroll-mt-5 space-y-4">
+      <div class="flex items-end justify-between gap-3 px-1"><div><p class="text-[10px] font-bold uppercase tracking-wider text-[#B58A9F]">01 · Reflect on your year</p><h2 class="mt-1 text-xl font-extrabold text-[#755E72]">🪞 Look Back</h2><p class="mt-1 text-xs text-[#A58AA0]">มองย้อนกลับไปด้วยความเข้าใจ ไม่ใช่เพื่อตัดสินตัวเอง</p></div><span id="reflection-progress-label" class="shrink-0 text-[10px] font-bold text-[#A58AA0]">0 / 8 completed</span></div>
+      <div class="h-2 rounded-full bg-white overflow-hidden"><div id="reflection-progress" class="h-full rounded-full bg-gradient-to-r from-[#E8BFD0] to-[#C9B5DF]" style="width:0%"></div></div>
       <div id="reflection-card-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
-      <section id="reflection-editor" class="hidden rounded-3xl border border-[#EADCE7] bg-white p-5 sm:p-7 shadow-soft">
-        <div class="flex items-center justify-between gap-3 mb-4">
-          <div><p class="text-[10px] uppercase tracking-wider font-bold text-[#B58A9F]">Your reflection</p><h2 id="reflection-editor-title" class="mt-1 text-lg font-extrabold text-[#755E72]"></h2></div>
-          <button type="button" onclick="reflectionCloseEditor()" class="rounded-xl border border-[#EADCE7] px-3 py-2 text-xs font-bold text-[#927D8D] hover:bg-[#FFF7FA]">← All topics</button>
-        </div>
-        <p id="reflection-editor-question" class="mb-3 rounded-2xl bg-[#FFF7FA] p-4 text-sm leading-relaxed text-[#856D80]"></p>
-        <textarea id="reflection-answer" rows="8" maxlength="10000" oninput="reflectionSaveAnswer()" placeholder="เขียนทบทวนเรื่องราวของคุณได้อย่างอิสระ..." class="w-full rounded-2xl border border-[#EADCE7] bg-[#FFFCFD] p-4 text-sm leading-relaxed text-[#715B6D] placeholder:text-[#C1B1BE] outline-none focus:border-[#D7B5CC] focus:ring-4 focus:ring-[#F8EAF1]"></textarea>
-        <p id="reflection-save-status" class="mt-2 text-right text-[10px] text-[#A58AA0]">บันทึกอัตโนมัติในอุปกรณ์นี้</p>
-      </section>
-      <section class="rounded-3xl border border-[#EADCE7] bg-white/80 p-5 shadow-soft">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><h2 class="text-sm font-extrabold text-[#755E72]">🌷 Annual Summary</h2><p class="mt-1 text-xs text-[#A58AA0]">รวบรวมสิ่งที่คุณเขียนในทั้ง 8 หมวด</p></div><button type="button" onclick="reflectionShowSummary()" class="rounded-xl bg-[#F8EAF1] px-4 py-2.5 text-xs font-bold text-[#815F78] hover:bg-[#F3DFE9]">View summary</button></div>
-        <div id="reflection-summary" class="hidden mt-4 space-y-4"></div>
-      </section>
-      <p class="text-[10px] text-stone-400 text-center">Reflection บันทึกแยกตามปีและแยกจากข้อมูล Vision Board / Planner / Finance / Work</p>
+      <section id="reflection-editor" class="hidden rounded-3xl border border-[#EADCE7] bg-white p-5 sm:p-7 shadow-soft"><div class="flex items-center justify-between gap-3 mb-4"><div><p class="text-[10px] uppercase tracking-wider font-bold text-[#B58A9F]">Your reflection</p><h3 id="reflection-editor-title" class="mt-1 text-lg font-extrabold text-[#755E72]"></h3></div><button type="button" onclick="reflectionCloseEditor()" class="rounded-xl border border-[#EADCE7] px-3 py-2 text-xs font-bold text-[#927D8D]">Close ×</button></div><p id="reflection-editor-question" class="mb-3 rounded-2xl bg-[#FFF7FA] p-4 text-sm leading-relaxed text-[#856D80]"></p><textarea id="reflection-answer" rows="7" maxlength="10000" oninput="reflectionSaveAnswer()" placeholder="เขียนทบทวนเรื่องราวของคุณได้อย่างอิสระ..." class="w-full rounded-2xl border border-[#EADCE7] bg-[#FFFCFD] p-4 text-sm leading-relaxed text-[#715B6D] placeholder:text-[#C1B1BE] outline-none focus:border-[#D7B5CC] focus:ring-4 focus:ring-[#F8EAF1]"></textarea><p id="reflection-save-status" class="mt-2 text-right text-[10px] text-[#A58AA0]">บันทึกอัตโนมัติในอุปกรณ์นี้</p></section>
     </section>
+    <section id="annual-reset-myself" class="scroll-mt-5 rounded-3xl border border-[#EADCE7] bg-white/85 p-5 sm:p-7 shadow-soft space-y-4">
+      <div><p class="text-[10px] font-bold uppercase tracking-wider text-[#B58A9F]">02 · Make space for change</p><h2 class="mt-1 text-xl font-extrabold text-[#755E72]">🌱 Reset Myself</h2><p class="mt-1 text-xs text-[#A58AA0]">เลือกสิ่งที่อยากพาไปต่อ และสิ่งที่พร้อมวางลง</p></div>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <label class="block"><span class="mb-2 block text-xs font-bold text-[#806B7C]">💗 สิ่งที่อยากเก็บไว้</span><textarea id="reset-keep" rows="4" oninput="annualResetSave()" placeholder="นิสัย ความสัมพันธ์ หรือสิ่งดี ๆ ที่อยากรักษาไว้..." class="w-full rounded-2xl border border-[#EADCE7] bg-[#FFFCFD] p-3 text-sm leading-relaxed outline-none focus:border-[#D7B5CC]"></textarea></label>
+        <label class="block"><span class="mb-2 block text-xs font-bold text-[#806B7C]">🍃 สิ่งที่อยากปล่อยวาง</span><textarea id="reset-release" rows="4" oninput="annualResetSave()" placeholder="ความคิด ความกังวล หรือสิ่งที่ไม่จำเป็นต้องแบกต่อ..." class="w-full rounded-2xl border border-[#EADCE7] bg-[#FFFCFD] p-3 text-sm leading-relaxed outline-none focus:border-[#D7B5CC]"></textarea></label>
+        <label class="block"><span class="mb-2 block text-xs font-bold text-[#806B7C]">🌷 สิ่งที่อยากเปลี่ยนแปลง</span><textarea id="reset-change" rows="4" oninput="annualResetSave()" placeholder="อะไรที่อยากทำให้ต่างไปจากเดิม..." class="w-full rounded-2xl border border-[#EADCE7] bg-[#FFFCFD] p-3 text-sm leading-relaxed outline-none focus:border-[#D7B5CC]"></textarea></label>
+        <label class="block"><span class="mb-2 block text-xs font-bold text-[#806B7C]">✨ ชีวิตแบบที่อยากสร้าง</span><textarea id="reset-life" rows="4" oninput="annualResetSave()" placeholder="อยากใช้ชีวิตในแต่ละวันแบบไหน อยากรู้สึกอย่างไร..." class="w-full rounded-2xl border border-[#EADCE7] bg-[#FFFCFD] p-3 text-sm leading-relaxed outline-none focus:border-[#D7B5CC]"></textarea></label>
+      </div><p id="annual-reset-save-status" class="text-right text-[10px] text-[#A58AA0]">บันทึกอัตโนมัติในอุปกรณ์นี้</p>
+    </section>
+    <section id="annual-look-forward" class="scroll-mt-5 space-y-4">
+      <div class="px-1"><p class="text-[10px] font-bold uppercase tracking-wider text-[#B58A9F]">03 · Design the year ahead</p><h2 class="mt-1 text-xl font-extrabold text-[#755E72]">🌈 Look Forward</h2><p class="mt-1 text-xs text-[#A58AA0]">รวบรวมภาพ เป้าหมาย และแรงบันดาลใจของชีวิตที่อยากสร้าง</p></div>
+      <section class="rounded-3xl border border-[#F0DCE7] bg-gradient-to-br from-[#FFF8F5] via-[#FFF9FC] to-[#F7F0FC] p-5 sm:p-7 shadow-soft"><div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4"><div><h3 id="vision-board-heading" class="text-lg font-extrabold text-[#6E5368]">✨ My Vision Board</h3><p class="mt-1 text-xs text-[#927D8D]">Dream it · See it · Make it happen</p></div><div class="flex flex-wrap gap-2"><label class="inline-flex items-center gap-2 rounded-xl bg-white border border-[#EEDDE8] px-4 py-2.5 text-xs font-bold text-[#896A83] cursor-pointer hover:bg-[#FFF4F8]">🖼️ Add Image<input id="vision-image-input" type="file" accept="image/*" multiple class="hidden" onchange="visionAddImages(event)"></label><button type="button" onclick="visionAddText()" class="rounded-xl bg-white border border-[#EEDDE8] px-4 py-2.5 text-xs font-bold text-[#896A83] hover:bg-[#FFF4F8]">＋ Add Note</button><button type="button" onclick="visionAddQuote()" class="rounded-xl bg-white border border-[#EEDDE8] px-4 py-2.5 text-xs font-bold text-[#896A83] hover:bg-[#FFF4F8]">♡ Add Quote</button></div></div></section>
+      <section class="rounded-3xl border border-[#EADCE7] bg-white/80 p-3 sm:p-5 shadow-soft"><div class="flex flex-wrap items-center justify-between gap-2 px-1 pb-3"><div><h3 class="text-sm font-extrabold text-[#755E72]">My little universe 🌷</h3><p class="text-[10px] text-stone-400 mt-0.5">ลากวางเพื่อจัดตำแหน่ง · แตะรายการเพื่อแก้ไข · บันทึกอัตโนมัติในอุปกรณ์นี้</p></div><span id="vision-board-count" class="text-[10px] text-[#A58AA0]">0 items</span></div><div id="vision-board-canvas" class="vision-board-canvas relative overflow-hidden rounded-2xl border border-dashed border-[#E8D5E2]" aria-label="Vision board canvas"><div id="vision-board-empty" class="absolute inset-0 flex items-center justify-center p-6 text-center text-xs text-[#B49EAE] pointer-events-none">Your dreams deserve a space. Add your first image or note ✨</div></div></section>
+    </section>
+    <section class="rounded-3xl border border-[#EADCE7] bg-white/80 p-5 shadow-soft"><div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><h2 class="text-sm font-extrabold text-[#755E72]">🌷 Annual Summary</h2><p class="mt-1 text-xs text-[#A58AA0]">รวบรวมสิ่งที่คุณทบทวนและตั้งใจไว้ในปีนี้</p></div><button type="button" onclick="reflectionShowSummary()" class="rounded-xl bg-[#F8EAF1] px-4 py-2.5 text-xs font-bold text-[#815F78] hover:bg-[#F3DFE9]">View summary</button></div><div id="reflection-summary" class="hidden mt-4 space-y-4"></div></section>
+    <p class="text-[10px] text-stone-400 text-center">Annual Reset บันทึกแยกตามปีและแยกจาก Planner / Finance / Work</p>
   </main>
 
   <!-- ========================================================= -->
@@ -3622,6 +3592,7 @@
     // VISION BOARD — isolated local storage (does not touch Cloud store)
     // =========================================================
     const VISION_STORAGE_KEY = 'myPlannerVisionBoard_v1';
+    function visionStorageKey(){return VISION_STORAGE_KEY+'_'+(document.getElementById('annual-reset-year')?.value||'2027');}
     let visionItems = [];
     let visionDrag = null;
 
@@ -3637,15 +3608,26 @@
       {id:'lessons',icon:'🎯',title:'Lessons & Next Steps',question:'บทเรียนสำคัญที่สุดของปีนี้คืออะไร และฉันอยากพาอะไรติดตัวไปในปีหน้า?'}
     ];
     let reflectionActiveTopic=null;
-    function reflectionStorageKey(){return 'myPlannerAnnualReflection_v1_'+document.getElementById('reflection-year').value;}
+    function reflectionStorageKey(){return 'myPlannerAnnualReflection_v1_'+annualResetYear();}
     function reflectionGetData(){try{return JSON.parse(localStorage.getItem(reflectionStorageKey())||'{}')||{};}catch(e){return {};}}
-    function switchVisionMode(mode){
-      const board=mode==='board';
-      document.getElementById('vision-mode-board').classList.toggle('hidden',!board);
-      document.getElementById('vision-mode-reflection').classList.toggle('hidden',board);
-      document.getElementById('vision-subtab-board').className='rounded-xl px-5 py-2.5 text-xs sm:text-sm font-bold transition '+(board?'bg-[#F8EAF1] text-[#815F78] shadow-sm':'text-[#8D7488] hover:bg-[#FFF5F8]');
-      document.getElementById('vision-subtab-reflection').className='rounded-xl px-5 py-2.5 text-xs sm:text-sm font-bold transition '+(!board?'bg-[#F8EAF1] text-[#815F78] shadow-sm':'text-[#8D7488] hover:bg-[#FFF5F8]');
-      if(!board)reflectionRender();
+    function annualResetYear(){return document.getElementById('annual-reset-year').value;}
+    function annualResetKey(){return 'myPlannerAnnualReset_v1_'+annualResetYear();}
+    function annualResetGetData(){try{return JSON.parse(localStorage.getItem(annualResetKey())||'{}')||{};}catch(e){return {};}}
+    function annualResetSave(){
+      const data=annualResetGetData();['keep','release','change','life'].forEach(k=>data[k]=document.getElementById('reset-'+k).value);
+      try{localStorage.setItem(annualResetKey(),JSON.stringify(data));document.getElementById('annual-reset-save-status').textContent='✓ Saved on this device';}
+      catch(e){document.getElementById('annual-reset-save-status').textContent='Unable to save — device storage is full';}
+    }
+    function annualResetLoadFields(){const d=annualResetGetData();['keep','release','change','life'].forEach(k=>document.getElementById('reset-'+k).value=d[k]||'');document.getElementById('annual-reset-save-status').textContent='บันทึกอัตโนมัติในอุปกรณ์นี้';}
+    function annualResetChangeYear(){
+      reflectionCloseEditor();annualResetLoadFields();reflectionRender();visionLoad();
+      document.getElementById('vision-board-heading').textContent='✨ My '+annualResetYear()+' Vision Board';renderVisionBoard();
+    }
+    function annualResetInit(){
+      const select=document.getElementById('annual-reset-year'),y=new Date().getFullYear();
+      for(let n=y-2;n<=y+2;n++){const o=document.createElement('option');o.value=n;o.textContent=n;select.appendChild(o);}
+      select.value=y+1;annualResetLoadFields();reflectionRender();
+      document.getElementById('vision-board-heading').textContent='✨ My '+annualResetYear()+' Vision Board';
     }
     function reflectionRender(){
       const yearSelect=document.getElementById('reflection-year');if(!yearSelect)return;
@@ -3686,11 +3668,11 @@
       box.classList.toggle('hidden');
     }
     function visionLoad(){
-      try { const saved = localStorage.getItem(VISION_STORAGE_KEY); visionItems = saved ? JSON.parse(saved) : []; }
+      try { const key=visionStorageKey(); let saved=localStorage.getItem(key); if(saved===null && key.endsWith('_2027')){saved=localStorage.getItem(VISION_STORAGE_KEY);if(saved!==null)localStorage.setItem(key,saved);} visionItems = saved ? JSON.parse(saved) : []; }
       catch(e){ visionItems = []; }
       if(!Array.isArray(visionItems)) visionItems = [];
     }
-    function visionSave(){ try { localStorage.setItem(VISION_STORAGE_KEY, JSON.stringify(visionItems)); } catch(e){ showToast('Storage is full. Try a smaller image.'); } }
+    function visionSave(){ try { localStorage.setItem(visionStorageKey(), JSON.stringify(visionItems)); } catch(e){ showToast('Storage is full. Try a smaller image.'); } }
     let visionTextModalMode = 'note';
     let visionEditingTextId = null;
     function visionOpenTextModal(mode='note', item=null){
@@ -3821,6 +3803,7 @@
         canvas.appendChild(el);
       });
     }
+    annualResetInit();
     visionLoad();
 
     // =========================================================
