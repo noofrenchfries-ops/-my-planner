@@ -178,7 +178,8 @@
   .vision-item{position:absolute;touch-action:none;cursor:grab;user-select:none;max-width:90%;box-shadow:0 5px 18px rgba(151,119,145,.13);border:1px solid rgba(235,218,231,.9);border-radius:13px;overflow:hidden}
   .vision-item:active{cursor:grabbing}
   .vision-item img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
-  .vision-item-note{min-width:150px;min-height:90px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;color:#715B6D;font-size:13px;line-height:1.6}
+  .vision-item-note{min-width:120px;min-height:80px;padding:14px;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;color:#715B6D;font-size:13px;line-height:1.6}
+  .vision-resize-handle{position:absolute;right:2px;bottom:2px;width:18px;height:18px;border-radius:6px;background:rgba(255,255,255,.92);border:1px solid #E8D5E2;color:#A987A0;display:flex;align-items:center;justify-content:center;font-size:12px;line-height:1;cursor:nwse-resize;touch-action:none;box-shadow:0 1px 4px rgba(100,70,95,.12)}
   .vision-item-tools{position:absolute;top:4px;right:4px;display:flex;gap:3px;opacity:0;transition:opacity .15s}
   .vision-item:hover .vision-item-tools,.vision-item.selected .vision-item-tools{opacity:1}
   .vision-item-tools button{width:24px;height:24px;border-radius:8px;background:rgba(255,255,255,.94);color:#8E7189;font-size:12px}
@@ -3642,26 +3643,43 @@
         const el=document.createElement('div'); el.className='vision-item'+(item.type==='note'||item.type==='quote'?' vision-item-note':'');
         el.dataset.id=item.id; el.style.left=(item.x||0)+'px'; el.style.top=(item.y||0)+'px'; el.style.width=(item.w||190)+'px'; el.style.height=(item.h||150)+'px'; el.style.transform='rotate('+(item.rotation||0)+'deg)';
         if(item.type==='image'){const img=document.createElement('img');img.src=item.src;img.alt='Vision board image';el.appendChild(img);}
-        else {el.style.background=item.color||'#FFF1F5';el.textContent=item.text||'';el.style.height='auto';el.style.minHeight=(item.h||100)+'px';}
+        else {el.style.background=item.color||'#FFF1F5';el.textContent=item.text||'';el.style.height=(item.h||120)+'px';el.style.minHeight='80px';}
         const tools=document.createElement('div');tools.className='vision-item-tools';
         tools.innerHTML='<button type="button" title="Rotate" aria-label="Rotate">↻</button><button type="button" title="Delete" aria-label="Delete">×</button>';
         tools.children[0].onclick=e=>{e.stopPropagation();visionRotate(item.id);};
         tools.children[1].onclick=e=>{e.stopPropagation();visionDelete(item.id);};
         el.appendChild(tools);
+        if(item.type==='note'||item.type==='quote'){
+          const resize=document.createElement('button');resize.type='button';resize.className='vision-resize-handle';resize.title='Resize';resize.setAttribute('aria-label','Resize note');resize.textContent='⌟';el.appendChild(resize);
+          resize.addEventListener('pointerdown',e=>{
+            e.preventDefault();e.stopPropagation();
+            visionDrag={id:item.id,mode:'resize',startX:e.clientX,startY:e.clientY,origW:item.w||190,origH:item.h||120};
+            resize.setPointerCapture(e.pointerId);el.classList.add('selected');
+          });
+          resize.addEventListener('pointermove',e=>{
+            if(!visionDrag||visionDrag.id!==item.id||visionDrag.mode!=='resize')return;
+            const rect=canvas.getBoundingClientRect();
+            item.w=Math.max(120,Math.min(rect.width-(item.x||0),visionDrag.origW+e.clientX-visionDrag.startX));
+            item.h=Math.max(80,Math.min(rect.height-(item.y||0),visionDrag.origH+e.clientY-visionDrag.startY));
+            el.style.width=item.w+'px';el.style.height=item.h+'px';
+          });
+          resize.addEventListener('pointerup',()=>{if(visionDrag&&visionDrag.id===item.id&&visionDrag.mode==='resize'){visionDrag=null;visionSave();el.classList.remove('selected');}});
+          resize.addEventListener('pointercancel',()=>{if(visionDrag&&visionDrag.id===item.id){visionDrag=null;visionSave();el.classList.remove('selected');}});
+        }
         if(item.type!=='image') el.addEventListener('dblclick',()=>visionEdit(item.id));
         el.addEventListener('pointerdown',e=>{
-          if(e.target.closest('.vision-item-tools'))return;
-          visionDrag={id:item.id,startX:e.clientX,startY:e.clientY,origX:item.x||0,origY:item.y||0};
+          if(e.target.closest('.vision-item-tools')||e.target.closest('.vision-resize-handle'))return;
+          visionDrag={id:item.id,mode:'move',startX:e.clientX,startY:e.clientY,origX:item.x||0,origY:item.y||0};
           el.setPointerCapture(e.pointerId); el.classList.add('selected');
         });
         el.addEventListener('pointermove',e=>{
-          if(!visionDrag||visionDrag.id!==item.id)return;
+          if(!visionDrag||visionDrag.id!==item.id||visionDrag.mode!=='move')return;
           const rect=canvas.getBoundingClientRect();
           item.x=Math.max(0,Math.min(rect.width-el.offsetWidth,visionDrag.origX+e.clientX-visionDrag.startX));
           item.y=Math.max(0,Math.min(rect.height-el.offsetHeight,visionDrag.origY+e.clientY-visionDrag.startY));
           el.style.left=item.x+'px';el.style.top=item.y+'px';
         });
-        el.addEventListener('pointerup',()=>{if(visionDrag&&visionDrag.id===item.id){visionDrag=null;visionSave();el.classList.remove('selected');}});
+        el.addEventListener('pointerup',()=>{if(visionDrag&&visionDrag.id===item.id&&visionDrag.mode==='move'){visionDrag=null;visionSave();el.classList.remove('selected');}});
         canvas.appendChild(el);
       });
     }
