@@ -2675,14 +2675,25 @@
     let cloudIdentityVersion = 0;
     let isCloudReady = false; // true only after this account's cloud row was read successfully
     let storeSaveCount = 0;
+    // Sync state of THIS tab. Kept in memory because tabs of one browser share localStorage.
+    const SYNC_TAB_ID = Math.random().toString(36).slice(2);
+    let cloudBase = null; // updated_at of the cloud version this tab last loaded or saved
+    let cloudSentAt = null; // updated_at of an upload whose result is still unknown
+    let hasUnsavedChanges = false; // edits in this tab that are not in the cloud yet
+    let isLocalCacheCurrent = false; // localStorage holds this tab's latest data
+    let isStorageFull = false;
+    let hasLoadedCloud = false; // this tab's data has matched a known cloud version at least once
+    let cloudPushInFlight = null;
+    let lastCloudCheckAt = 0;
+    let cloudCheckTimer = null;
     const CLOUD_NOT_LOADED_MESSAGE = 'ยังโหลดข้อมูลจาก Cloud ไม่ได้ การแก้ไขตอนนี้จะไม่ถูกบันทึก';
 
     function getPlannerStorageKey(userId = cloudUser?.id) {
       return userId ? `${STORAGE_KEY}:user:${userId}` : STORAGE_KEY;
     }
 
-    // Per-account sync marker: { pending, base, sentAt }.
-    // base = cloud version last loaded/saved here; sentAt = version of the last upload attempt.
+    // Per-account sync marker stored next to the local copy: { tab, pending, base, sentAt }.
+    // tab = the tab that wrote the copy; the other fields describe that copy.
     function getSyncMeta(userId) {
       try {
         return JSON.parse(localStorage.getItem(`${getPlannerStorageKey(userId)}:sync`)) || {};
@@ -2691,12 +2702,35 @@
       }
     }
 
-    function updateSyncMeta(userId, patch) {
+    function writeSyncMeta(userId) {
       try {
-        localStorage.setItem(`${getPlannerStorageKey(userId)}:sync`, JSON.stringify({ ...getSyncMeta(userId), ...patch }));
+        localStorage.setItem(`${getPlannerStorageKey(userId)}:sync`, JSON.stringify({
+          tab: SYNC_TAB_ID, base: cloudBase, sentAt: cloudSentAt, pending: hasUnsavedChanges && isLocalCacheCurrent
+        }));
       } catch (e) {
         console.error('Error saving sync marker:', e);
       }
+    }
+
+    function ownsLocalCache(userId) {
+      return getSyncMeta(userId).tab === SYNC_TAB_ID;
+    }
+
+    // Save this tab's data in the browser. Nothing is ever deleted to make room.
+    function cacheStoreLocally() {
+      const wasFull = isStorageFull;
+      try {
+        localStorage.setItem(getPlannerStorageKey(), JSON.stringify(store));
+        isLocalCacheCurrent = true;
+        isStorageFull = false;
+        if (cloudUser) writeSyncMeta(cloudUser.id);
+      } catch (e) {
+        console.error('Error saving localStorage:', e);
+        isLocalCacheCurrent = false;
+        isStorageFull = true;
+        if (!wasFull) showToast('พื้นที่ browser เต็ม เครื่องนี้ไม่มีสำเนาล่าสุด ลองลดรูปใน Vision Board');
+      }
+      return isLocalCacheCurrent;
     }
 
 
@@ -3341,16 +3375,13 @@
         showToast(CLOUD_NOT_LOADED_MESSAGE);
         return false;
       }
-      try {
-        localStorage.setItem(getPlannerStorageKey(), JSON.stringify(store));
-        storeSaveCount++;
-        if (cloudUser) updateSyncMeta(cloudUser.id, { pending: true });
-      } catch (e) {
-        console.error('Error saving localStorage:', e);
-        return false;
-      }
-      if (cloudUser && !isCloudHydrating) scheduleCloudSave();
-      return true;
+      storeSaveCount++;
+      if (cloudUser) hasUnsavedChanges = true;
+      const cached = cacheStoreLocally();
+      // Still upload when the browser is full: the cloud may be the only place left to save.
+      if (cloudUser) scheduleCloudSave();
+      if (!cached) setCloudStatus(cloudUser ? 'Saving...' : 'Not saved — storage full', cloudUser ? 'syncing' : 'error');
+      return cached;
     }
 
     function cloudConfigured() {
@@ -3429,10 +3460,25 @@
       cloudUser = user || null;
       store = getSeedData();
       hasUserScopedLocalData = false;
+      clearTimeout(cloudCheckTimer);
+      cloudBase = null;
+      cloudSentAt = null;
+      hasUnsavedChanges = false;
+      isLocalCacheCurrent = false;
+      isStorageFull = false;
+      hasLoadedCloud = false;
       updateAuthButton();
 
       if (cloudUser) {
         hasUserScopedLocalData = loadStore(getPlannerStorageKey(cloudUser.id));
+        if (hasUserScopedLocalData) {
+          const meta = getSyncMeta(cloudUser.id);
+          isLocalCacheCurrent = true;
+          hasUnsavedChanges = Boolean(meta.pending);
+          cloudBase = meta.base || null;
+          cloudSentAt = meta.sentAt || null;
+          if (hasUnsavedChanges) writeSyncMeta(cloudUser.id); // this tab now takes care of that copy
+        }
         await hydrateFromCloud({ identityVersion });
         if (identityVersion !== cloudIdentityVersion) return;
       } else if (!cloudConfigured()) {
@@ -3514,7 +3560,12 @@
     function keepRecoveryCopy(userId, data) {
       const json = JSON.stringify(data);
       const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-      localStorage.setItem(`${getPlannerStorageKey(userId)}:recovery:${stamp}`, json);
+      let keptInBrowser = true;
+      try {
+        localStorage.setItem(`${getPlannerStorageKey(userId)}:recovery:${stamp}`, json);
+      } catch (e) {
+        keptInBrowser = false;
+      }
       const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
       const a = document.createElement('a');
       a.href = url;
@@ -3523,25 +3574,56 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+      if (!keptInBrowser && !confirm(
+        'พื้นที่ browser เต็ม จึงเก็บชุดสำรองได้เฉพาะเป็นไฟล์\n\n' +
+        `ตรวจว่าได้ไฟล์ my-planner-recovery-${stamp}.json แล้วหรือยัง?\n\n` +
+        'OK = ได้ไฟล์แล้ว ทำต่อ\nCancel = ยังไม่ได้ไฟล์ ไม่เปลี่ยนข้อมูลใด ๆ'
+      )) throw new Error('Recovery copy was not kept');
     }
 
-    // Returns true only when this device and the cloud are actually in sync.
-    async function hydrateFromCloud({ identityVersion = cloudIdentityVersion } = {}) {
+    // Compare planner data regardless of key order (the database reorders keys).
+    function isSameData(a, b) {
+      const sorted = value => JSON.stringify(value, (_key, v) => v && typeof v === 'object' && !Array.isArray(v)
+        ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]]))
+        : v);
+      return sorted(a) === sorted(b);
+    }
+
+    function showSyncedStatus() {
+      if (isStorageFull) setCloudStatus('Cloud only — storage full', 'syncing');
+      else setCloudStatus('Synced', 'online');
+    }
+
+    function showSyncErrorStatus() {
+      if (hasUnsavedChanges && !isLocalCacheCurrent) setCloudStatus('ยังไม่ได้บันทึก', 'error');
+      else setCloudStatus('Sync error', 'error');
+    }
+
+    // Read the cloud, then load it, upload this tab's edits, or ask when both sides changed.
+    // Returns true only when this tab and the cloud are actually in sync.
+    // quiet = automatic check: no "Syncing..." flicker, and never replaces data while the user is editing.
+    async function hydrateFromCloud({ identityVersion = cloudIdentityVersion, quiet = false } = {}) {
       if (!supabaseClient || !cloudUser) return false;
       const userId = cloudUser.id;
-      let shouldUploadLocalCache = false;
+      const isRefresh = hasLoadedCloud;
+      let shouldUpload = false;
+      let userChose = false;
       isCloudHydrating = true;
-      setCloudStatus('Syncing...', 'syncing');
+      lastCloudCheckAt = Date.now();
+      if (!quiet) setCloudStatus('Syncing...', 'syncing');
       try {
         const { data, error } = await supabaseClient.from(CLOUD_TABLE).select('data, updated_at').eq('user_id', userId).maybeSingle();
         if (error) throw error;
         if (identityVersion !== cloudIdentityVersion || cloudUser?.id !== userId) return false;
         if (data?.data) {
-          const meta = getSyncMeta(userId);
-          if (hasUserScopedLocalData && meta.pending) {
-            const cloudTime = Date.parse(data.updated_at);
-            const cloudUnchanged = [meta.base, meta.sentAt].some(v => v && Date.parse(v) === cloudTime);
-            shouldUploadLocalCache = cloudUnchanged || confirm(
+          const cloudTime = Date.parse(data.updated_at);
+          const isCloudVersion = v => Boolean(v) && Date.parse(v) === cloudTime;
+          if (hasUnsavedChanges && isSameData(store, data.data)) {
+            hasUnsavedChanges = false;
+          } else if (hasUnsavedChanges) {
+            const cloudUnchanged = isCloudVersion(cloudBase) || isCloudVersion(cloudSentAt);
+            userChose = !cloudUnchanged;
+            shouldUpload = cloudUnchanged || confirm(
               'พบข้อมูล 2 ชุดที่ไม่ตรงกัน\n\n' +
               'เครื่องนี้มีการแก้ไขที่ยังไม่ได้ sync และข้อมูลบน Cloud ถูกแก้จากที่อื่น\n' +
               `Cloud บันทึกล่าสุด: ${new Date(cloudTime).toLocaleString('th-TH')}\n\n` +
@@ -3549,11 +3631,15 @@
               'ชุดที่ไม่ได้เลือกจะถูกดาวน์โหลดเป็นไฟล์สำรองให้'
             );
             // If the copy cannot be kept, this throws and neither version is overwritten.
-            if (!cloudUnchanged) keepRecoveryCopy(userId, shouldUploadLocalCache ? data.data : store);
+            if (!cloudUnchanged) keepRecoveryCopy(userId, shouldUpload ? data.data : store);
           }
-          if (shouldUploadLocalCache) {
-            updateSyncMeta(userId, { base: data.updated_at });
-          } else {
+          const alreadyLoaded = isRefresh && isCloudVersion(cloudBase);
+          const keepStore = shouldUpload || alreadyLoaded || (isRefresh && isSameData(store, data.data));
+          if (!keepStore && quiet && !userChose && isUserEditing()) {
+            scheduleCloudCheck();
+            return true;
+          }
+          if (!keepStore) {
             store = data.data;
             if (!Array.isArray(store.importantDates)) store.importantDates = [];
             normalizeHabits();
@@ -3561,44 +3647,51 @@
             if (!Array.isArray(store.financePaymentMethods)) store.financePaymentMethods = [];
             ensureIdeaStore();
             ensureWorkStore();
-            try {
-              localStorage.setItem(getPlannerStorageKey(userId), JSON.stringify(store));
-            } catch (e) {
-              console.error('Error caching cloud data:', e);
-            }
-            updateSyncMeta(userId, { base: data.updated_at, sentAt: null, pending: false });
-            showToast('Cloud data loaded ☁️');
+            hasUnsavedChanges = false;
+            showToast(isRefresh ? 'โหลดข้อมูลล่าสุดจาก Cloud แล้ว ☁️' : 'Cloud data loaded ☁️');
           }
-        } else if (hasUserScopedLocalData) {
-          shouldUploadLocalCache = true;
+          cloudBase = data.updated_at;
+          cloudSentAt = null;
+          const meta = getSyncMeta(userId);
+          // Leave the browser copy alone while another tab still has unsaved edits in it.
+          if (isRefresh && meta.pending && meta.tab !== SYNC_TAB_ID) isLocalCacheCurrent = false;
+          else if (!alreadyLoaded || hasUnsavedChanges) cacheStoreLocally();
         } else {
-          // Start this account independently; never seed it from another account's legacy cache.
-          localStorage.setItem(getPlannerStorageKey(userId), JSON.stringify(store));
+          cloudBase = null;
+          cloudSentAt = null;
+          // A new account starts independently; never seed it from another account's legacy cache.
+          if (hasUserScopedLocalData) shouldUpload = true;
+          else cacheStoreLocally();
         }
         hasUserScopedLocalData = true;
+        hasLoadedCloud = true;
         isCloudReady = true;
-        setCloudStatus('Synced', 'online');
+        if (!shouldUpload) showSyncedStatus();
       } catch (err) {
         console.error(err);
         if (identityVersion === cloudIdentityVersion && cloudUser?.id === userId) {
-          setCloudStatus('Sync error', 'error');
-          showToast(hasUserScopedLocalData ? 'Could not sync cloud data' : CLOUD_NOT_LOADED_MESSAGE);
+          isCloudReady = false;
+          showSyncErrorStatus();
+          if (!quiet) showToast(hasUserScopedLocalData ? 'Could not sync cloud data' : CLOUD_NOT_LOADED_MESSAGE);
         }
         return false;
       } finally {
         if (identityVersion === cloudIdentityVersion) isCloudHydrating = false;
       }
-      return shouldUploadLocalCache ? pushStoreToCloud() : true;
+      return shouldUpload ? pushStoreToCloud() : true;
     }
 
     function scheduleCloudSave() {
       clearTimeout(cloudSaveTimer);
-      cloudSaveTimer = setTimeout(retryCloudSync, 700);
+      cloudSaveTimer = setTimeout(() => {
+        if (isCloudHydrating) scheduleCloudSave();
+        else void retryCloudSync();
+      }, 700);
     }
 
-    // Returns true only when the upload succeeded.
-    async function pushStoreToCloud() {
-      if (!supabaseClient || !cloudUser || isCloudHydrating || !isCloudReady) return false;
+    // Upload only if the cloud still holds the version this tab started from.
+    // The database checks and saves in one step, so two devices cannot overwrite each other.
+    async function uploadStore() {
       const userId = cloudUser.id;
       const identityVersion = cloudIdentityVersion;
       const saveCount = storeSaveCount;
@@ -3606,42 +3699,117 @@
       setCloudStatus('Saving...', 'syncing');
       try {
         // Recorded first, so an upload whose reply is lost is still recognised as ours.
-        updateSyncMeta(userId, { sentAt });
-        const { error } = await supabaseClient.from(CLOUD_TABLE).upsert({ user_id: userId, data: store, updated_at: sentAt }, { onConflict: 'user_id' });
-        if (error) throw error;
-        updateSyncMeta(userId, saveCount === storeSaveCount ? { base: sentAt, pending: false } : { base: sentAt });
-        if (identityVersion === cloudIdentityVersion && cloudUser?.id === userId) setCloudStatus('Synced', 'online');
-        return true;
+        cloudSentAt = sentAt;
+        if (isLocalCacheCurrent && ownsLocalCache(userId)) writeSyncMeta(userId);
+        const table = supabaseClient.from(CLOUD_TABLE);
+        const { data, error } = await (cloudBase
+          ? table.update({ data: store, updated_at: sentAt }).eq('user_id', userId).eq('updated_at', cloudBase).select('updated_at')
+          : table.insert({ user_id: userId, data: store, updated_at: sentAt }).select('updated_at'));
+        if (error && error.code !== '23505') throw error; // 23505 = another device created the row first
+        if (identityVersion !== cloudIdentityVersion || cloudUser?.id !== userId) return 'error';
+        if (error || !data?.length) {
+          cloudSentAt = null; // the database refused it, so the version in the cloud is not ours
+          return 'conflict';
+        }
+        cloudBase = sentAt;
+        cloudSentAt = null;
+        hasUnsavedChanges = saveCount !== storeSaveCount;
+        if (ownsLocalCache(userId)) writeSyncMeta(userId);
+        showSyncedStatus();
+        return 'saved';
       } catch (err) {
         console.error(err);
         if (identityVersion === cloudIdentityVersion && cloudUser?.id === userId) {
           isCloudReady = false; // re-read the cloud before the next upload; it may have changed meanwhile
-          setCloudStatus('Sync error', 'error');
+          showSyncErrorStatus();
         }
-        return false;
+        return 'error';
       }
     }
 
-    // Upload this device's data, re-reading the cloud first if the last read or upload failed.
-    async function retryCloudSync() {
-      if (!cloudUser || isCloudHydrating) return false;
-      if (isCloudReady) return pushStoreToCloud();
+    // Returns true only when this tab's data is in the cloud.
+    async function pushStoreToCloud() {
+      while (cloudPushInFlight) await cloudPushInFlight; // one upload at a time
+      if (!supabaseClient || !cloudUser || isCloudHydrating || !isCloudReady) return false;
+      if (!hasUnsavedChanges && cloudBase) return true;
+      cloudPushInFlight = uploadStore();
+      let result;
+      try {
+        result = await cloudPushInFlight;
+      } finally {
+        cloudPushInFlight = null;
+      }
+      return result === 'conflict' ? hydrateFromCloud() : result === 'saved';
+    }
+
+    // Run a sync step and redraw only if cloud data replaced what is on screen.
+    async function runCloudSync(step) {
       const identityVersion = cloudIdentityVersion;
       const storeBefore = store;
-      const synced = await hydrateFromCloud({ identityVersion });
-      // Redraw only when cloud data replaced what is on screen, so typing is not interrupted.
-      if (identityVersion === cloudIdentityVersion && store !== storeBefore) renderPlannerApp();
+      const synced = await step();
+      if (identityVersion === cloudIdentityVersion && store !== storeBefore) {
+        renderPlannerApp();
+        if (!document.getElementById('daily-weekly-view').classList.contains('hidden')) renderWeeklyPlanner();
+      }
       return synced;
+    }
+
+    // Upload this tab's data, re-reading the cloud first if the last read or upload failed.
+    async function retryCloudSync() {
+      if (!cloudUser || isCloudHydrating) return false;
+      return runCloudSync(() => isCloudReady ? pushStoreToCloud() : hydrateFromCloud());
+    }
+
+    // Look for newer cloud data, and upload this tab's edits if there are any.
+    async function checkCloudNow({ quiet = false } = {}) {
+      while (cloudPushInFlight) await cloudPushInFlight;
+      if (!cloudUser || isCloudHydrating) return false;
+      return runCloudSync(() => hydrateFromCloud({ quiet }));
     }
 
     async function syncNow() {
       closeModal('account-modal');
-      const synced = await retryCloudSync();
-      showToast(synced ? 'Synced ☁️' : 'Sync ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+      const storeBefore = store;
+      const hadUnsavedChanges = hasUnsavedChanges;
+      const synced = await checkCloudNow();
+      if (!synced) showToast('Sync ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+      else if (store !== storeBefore) showToast('Synced ☁️ โหลดข้อมูลล่าสุดแล้ว');
+      else showToast(hadUnsavedChanges ? 'Synced ☁️' : 'Synced ☁️ เป็นข้อมูลล่าสุดแล้ว');
     }
 
+    function isUserEditing() {
+      const active = document.activeElement;
+      return Boolean(
+        active?.matches?.('input:not([type="checkbox"]):not([type="radio"]), textarea, select, [contenteditable="true"]') ||
+        document.querySelector('[id$="-modal"]:not(.hidden)') ||
+        window.timeBlockDragState || visionDrag
+      );
+    }
+
+    function scheduleCloudCheck() {
+      clearTimeout(cloudCheckTimer);
+      cloudCheckTimer = setTimeout(checkCloudOnReturn, 3000);
+    }
+
+    // Coming back to this tab: pick up changes made on other devices.
+    function checkCloudOnReturn() {
+      if (document.visibilityState !== 'visible' || !cloudUser) return;
+      if (isUserEditing() || isCloudHydrating) return scheduleCloudCheck();
+      if (Date.now() - lastCloudCheckAt < 2500) return;
+      void checkCloudNow({ quiet: true });
+    }
+
+    document.addEventListener('visibilitychange', checkCloudOnReturn);
+    window.addEventListener('focus', checkCloudOnReturn);
     window.addEventListener('online', () => {
-      if (cloudUser && (!isCloudReady || getSyncMeta(cloudUser.id).pending)) void retryCloudSync();
+      if (cloudUser && (!isCloudReady || hasUnsavedChanges)) void retryCloudSync();
+    });
+    // Warn only when closing would really lose edits: not in the cloud and not in this browser.
+    window.addEventListener('beforeunload', event => {
+      if (cloudUser && hasUnsavedChanges && !isLocalCacheCurrent) {
+        event.preventDefault();
+        event.returnValue = '';
+      }
     });
 
     async function signOutCloud() {
