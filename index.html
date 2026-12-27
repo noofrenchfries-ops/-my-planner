@@ -880,6 +880,15 @@
   }
 </style>
 
+<style id="desktop-header-layout-fix">
+  /* Keep the desktop header in one stable row from the first paint. */
+  @media (min-width: 1024px) {
+    header > div:first-child { flex-wrap: nowrap !important; }
+    #main-mode-nav { width: auto !important; flex: 0 0 auto !important; order: 2 !important; }
+    #main-mode-nav > button { flex: 0 0 auto !important; }
+    header > div:first-child > div:last-child { order: 3 !important; flex: 0 0 auto !important; }
+  }
+</style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-sage-100 selection:text-sage-700">
 
@@ -905,12 +914,12 @@
       </div>
 
       <!-- Main Mode Navigation Tabs -->
-      <nav class="flex items-center p-1 rounded-2xl bg-stone-200/70 border border-stone-200/80 order-3 lg:order-2 w-full lg:w-auto justify-center overflow-x-auto">
+      <nav id="main-mode-nav" class="flex items-center p-1 rounded-2xl bg-stone-200/70 border border-stone-200/80 order-3 lg:order-2 w-full lg:w-auto justify-center overflow-x-auto">
         <button id="tab-btn-vision" onclick="switchMainTab('vision')" class="flex-1 lg:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-white text-sage-700 shadow-xs whitespace-nowrap"><span>✨ Vision Board</span></button>
         <button
           id="tab-btn-daily"
           onclick="switchMainTab('daily')"
-          class="flex-1 lg:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-white text-sage-700 shadow-xs whitespace-nowrap"
+          class="flex-1 lg:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer text-stone-600 hover:text-stone-900 whitespace-nowrap"
         >
           <span>📅 Planner</span>
         </button>
