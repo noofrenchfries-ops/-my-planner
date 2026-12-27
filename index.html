@@ -3659,6 +3659,29 @@
         tools.children[0].onclick=e=>{e.stopPropagation();visionRotate(item.id);};
         tools.children[1].onclick=e=>{e.stopPropagation();visionDelete(item.id);};
         el.appendChild(tools);
+        if(item.type==='image'){
+          const img=el.querySelector('img');
+          const resize=document.createElement('button');resize.type='button';resize.className='vision-resize-handle';resize.title='Resize image';resize.setAttribute('aria-label','Resize image');resize.textContent='⌟';el.appendChild(resize);
+          resize.addEventListener('pointerdown',e=>{
+            e.preventDefault();e.stopPropagation();
+            const ratio=(img&&img.naturalWidth&&img.naturalHeight)?img.naturalWidth/img.naturalHeight:((item.w||190)/(item.h||190));
+            visionDrag={id:item.id,mode:'resize-image',startX:e.clientX,startY:e.clientY,origW:item.w||190,origH:item.h||190,ratio};
+            resize.setPointerCapture(e.pointerId);el.classList.add('selected');
+          });
+          resize.addEventListener('pointermove',e=>{
+            if(!visionDrag||visionDrag.id!==item.id||visionDrag.mode!=='resize-image')return;
+            const rect=canvas.getBoundingClientRect();
+            const dx=e.clientX-visionDrag.startX,dy=e.clientY-visionDrag.startY;
+            const ratio=visionDrag.ratio||1;
+            const delta=Math.abs(dx)>=Math.abs(dy)*ratio?dx:dy*ratio;
+            const maxW=Math.min(rect.width-(item.x||0),(rect.height-(item.y||0))*ratio);
+            item.w=Math.max(80,Math.min(maxW,visionDrag.origW+delta));
+            item.h=item.w/ratio;
+            el.style.width=item.w+'px';el.style.height=item.h+'px';
+          });
+          const finishImageResize=()=>{if(visionDrag&&visionDrag.id===item.id&&visionDrag.mode==='resize-image'){visionDrag=null;visionSave();el.classList.remove('selected');}};
+          resize.addEventListener('pointerup',finishImageResize);resize.addEventListener('pointercancel',finishImageResize);
+        }
         if(item.type==='note'||item.type==='quote'){
           const resize=document.createElement('button');resize.type='button';resize.className='vision-resize-handle';resize.title='Resize';resize.setAttribute('aria-label','Resize note');resize.textContent='⌟';el.appendChild(resize);
           resize.addEventListener('pointerdown',e=>{
