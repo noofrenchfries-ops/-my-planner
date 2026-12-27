@@ -324,7 +324,7 @@
   }
 
   /* Daily welcome banner — day/night still backgrounds with gentle foreground motion */
-  .daily-welcome-banner{aspect-ratio:4.4 / 1;min-height:290px;background-color:#F7E9DF;background-image:url('https://noofrenchfries-ops.github.io/-my-planner/Planner_Day.jpg');background-size:cover;background-repeat:no-repeat;background-position:center center;isolation:isolate;transition:background-color .5s ease}
+  .daily-welcome-banner{aspect-ratio:4.4 / 1;min-height:290px;max-width:100%;background-color:#F7E9DF;background-image:url('https://noofrenchfries-ops.github.io/-my-planner/Planner_Day.jpg');background-size:cover;background-repeat:no-repeat;background-position:center center;isolation:isolate;transition:background-color .5s ease}
   .daily-welcome-banner .relative.z-10{min-height:100%}
   .daily-welcome-banner.is-night{background-image:url('https://noofrenchfries-ops.github.io/-my-planner/Planner_Night.jpg');background-color:#17243B}
   .daily-welcome-banner:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,248,239,.94) 0%,rgba(255,248,239,.82) 36%,rgba(255,248,239,.32) 62%,rgba(255,248,239,.04) 100%);z-index:1;pointer-events:none;transition:background .5s ease}
@@ -904,8 +904,22 @@
 </style>
 
 <style id="desktop-header-layout-fix">
+  /* Tablets and laptops: logo and utilities on the first row, tabs across the second. */
+  @media (min-width: 641px) and (max-width: 1519.98px) {
+    header > div:first-child > div:last-child { order: 2 !important; flex: 0 0 auto !important; }
+    #main-mode-nav { width: 100% !important; order: 3 !important; }
+    #main-mode-nav > button { flex: 1 1 0% !important; }
+  }
+  /* Smaller tablets: drop the badge, then the tagline, so the first row still fits. */
+  @media (min-width: 641px) and (max-width: 899.98px) {
+    header h1 + span { display: none !important; }
+  }
+  @media (min-width: 641px) and (max-width: 849.98px) {
+    header h1 { white-space: nowrap; }
+    header > div:first-child > div:first-child p { display: none !important; }
+  }
   /* Keep the desktop header in one stable row from the first paint. */
-  @media (min-width: 1024px) {
+  @media (min-width: 1520px) {
     header > div:first-child { flex-wrap: nowrap !important; }
     #main-mode-nav { width: auto !important; flex: 0 0 auto !important; order: 2 !important; }
     #main-mode-nav > button { flex: 0 0 auto !important; }
