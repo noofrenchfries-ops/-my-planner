@@ -6852,12 +6852,14 @@
     function initWelcomeWaterRipple() {
       const banner = document.querySelector('.daily-welcome-banner');
       if (!banner) return;
-      banner.addEventListener('click', (event) => {
+      let lastHoverRipple = 0;
+
+      function createWaterRipple(event) {
         const rect = banner.getBoundingClientRect();
         const x = (event.clientX - rect.left) / rect.width;
         const y = (event.clientY - rect.top) / rect.height;
         // Restrict the interaction to the illustrated lake area.
-        if (x < 0.43 || x > 0.82 || y < 0.48 || y > 0.92) return;
+        if (x < 0.43 || x > 0.82 || y < 0.48 || y > 0.92) return false;
         const ripple = document.createElement('span');
         ripple.className = 'welcome-water-ripple';
         ripple.setAttribute('aria-hidden', 'true');
@@ -6865,6 +6867,21 @@
         ripple.style.top = (event.clientY - rect.top) + 'px';
         banner.appendChild(ripple);
         window.setTimeout(() => ripple.remove(), 1500);
+        return true;
+      }
+
+      // Mouse hover: create gentle ripples while the pointer moves over the lake.
+      banner.addEventListener('pointermove', (event) => {
+        if (event.pointerType !== 'mouse') return;
+        const now = Date.now();
+        if (now - lastHoverRipple < 520) return;
+        if (createWaterRipple(event)) lastHoverRipple = now;
+      });
+
+      // Touch fallback: tap the lake to create a ripple on mobile devices.
+      banner.addEventListener('click', (event) => {
+        if (event.pointerType === 'mouse') return;
+        createWaterRipple(event);
       });
     }
 
