@@ -2231,6 +2231,29 @@
     </button>
   </footer>
 
+  <!-- VISION BOARD TEXT MODAL -->
+  <div id="vision-text-modal" class="hidden fixed inset-0 z-[70] bg-[#514451]/40 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this)visionCloseTextModal()">
+    <div class="w-full max-w-md overflow-hidden rounded-3xl border border-[#F0DCE8] bg-[#FFFCFA] shadow-2xl animate-modal">
+      <div class="relative px-6 pt-6 pb-5 bg-gradient-to-br from-[#FFF0F5] via-[#FFF8F5] to-[#F2ECFA]">
+        <button type="button" onclick="visionCloseTextModal()" class="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-white/80 text-[#9A7D91] hover:bg-white" aria-label="Close">×</button>
+        <div class="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-white/80 text-xl shadow-sm" id="vision-text-icon">✍️</div>
+        <p class="text-[10px] font-bold uppercase tracking-[.18em] text-[#B58A9F]">A little note to your future self</p>
+        <h3 id="vision-text-heading" class="mt-1 text-xl font-extrabold text-[#755E72]">Add a note</h3>
+        <p id="vision-text-description" class="mt-1 text-xs text-[#9B8797]">เขียนสิ่งที่อยากจำ เป้าหมาย หรือความฝันของคุณ</p>
+      </div>
+      <form class="space-y-4 p-6" onsubmit="visionSaveTextModal(event)">
+        <textarea id="vision-text-input" rows="4" maxlength="500" required placeholder="เริ่มเขียนสิ่งที่อยู่ในใจได้เลย..." class="w-full resize-y rounded-2xl border border-[#EADCE7] bg-white p-4 text-sm leading-relaxed text-[#715B6D] placeholder:text-[#C1B1BE] outline-none transition focus:border-[#D7B5CC] focus:ring-4 focus:ring-[#F8EAF1]"></textarea>
+        <div class="flex items-center justify-between gap-3">
+          <span id="vision-text-counter" class="text-[10px] text-[#B49EAE]">0 / 500</span>
+          <div class="flex gap-2">
+            <button type="button" onclick="visionCloseTextModal()" class="rounded-xl border border-[#EADCE7] bg-white px-4 py-2.5 text-xs font-bold text-[#927D8D] hover:bg-[#FFF7FA]">Cancel</button>
+            <button type="submit" class="rounded-xl bg-gradient-to-r from-[#DFAFC4] to-[#C6B2DD] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:brightness-105">Save to my board ♡</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ========================================================= -->
   <!-- MODAL 1: ADD TIME BLOCK MODAL                             -->
   <!-- ========================================================= -->
@@ -3555,18 +3578,40 @@
       if(!Array.isArray(visionItems)) visionItems = [];
     }
     function visionSave(){ try { localStorage.setItem(VISION_STORAGE_KEY, JSON.stringify(visionItems)); } catch(e){ showToast('Storage is full. Try a smaller image.'); } }
-    function visionAddText(){
-      const text = prompt('Write a goal or reminder ✨');
-      if(!text || !text.trim()) return;
-      visionItems.push({id:'v-'+Date.now(),type:'note',text:text.trim(),x:30+Math.random()*100,y:35+Math.random()*100,w:190,h:120,rotation:(Math.random()*4-2),color:['#FFF1F5','#F5F0FF','#FFF7E5','#EFF8F1'][visionItems.length%4]});
-      visionSave(); renderVisionBoard();
+    let visionTextModalMode = 'note';
+    let visionEditingTextId = null;
+    function visionOpenTextModal(mode='note', item=null){
+      visionTextModalMode=mode; visionEditingTextId=item?.id||null;
+      const quote=mode==='quote';
+      document.getElementById('vision-text-icon').textContent=quote?'♡':'✍️';
+      document.getElementById('vision-text-heading').textContent=item?'Edit '+(quote?'quote':'note'):(quote?'Add an inspiring quote':'Add a note');
+      document.getElementById('vision-text-description').textContent=quote?'เก็บประโยคที่อยากเตือนใจหรือเติมพลังให้ตัวเอง':'เขียนเป้าหมาย ความฝัน หรือสิ่งที่อยากจำ';
+      const input=document.getElementById('vision-text-input');
+      input.value=item?(quote?(item.text||'').replace(/^“|”$/g,''):item.text||''):'';
+      document.getElementById('vision-text-counter').textContent=input.value.length+' / 500';
+      document.getElementById('vision-text-modal').classList.remove('hidden');
+      setTimeout(()=>input.focus(),80);
     }
-    function visionAddQuote(){
-      const text = prompt('Add a quote that inspires you ♡');
-      if(!text || !text.trim()) return;
-      visionItems.push({id:'v-'+Date.now(),type:'quote',text:'“'+text.trim()+'”',x:50+Math.random()*100,y:55+Math.random()*100,w:220,h:130,rotation:(Math.random()*3-1.5),color:'#FFF3F7'});
-      visionSave(); renderVisionBoard();
+    function visionCloseTextModal(){
+      document.getElementById('vision-text-modal').classList.add('hidden');
+      visionEditingTextId=null;
     }
+    document.addEventListener('input',event=>{if(event.target?.id==='vision-text-input')document.getElementById('vision-text-counter').textContent=event.target.value.length+' / 500';});
+    function visionSaveTextModal(event){
+      event.preventDefault();
+      const value=document.getElementById('vision-text-input').value.trim();
+      if(!value)return;
+      if(visionEditingTextId){
+        const item=visionItems.find(x=>x.id===visionEditingTextId);
+        if(item)item.text=visionTextModalMode==='quote'?'“'+value+'”':value;
+      }else{
+        const quote=visionTextModalMode==='quote';
+        visionItems.push({id:'v-'+Date.now(),type:visionTextModalMode,text:quote?'“'+value+'”':value,x:quote?50+Math.random()*100:30+Math.random()*100,y:quote?55+Math.random()*100:35+Math.random()*100,w:quote?220:190,h:quote?130:120,rotation:quote?(Math.random()*3-1.5):(Math.random()*4-2),color:quote?'#FFF3F7':['#FFF1F5','#F5F0FF','#FFF7E5','#EFF8F1'][visionItems.length%4]});
+      }
+      visionSave(); visionCloseTextModal(); renderVisionBoard();
+    }
+    function visionAddText(){ visionOpenTextModal('note'); }
+    function visionAddQuote(){ visionOpenTextModal('quote'); }
     function visionAddImages(event){
       const files = Array.from(event.target.files || []);
       files.forEach(file=>{
@@ -3585,8 +3630,7 @@
     function visionRotate(id){ const item=visionItems.find(x=>x.id===id); if(!item)return; item.rotation=(Number(item.rotation)||0)+5; visionSave(); renderVisionBoard(); }
     function visionEdit(id){
       const item=visionItems.find(x=>x.id===id); if(!item || item.type==='image')return;
-      const text=prompt('Edit your note',item.text||''); if(text===null)return;
-      item.text=text; visionSave(); renderVisionBoard();
+      visionOpenTextModal(item.type==='quote'?'quote':'note',item);
     }
     function renderVisionBoard(){
       const canvas=document.getElementById('vision-board-canvas'); if(!canvas)return;
