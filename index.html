@@ -164,8 +164,7 @@
     #tab-btn-daily,
     #tab-btn-finance,
     #tab-btn-work,
-    #tab-btn-content,
-    #tab-btn-vision{
+    #tab-btn-content{
       min-width:0 !important;
       padding-left:6px !important;
       padding-right:6px !important;
@@ -173,6 +172,12 @@
       font-size:11px !important;
       flex:1 1 auto !important;
     }
+  }
+
+  /* Phones: keep all four Planner sub-tabs on one row. */
+  @media (max-width: 640px){
+    #daily-subtab-nav{ width:100%; gap:2px; padding:4px; }
+    #daily-subtab-nav > button{ flex:1 1 auto; padding:8px 4px; font-size:11px; white-space:nowrap; }
   }
 
   .vision-board-canvas{min-height:680px;background-color:#FFFCFA;background-image:radial-gradient(#EADCE7 1px,transparent 1px);background-size:22px 22px;touch-action:pan-y}
@@ -980,13 +985,6 @@
         >
           <span>💡 Idea</span>
         </button>
-        <button
-          id="tab-btn-vision"
-          onclick="switchMainTab('vision')"
-          class="flex-1 lg:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer text-stone-600 hover:text-stone-900 whitespace-nowrap"
-        >
-          <span>✨ Vision Board</span>
-        </button>
       </nav>
 
       <!-- Top Right Utilities -->
@@ -1021,9 +1019,46 @@
   </header>
 
   <!-- ========================================================= -->
-  <!-- VISION BOARD -->
+  <!-- TAB 1: DAILY PLANNER & HABIT TRACKER                      -->
   <!-- ========================================================= -->
-  <main id="view-tab-vision" class="hidden flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+  <main id="view-tab-daily" class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+    <!-- Daily Welcome Banner -->
+    <section class="daily-welcome-banner relative overflow-hidden rounded-[26px] border border-[#F1DCCF] shadow-soft">
+      <canvas class="welcome-motion welcome-motion-scene" aria-hidden="true"></canvas>
+      <canvas class="welcome-motion welcome-motion-life" aria-hidden="true"></canvas>
+      <div class="relative z-10 flex min-h-[190px] sm:min-h-[220px] items-center px-5 py-6 sm:px-9 sm:py-8">
+        <div class="max-w-xl">
+          <p class="welcome-eyebrow mb-2 text-[10px] sm:text-xs font-bold uppercase tracking-[0.22em] text-[#987C70]">A little space for a better day</p>
+          <h1 id="daily-welcome-greeting" class="text-2xl sm:text-4xl font-bold leading-tight text-[#51443F]">Good morning!</h1>
+          <p id="daily-welcome-date" class="mt-2 text-xs sm:text-sm font-medium text-[#806F67]"></p>
+          <p class="welcome-note mt-3 max-w-sm text-[11px] sm:text-xs leading-relaxed text-[#8A776E]">Take a breath, find your focus, and make today your own. 🌷</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Daily Planner Sub Navigation -->
+    <div id="daily-subtab-nav" class="bg-white rounded-2xl border border-stone-200/80 shadow-card p-1.5 flex items-center gap-1 w-fit">
+      <button id="daily-subtab-vision" onclick="switchDailySubTab('vision')"
+        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-stone-600 hover:text-stone-900 transition-all cursor-pointer">
+        ✨ Vision Board
+      </button>
+      <button id="daily-subtab-monthly" onclick="switchDailySubTab('monthly')"
+        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sage-100 text-sage-700 transition-all cursor-pointer">
+        🗓️ Monthly
+      </button>
+      <button id="daily-subtab-weekly" onclick="switchDailySubTab('weekly')"
+        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-stone-600 hover:text-stone-900 transition-all cursor-pointer">
+        🗓️ Weekly
+      </button>
+      <button id="daily-subtab-daily" onclick="switchDailySubTab('daily')"
+        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-stone-600 hover:text-stone-900 transition-all cursor-pointer">
+        📅 Today
+      </button>
+    </div>
+
+    <!-- VISION BOARD / ANNUAL RESET -->
+    <section id="daily-vision-view" class="hidden space-y-5">
     <section class="rounded-3xl border border-[#F0DCE7] bg-gradient-to-br from-[#FFF8F5] via-[#FFF9FC] to-[#F7F0FC] p-5 sm:p-7 shadow-soft">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div><p class="text-xs font-bold tracking-wider text-[#B58A9F] uppercase">Look Back · Reset · Look Forward</p><h1 class="mt-1 text-2xl sm:text-3xl font-extrabold text-[#6E5368]">✨ My Annual Reset</h1><p class="mt-2 text-xs sm:text-sm text-[#927D8D]">ทบทวนตัวเอง ปรับทิศทางชีวิต และสร้างภาพปีที่อยากใช้ชีวิต</p></div>
@@ -1053,42 +1088,7 @@
     </section>
     <section class="rounded-3xl border border-[#EADCE7] bg-white/80 p-5 shadow-soft"><div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><h2 class="text-sm font-extrabold text-[#755E72]">🌷 Annual Summary</h2><p class="mt-1 text-xs text-[#A58AA0]">รวบรวมสิ่งที่คุณทบทวนและตั้งใจไว้ในปีนี้</p></div><button type="button" onclick="reflectionShowSummary()" class="rounded-xl bg-[#F8EAF1] px-4 py-2.5 text-xs font-bold text-[#815F78] hover:bg-[#F3DFE9]">View summary</button></div><div id="reflection-summary" class="hidden mt-4 space-y-4"></div></section>
     <p class="text-[10px] text-stone-400 text-center">Annual Reset บันทึกแยกตามปีและแยกจาก Planner / Finance / Work</p>
-  </main>
-
-  <!-- ========================================================= -->
-  <!-- TAB 1: DAILY PLANNER & HABIT TRACKER                      -->
-  <!-- ========================================================= -->
-  <main id="view-tab-daily" class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
-
-    <!-- Daily Welcome Banner -->
-    <section class="daily-welcome-banner relative overflow-hidden rounded-[26px] border border-[#F1DCCF] shadow-soft">
-      <canvas class="welcome-motion welcome-motion-scene" aria-hidden="true"></canvas>
-      <canvas class="welcome-motion welcome-motion-life" aria-hidden="true"></canvas>
-      <div class="relative z-10 flex min-h-[190px] sm:min-h-[220px] items-center px-5 py-6 sm:px-9 sm:py-8">
-        <div class="max-w-xl">
-          <p class="welcome-eyebrow mb-2 text-[10px] sm:text-xs font-bold uppercase tracking-[0.22em] text-[#987C70]">A little space for a better day</p>
-          <h1 id="daily-welcome-greeting" class="text-2xl sm:text-4xl font-bold leading-tight text-[#51443F]">Good morning!</h1>
-          <p id="daily-welcome-date" class="mt-2 text-xs sm:text-sm font-medium text-[#806F67]"></p>
-          <p class="welcome-note mt-3 max-w-sm text-[11px] sm:text-xs leading-relaxed text-[#8A776E]">Take a breath, find your focus, and make today your own. 🌷</p>
-        </div>
-      </div>
     </section>
-
-    <!-- Daily Planner Sub Navigation -->
-    <div class="bg-white rounded-2xl border border-stone-200/80 shadow-card p-1.5 flex items-center gap-1 w-fit">
-      <button id="daily-subtab-monthly" onclick="switchDailySubTab('monthly')"
-        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sage-100 text-sage-700 transition-all cursor-pointer">
-        🗓️ Monthly
-      </button>
-      <button id="daily-subtab-weekly" onclick="switchDailySubTab('weekly')"
-        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-stone-600 hover:text-stone-900 transition-all cursor-pointer">
-        🗓️ Weekly
-      </button>
-      <button id="daily-subtab-daily" onclick="switchDailySubTab('daily')"
-        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-stone-600 hover:text-stone-900 transition-all cursor-pointer">
-        📅 Today
-      </button>
-    </div>
 
     <!-- MONTHLY OVERVIEW -->
     <section id="daily-monthly-view" class="space-y-5">
@@ -3861,8 +3861,6 @@
 
 
     function switchMainTab(tab) {
-      const visionView = document.getElementById('view-tab-vision');
-      const btnVision = document.getElementById('tab-btn-vision');
       const dailyView = document.getElementById('view-tab-daily');
       const contentView = document.getElementById('view-tab-content');
       const financeView = document.getElementById('view-tab-finance');
@@ -3875,22 +3873,16 @@
       const activeClass = 'flex-1 lg:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-white text-sage-700 shadow-xs whitespace-nowrap';
       const inactiveClass = 'flex-1 lg:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer text-stone-600 hover:text-stone-900 whitespace-nowrap';
 
-      visionView.classList.add('hidden');
       dailyView.classList.add('hidden');
       contentView.classList.add('hidden');
       financeView.classList.add('hidden');
       workView.classList.add('hidden');
-      btnVision.className = inactiveClass;
       btnDaily.className = inactiveClass;
       btnContent.className = inactiveClass;
       btnFinance.className = inactiveClass;
       btnWork.className = inactiveClass;
 
-      if (tab === 'vision') {
-        visionView.classList.remove('hidden');
-        btnVision.className = activeClass;
-        renderVisionBoard();
-      } else if (tab === 'daily') {
+      if (tab === 'daily') {
         dailyView.classList.remove('hidden');
         btnDaily.className = activeClass;
         renderDailyPlanner();
@@ -8745,21 +8737,26 @@
     }
 
     function switchDailySubTab(tab) {
+      const vision = document.getElementById('daily-vision-view');
       const monthly = document.getElementById('daily-monthly-view');
       const weekly = document.getElementById('daily-weekly-view');
       const daily = document.getElementById('daily-detail-view');
+      const vb = document.getElementById('daily-subtab-vision');
       const mb = document.getElementById('daily-subtab-monthly');
       const wb = document.getElementById('daily-subtab-weekly');
       const db = document.getElementById('daily-subtab-daily');
       const active = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sage-100 text-sage-700 transition-all cursor-pointer';
       const inactive = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-stone-600 hover:text-stone-900 transition-all cursor-pointer';
+      vision.classList.toggle('hidden', tab !== 'vision');
       monthly.classList.toggle('hidden', tab !== 'monthly');
       weekly.classList.toggle('hidden', tab !== 'weekly');
       daily.classList.toggle('hidden', tab !== 'daily');
+      vb.className = tab === 'vision' ? active : inactive;
       mb.className = tab === 'monthly' ? active : inactive;
       wb.className = tab === 'weekly' ? active : inactive;
       db.className = tab === 'daily' ? active : inactive;
-      if (tab === 'monthly') renderMonthlyOverview();
+      if (tab === 'vision') renderVisionBoard();
+      else if (tab === 'monthly') renderMonthlyOverview();
       else if (tab === 'weekly') renderWeeklyPlanner();
       else renderDailyPlanner();
       lucide.createIcons();
