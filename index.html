@@ -3630,8 +3630,7 @@
       document.getElementById('vision-board-heading').textContent='✨ My '+annualResetYear()+' Vision Board';
     }
     function reflectionRender(){
-      const yearSelect=document.getElementById('reflection-year');if(!yearSelect)return;
-      if(!yearSelect.options.length){const y=new Date().getFullYear();for(let n=y-2;n<=y+2;n++){const o=document.createElement('option');o.value=n;o.textContent=n;yearSelect.appendChild(o);}yearSelect.value=y;}
+      if(!document.getElementById('annual-reset-year'))return;
       const data=reflectionGetData();let done=0;
       const grid=document.getElementById('reflection-card-grid');
       grid.innerHTML=REFLECTION_TOPICS.map(t=>{const filled=!!(data[t.id]&&data[t.id].trim());if(filled)done++;return '<button type="button" onclick="reflectionOpenTopic(\''+t.id+'\')" class="min-h-[132px] rounded-2xl border border-[#EADCE7] bg-white p-4 text-left shadow-sm hover:-translate-y-0.5 hover:shadow-md hover:border-[#D9B9CF] transition"><span class="text-2xl">'+t.icon+'</span><span class="mt-3 block text-xs sm:text-sm font-extrabold text-[#755E72]">'+t.title+'</span><span class="mt-1 block text-[10px] text-[#A58AA0]">'+(filled?'✓ Written':'Tap to reflect')+'</span></button>';}).join('');
@@ -3663,8 +3662,11 @@
     }
     function reflectionCloseEditor(){reflectionActiveTopic=null;document.getElementById('reflection-editor').classList.add('hidden');}
     function reflectionShowSummary(){
-      const data=reflectionGetData(),box=document.getElementById('reflection-summary');
-      box.innerHTML=REFLECTION_TOPICS.map(t=>'<article class="rounded-2xl bg-[#FFFAFC] p-4"><h3 class="text-sm font-bold text-[#755E72]">'+t.icon+' '+t.title+'</h3><p class="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-[#806B7C]">'+(data[t.id]||'ยังไม่มีบันทึก') .replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p></article>').join('');
+      const data=reflectionGetData(),reset=annualResetGetData(),box=document.getElementById('reflection-summary');
+      const escapeText=v=>(v||'ยังไม่มีบันทึก').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+      const review=REFLECTION_TOPICS.map(t=>'<article class="rounded-2xl bg-[#FFFAFC] p-4"><h3 class="text-sm font-bold text-[#755E72]">'+t.icon+' '+t.title+'</h3><p class="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-[#806B7C]">'+escapeText(data[t.id])+'</p></article>').join('');
+      const resetCards=[['💗 สิ่งที่อยากเก็บไว้',reset.keep],['🍃 สิ่งที่อยากปล่อยวาง',reset.release],['🌷 สิ่งที่อยากเปลี่ยนแปลง',reset.change],['✨ ชีวิตแบบที่อยากสร้าง',reset.life]].map(x=>'<article class="rounded-2xl bg-[#F9F5FA] p-4"><h3 class="text-sm font-bold text-[#755E72]">'+x[0]+'</h3><p class="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-[#806B7C]">'+escapeText(x[1])+'</p></article>').join('');
+      box.innerHTML='<h3 class="text-sm font-extrabold text-[#755E72]">🪞 Look Back</h3>'+review+'<h3 class="pt-2 text-sm font-extrabold text-[#755E72]">🌱 Reset Myself</h3>'+resetCards;
       box.classList.toggle('hidden');
     }
     function visionLoad(){
