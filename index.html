@@ -180,9 +180,7 @@
   .vision-item img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
   .vision-item-note{min-width:120px;min-height:80px;padding:14px;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;color:#715B6D;font-size:13px;line-height:1.6}
   .vision-resize-handle{position:absolute;right:2px;bottom:2px;width:18px;height:18px;border-radius:6px;background:rgba(255,255,255,.92);border:1px solid #E8D5E2;color:#A987A0;display:flex;align-items:center;justify-content:center;font-size:12px;line-height:1;cursor:nwse-resize;touch-action:none;box-shadow:0 1px 4px rgba(100,70,95,.12)}
-  .vision-width-handle{position:absolute;top:50%;width:9px;height:38px;transform:translateY(-50%);border-radius:8px;background:rgba(255,255,255,.96);border:1px solid #DCC4D6;box-shadow:0 1px 5px rgba(100,70,95,.16);cursor:ew-resize;touch-action:none}
-  .vision-width-handle.left{left:2px}
-  .vision-width-handle.right{right:2px}
+
   .vision-item-tools{position:absolute;top:4px;right:4px;display:flex;gap:3px;opacity:0;transition:opacity .15s}
   .vision-item:hover .vision-item-tools,.vision-item.selected .vision-item-tools{opacity:1}
   .vision-item-tools button{width:24px;height:24px;border-radius:8px;background:rgba(255,255,255,.94);color:#8E7189;font-size:12px}
@@ -3668,23 +3666,6 @@
           });
           resize.addEventListener('pointerup',()=>{if(visionDrag&&visionDrag.id===item.id&&visionDrag.mode==='resize'){visionDrag=null;visionSave();el.classList.remove('selected');}});
           resize.addEventListener('pointercancel',()=>{if(visionDrag&&visionDrag.id===item.id){visionDrag=null;visionSave();el.classList.remove('selected');}});
-          ['left','right'].forEach(side=>{
-            const widthHandle=document.createElement('div');widthHandle.className='vision-width-handle '+side;widthHandle.title='Adjust width';widthHandle.setAttribute('aria-label','Adjust note width');el.appendChild(widthHandle);
-            widthHandle.addEventListener('pointerdown',e=>{
-              e.preventDefault();e.stopPropagation();
-              visionDrag={id:item.id,mode:side==='right'?'width-right':'width-left',side,startX:e.clientX,origW:item.w||190,origX:item.x||0};
-              widthHandle.setPointerCapture(e.pointerId);el.classList.add('selected');
-            });
-            widthHandle.addEventListener('pointermove',e=>{
-              if(!visionDrag||visionDrag.id!==item.id||!visionDrag.mode.startsWith('width-'))return;
-              const rect=canvas.getBoundingClientRect();const dx=e.clientX-visionDrag.startX;
-              if(side==='right') item.w=Math.max(120,Math.min(rect.width-(item.x||0),visionDrag.origW+dx));
-              else {const maxW=visionDrag.origW+visionDrag.origX;item.w=Math.max(120,Math.min(maxW,visionDrag.origW-dx));item.x=Math.max(0,visionDrag.origX+visionDrag.origW-item.w);}
-              el.style.width=item.w+'px';el.style.left=item.x+'px';
-            });
-            const finishWidth=()=>{if(visionDrag&&visionDrag.id===item.id&&visionDrag.mode.startsWith('width-')){visionDrag=null;visionSave();el.classList.remove('selected');}};
-            widthHandle.addEventListener('pointerup',finishWidth);widthHandle.addEventListener('pointercancel',finishWidth);
-          });
         }
         if(item.type!=='image') el.addEventListener('dblclick',()=>visionEdit(item.id));
         el.addEventListener('pointerdown',e=>{
