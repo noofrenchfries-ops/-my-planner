@@ -1069,7 +1069,7 @@
     <section id="annual-look-back" class="scroll-mt-5 space-y-4">
       <div class="flex items-end justify-between gap-3 px-1"><div><p class="text-[10px] font-bold uppercase tracking-wider text-[#B58A9F]">01 · Reflect on your year</p><h2 class="mt-1 text-xl font-extrabold text-[#755E72]">🪞 Look Back</h2><p class="mt-1 text-xs text-[#A58AA0]">มองย้อนกลับไปด้วยความเข้าใจ ไม่ใช่เพื่อตัดสินตัวเอง</p></div><span id="reflection-progress-label" class="shrink-0 text-[10px] font-bold text-[#A58AA0]">0 / 8 completed</span></div>
       <div class="h-2 rounded-full bg-white overflow-hidden"><div id="reflection-progress" class="h-full rounded-full bg-gradient-to-r from-[#E8BFD0] to-[#C9B5DF]" style="width:0%"></div></div>
-      <div id="reflection-card-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+      <div id="reflection-card-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
 
     </section>
     <section id="annual-reset-myself" class="scroll-mt-5 rounded-3xl border border-[#EADCE7] bg-white/85 p-5 sm:p-7 shadow-soft space-y-4">
@@ -3966,6 +3966,26 @@
       document.getElementById('reflection-progress-label').textContent=done+' / 8 completed';
       document.getElementById('reflection-progress').style.width=(done/8*100)+'%';
     }
+    // Grow each Look Back field to show all of its text.
+    function reflectionFitText(field){
+      if(!field.offsetWidth)return; // hidden: measured again when the tab opens
+      field.style.height='auto';
+      field.style.height=field.scrollHeight+'px';
+    }
+    function reflectionFitAll(){document.querySelectorAll('#reflection-card-grid textarea').forEach(reflectionFitText);}
+    // Text wraps differently when the tab opens, the screen turns or the web font arrives.
+    let reflectionWidthObserver=null;
+    function reflectionWatchWidth(grid){
+      if(reflectionWidthObserver||!window.ResizeObserver)return;
+      let width=0;
+      reflectionWidthObserver=new ResizeObserver(()=>{
+        if(grid.clientWidth===width)return;
+        width=grid.clientWidth;
+        reflectionFitAll();
+      });
+      reflectionWidthObserver.observe(grid);
+      document.fonts?.addEventListener?.('loadingdone',reflectionFitAll);
+    }
     function reflectionRender(){
       if(!document.getElementById('annual-reset-year'))return;
       const raw=reflectionGetData(),data=reflectionNormalizeData(raw);
@@ -3974,12 +3994,14 @@
       const grid=document.getElementById('reflection-card-grid');
       grid.innerHTML=REFLECTION_TOPICS.map(t=>{
         const items=data[t.id]||[];
-        const rows=items.map((value,index)=>'<div class="flex items-start gap-2 rounded-xl bg-[#FFFAFC] px-3 py-2.5"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D8AEC7]"></span><input type="text" data-reflection-topic="'+t.id+'" data-reflection-index="'+index+'" value="'+reflectionEscapeHtml(value)+'" maxlength="1000" placeholder="เขียนสิ่งที่อยากจดจำ..." class="min-w-0 flex-1 bg-transparent text-xs leading-relaxed text-[#806B7C] outline-none placeholder:text-[#C1B1BE] focus:ring-0"><button type="button" data-reflection-delete="'+t.id+'" data-reflection-index="'+index+'" aria-label="Delete item" class="shrink-0 rounded-lg px-2 text-sm text-[#B99CAD] hover:bg-[#F8EAF1] hover:text-[#8D637C]">×</button></div>').join('');
+        const rows=items.map((value,index)=>'<div class="flex items-start gap-2 rounded-xl bg-[#FFFAFC] px-3 py-2.5"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D8AEC7]"></span><textarea rows="1" data-reflection-topic="'+t.id+'" data-reflection-index="'+index+'" maxlength="1000" placeholder="เขียนสิ่งที่อยากจดจำ..." class="block resize-none overflow-hidden break-words min-w-0 flex-1 bg-transparent text-xs leading-relaxed text-[#806B7C] outline-none placeholder:text-[#C1B1BE] focus:ring-0">\n'+reflectionEscapeHtml(value)+'</textarea><button type="button" data-reflection-delete="'+t.id+'" data-reflection-index="'+index+'" aria-label="Delete item" class="shrink-0 rounded-lg px-2 text-sm text-[#B99CAD] hover:bg-[#F8EAF1] hover:text-[#8D637C]">×</button></div>').join('');
         return '<article class="min-w-0 rounded-2xl border border-[#EADCE7] bg-white p-3 sm:p-4 shadow-sm"><div class="flex items-center justify-between gap-2"><div class="flex min-w-0 items-center gap-2"><span class="text-2xl">'+t.icon+'</span><h3 class="min-w-0 text-xs sm:text-sm font-extrabold text-[#755E72]">'+t.title+'</h3></div><button type="button" data-reflection-add="'+t.id+'" aria-label="Add reflection" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#EADCE7] bg-[#FFF8FB] text-lg font-medium text-[#A77D98] hover:bg-[#F8EAF1]">+</button></div><div class="mt-3 space-y-2" data-reflection-list="'+t.id+'">'+rows+'</div><div class="mt-2 text-right"><span class="text-[10px] text-[#A58AA0]" data-reflection-count="'+t.id+'">'+items.filter(v=>String(v).trim()).length+' items</span></div></article>';
       }).join('');
       grid.querySelectorAll('[data-reflection-add]').forEach(button=>button.addEventListener('click',()=>reflectionAddItem(button.dataset.reflectionAdd)));
       grid.querySelectorAll('[data-reflection-delete]').forEach(button=>button.addEventListener('click',()=>reflectionDeleteItem(button.dataset.reflectionDelete,Number(button.dataset.reflectionIndex))));
-      grid.querySelectorAll('[data-reflection-topic][data-reflection-index]').forEach(input=>input.addEventListener('input',()=>reflectionUpdateItem(input.dataset.reflectionTopic,Number(input.dataset.reflectionIndex),input.value)));
+      grid.querySelectorAll('[data-reflection-topic][data-reflection-index]').forEach(input=>input.addEventListener('input',()=>{reflectionFitText(input);reflectionUpdateItem(input.dataset.reflectionTopic,Number(input.dataset.reflectionIndex),input.value);}));
+      reflectionFitAll();
+      reflectionWatchWidth(grid);
       reflectionUpdateProgress(data);
     }
     function reflectionAddItem(topicId){
@@ -3988,7 +4010,7 @@
       data[topicId].push('');
       if(!reflectionPersistData(data))return;
       reflectionRender();
-      const inputs=document.querySelectorAll('#reflection-card-grid input[data-reflection-topic="'+topicId+'"]');
+      const inputs=document.querySelectorAll('#reflection-card-grid textarea[data-reflection-topic="'+topicId+'"]');
       if(inputs.length)inputs[inputs.length-1].focus();
     }
     function reflectionUpdateItem(topicId,index,value){
@@ -4013,7 +4035,7 @@
     function reflectionShowSummary(){
       const data=reflectionGetData(),reset=annualResetGetData(),box=document.getElementById('reflection-summary');
       const escapeText=v=>(v||'ยังไม่มีบันทึก').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-      const review=REFLECTION_TOPICS.map(t=>{const value=Array.isArray(data[t.id])?data[t.id].filter(v=>String(v).trim()).join('\\n• '):data[t.id];return '<article class="rounded-2xl bg-[#FFFAFC] p-4"><h3 class="text-sm font-bold text-[#755E72]">'+t.icon+' '+t.title+'</h3><p class="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-[#806B7C]">'+escapeText(value)+'</p></article>';}).join('');
+      const review=REFLECTION_TOPICS.map(t=>{const value=Array.isArray(data[t.id])?data[t.id].filter(v=>String(v).trim()).map(v=>'• '+v).join('\n'):data[t.id];return '<article class="rounded-2xl bg-[#FFFAFC] p-4"><h3 class="text-sm font-bold text-[#755E72]">'+t.icon+' '+t.title+'</h3><p class="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-[#806B7C]">'+escapeText(value)+'</p></article>';}).join('');
       const resetCards=[['💗 สิ่งที่อยากเก็บไว้',reset.keep],['🍃 สิ่งที่อยากปล่อยวาง',reset.release],['🌷 สิ่งที่อยากเปลี่ยนแปลง',reset.change],['✨ ชีวิตแบบที่อยากสร้าง',reset.life]].map(x=>'<article class="rounded-2xl bg-[#F9F5FA] p-4"><h3 class="text-sm font-bold text-[#755E72]">'+x[0]+'</h3><p class="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-[#806B7C]">'+escapeText(x[1])+'</p></article>').join('');
       box.innerHTML='<h3 class="text-sm font-extrabold text-[#755E72]">🪞 Look Back</h3>'+review+'<h3 class="pt-2 text-sm font-extrabold text-[#755E72]">🌱 Reset Myself</h3>'+resetCards;
       box.classList.toggle('hidden');
