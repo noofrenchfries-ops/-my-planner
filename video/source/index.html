@@ -1,0 +1,96 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:N;font-weight:700;src:url(f/noto-sans-thai-looped-thai-700-normal.woff2);unicode-range:U+E00-E7F}
+@font-face{font-family:N;font-weight:700;src:url(f/noto-sans-thai-looped-latin-700-normal.woff2);unicode-range:U+0-2FF,U+2000-206F}
+@font-face{font-family:N;font-weight:800;src:url(f/noto-sans-thai-looped-thai-800-normal.woff2);unicode-range:U+E00-E7F}
+@font-face{font-family:N;font-weight:800;src:url(f/noto-sans-thai-looped-latin-800-normal.woff2);unicode-range:U+0-2FF,U+2000-206F}
+*{box-sizing:border-box;margin:0}body{width:576px;height:1024px;overflow:hidden;font:700 20px/1.45 N,"DejaVu Sans";color:#111;position:relative}
+:root{--y:#ffe500;--r:#d3202f;--b:#2f45f5;--k:#111;--c:#f7f1e3}
+#bg,.bg{position:absolute;inset:0;background:linear-gradient(#0000000a 1px,transparent 1px) 0 0/36px 36px,linear-gradient(90deg,#0000000a 1px,transparent 1px) 0 0/36px 36px,radial-gradient(circle at 25% 25%,#e6e0cf,#d9d1bd 60%,#c6bda8)}
+body.dark #bg{background:radial-gradient(circle at 25% 25%,#38383d,#262629 70%)}
+#nav{position:absolute;left:30px;right:30px;top:46px;display:flex;justify-content:space-between;border-bottom:2px solid currentColor;padding-bottom:5px;font-size:16px}
+#nav span{color:#8d8674;padding:0 7px}#nav .on{background:var(--y);color:#111}.dark #nav{color:#eee}
+.s{position:absolute;inset:0;z-index:0;visibility:hidden}.s>*{position:absolute;left:0;right:0;margin:auto;width:max-content;white-space:nowrap}
+.tag{padding:3px 14px;box-shadow:4px 4px 0 #0000002e}.k{background:var(--k);color:#fff}.r{background:var(--r);color:#fff}.b{background:var(--b);color:#fff}.y{background:var(--y)}.c{background:var(--c);color:#111}
+.t{font-weight:800;font-size:42px;line-height:1.4;padding:0 20px;background:linear-gradient(var(--y),var(--y)) no-repeat 0 60%/var(--w,100%) 78%}
+.num{font-weight:800;font-size:112px;line-height:1;top:122px}.num b{display:inline-block;transform:skewX(-12deg)}.num i{font:700 34px N;color:#8d8674}
+.card{width:476px!important;background:#fff;border-radius:18px;box-shadow:9px 9px 0 #00000030;top:254px;height:270px}
+.card:before{content:"";position:absolute;left:198px;top:-16px;width:80px;height:28px;background:#ffe500d9;z-index:3}
+.card>*{position:absolute}
+.row{display:flex;gap:12px;justify-content:center}
+.cell.y{background:var(--y)!important}
+.cell{background:var(--c);border:2px solid #111;border-radius:10px;text-align:center}
+.cal{width:150px;height:158px;border:3px solid #111;border-radius:12px;background:var(--c);overflow:hidden;text-align:center;box-shadow:4px 4px 0 #0002}
+.cal div:first-child{color:#fff;font-size:20px;padding:2px}.cal div:last-child{font:800 76px/1.4 N}
+#cap{z-index:1;position:absolute;top:806px;left:0;right:0;margin:auto;width:max-content;font-size:23px;padding:4px 16px;background:#111;color:#fff;box-shadow:4px 4px 0 #0000002e;white-space:nowrap}.dark #cap{background:var(--c);color:#111}
+#wipe{z-index:2;position:absolute;left:0;width:576px;height:1200px;top:0}
+.pill{border-radius:40px;border:3px solid #fff;padding:5px 28px;font-size:26px;box-shadow:4px 5px 0 #0003}
+.big{font-weight:800;line-height:1.3}
+.sum{width:480px!important;height:78px;background:var(--c);color:#111;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:28px;font-weight:800;box-shadow:5px 5px 0 #0004}
+.sum .tag{font-size:21px;box-shadow:none}
+</style><body><div id=bg></div>
+<div id=nav><span>เริ่มต้น</span><span>วันสิ้นปี</span><span>โรมัน</span><span>เมืองไทย</span><span>สรุป</span></div><div id=stage></div><div id=cap></div>
+<svg id=wipe viewBox="0 0 576 1200" preserveAspectRatio=none></svg>
+<script>
+const M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),eo=x=>1-(1-cl(x))**3,back=x=>{x=cl(x);return 1+2.4*(x-1)**3+1.4*(x-1)**2};
+let T,SC=[],EV=[],CAPS=[];
+// e(html,class,style,time,fx,rot)
+const e=(h,c,s,t,fx='pop',rot=0)=>`<div class="${c}" style="${s}" data-t="${t}" data-fx="${fx}" data-r="${rot}">${h}</div>`;
+const num=n=>[`<b>0${n}</b><i>/07</i>`,'num',''];
+const check='<svg width=26 height=26 viewBox="0 0 24 24" style="vertical-align:-3px"><path d="M4 13l5 5L20 6" fill=none stroke=currentColor stroke-width=4 /></svg>';
+const arrow='<svg width=46 height=30 viewBox="0 0 46 30"><path d="M2 15h32M24 4l14 11-14 11" fill=none stroke=#111 stroke-width=6 /></svg>';
+const temple='<svg width=130 height=130 viewBox="0 0 120 120" stroke=#111 stroke-width=4 stroke-linejoin=round><path d="M10 42L60 10l50 32z" fill="#d3202f"/><rect x=14 y=42 width=92 height=10 fill="#ffe500"/><g fill="#fff"><rect x=22 y=52 width=12 height=46 /><rect x=43 y=52 width=12 height=46 /><rect x=65 y=52 width=12 height=46 /><rect x=86 y=52 width=12 height=46 /></g><rect x=10 y=98 width=100 height=12 fill="#f7f1e3"/></svg>';
+const laurel='<svg width=120 height=150 viewBox="0 0 120 150" stroke="#111" stroke-width=4 stroke-linejoin=round><path d="M18 146c0-34 20-42 42-42s42 8 42 42z" fill="#d3202f"/><path d="M48 88h24v22q-12 12-24 0z" fill="#f2cfa8"/><path d="M34 50q0-30 26-30t26 30v14q0 32-26 32T34 64z" fill="#f2cfa8"/><path d="M34 46q2-30 26-30t26 30q-10-12-26-12T34 46z" fill="#6b4a2f"/><g fill="#2f9e5b" stroke-width=3><path d="M30 50q-14-8-8-20 12 6 8 20zM38 32q-10-12 0-22 8 12 0 22zM90 50q14-8 8-20-12 6-8 20zM82 32q10-12 0-22-8 12 0 22z"/></g><path d="M50 60v4M70 60v4" stroke-width=5 stroke-linecap=round /><path d="M52 80q8 5 16 0" fill=none /></svg>';
+function build(){const S=T.S,p=(i,j)=>T.P[i][j].t,W=.28;
+const sc=(t,dark,nav,h)=>SC.push({t,dark,nav,h});
+sc(0,0,0,e('รู้หรือไม่ · NEW YEAR','tag k','top:112px;font-size:20px',-1,'pop',-2)+e('<b style="display:block;transform:skewX(-10deg)">31</b>','big','top:160px;width:266px;height:266px;border-radius:50%;text-align:center;font-size:140px;line-height:262px;background:radial-gradient(#0002 1.2px,transparent 1.5px) 0 0/11px 11px,var(--y);box-shadow:7px 7px 0 #0003',-1,'spin')
++e('ทำไมปีใหม่ถึงเป็น','t','top:444px;font-size:44px',-1,'hl',-1)+e('วันที่ 31 ธันวาคม?','tag k','top:520px;font-size:32px',p(0,1),'pop',1)
++e('ความจริงคือ...','tag b','top:594px;font-size:24px',p(0,2),'pop',-2)+e('เข้าใจผิดกันนิดเดียว!','tag r','top:648px;font-size:28px',p(0,3),'pop',2));
+sc(S[1]-W,0,1,e(...num(1),S[1])+e(
+ e('<div class=k>ธันวาคม</div><div>31</div>','cal','left:26px;top:26px',p(1,0),'pop',-3)+e('<div class=r>มกราคม</div><div>1</div>','cal','right:26px;top:26px',p(1,3),'pop',3)
+ +e('<svg width=88 height=88 viewBox="-50 -50 100 100"><circle r=44 fill="#fff" stroke="#111" stroke-width=6 /><g id=hh><path d="M0 0V-22" stroke="#111" stroke-width=7 stroke-linecap=round /></g><g id=mh><path d="M0 0V-34" stroke="#d3202f" stroke-width=5 stroke-linecap=round /></g><circle r=5 /></svg>','','left:194px;top:62px',p(1,2),'pop')
+ +e('วันสิ้นปี','tag b','left:52px;top:206px;font-size:22px',p(1,1),'pop',-1)+e('วันขึ้นปีใหม่','tag y','right:34px;top:206px;font-size:22px',p(1,3)+.5,'pop',1),'card','',S[1]+.1,'card',-1.5)
+ +e('31 ธ.ค. = วันสิ้นปี','t','top:546px',p(1,1),'hl',-1)+e('ปีใหม่จริงๆ คือ 1 มกราคม','tag k','top:622px;font-size:24px',p(1,3),'pop',1)+e('ฉลองข้ามคืน','tag b','top:678px;font-size:22px',p(1,4),'pop',-2));
+sc(S[2]-W,1,2,e('ย้อนประวัติศาสตร์','tag r','top:260px;font-size:22px',S[2],'pop',-2)+e('ทำไมปีต้องจบ<br>ที่ธันวาคม?','big','top:318px;font-size:58px;color:var(--y);text-align:center',S[2]+.15,'up')+e('ANCIENT ROME','','top:490px;font-size:18px;letter-spacing:7px;color:#888',S[2]+.5,'up'));
+sc(p(2,1)-W,0,2,e(...num(2),p(2,1))+e([2,3,4,5,6,7,8,9,10,11].map((m,i)=>e(`<div style="font-size:15px;color:#8d8674;line-height:1.3">${i+1}</div><div style="font-size:21px;line-height:1.3">${M[m]}</div>`,'cell '+(i==0?'y':''),`left:${18+i%5*89}px;top:${42+(i/5|0)*98}px;width:82px;height:86px;padding-top:12px`,i==0?p(2,2)-.2:p(2,2)+i*.13,'pop')).join(''),'card','',p(2,1)+.1,'card',1.5)
+ +e('ปีเริ่มที่มีนาคม','t','top:546px',p(2,2),'hl',-1)+e('ปฏิทินโรมันยุคแรก มี 10 เดือน','tag k','top:622px;font-size:23px',p(2,2)+.5,'pop',1)+e('โรมันโบราณ','tag r','top:678px;font-size:22px',p(2,1)+.4,'pop',-2));
+sc(S[3]-W,0,2,e(...num(3),S[3])+e(e('<span class=y style="padding:0 6px">DECEM</span>BER','big','left:0;right:0;margin:auto;width:max-content;top:34px;font-size:64px',S[3]+.3,'up')
+ +e('decem','tag k','left:64px;top:158px;font-size:34px',p(3,0)+1,'pop',-2)+e(arrow,'','left:222px;top:166px',p(3,1)-.15,'pop')+e('10','big','right:76px;top:126px;font-size:88px;color:var(--r)',p(3,1),'pop'),'card','',S[3]+.1,'card',-1.5)
+ +e('เคยเป็นเดือนที่ 10','t','top:546px',p(3,2),'hl',-1)+e('Decem ภาษาละติน = สิบ','tag k','top:622px;font-size:24px',p(3,1)+.3,'pop',1)+e('ที่มาของชื่อ','tag b','top:678px;font-size:22px',p(3,2)+.4,'pop',-2));
+sc(S[4]-W,0,2,e(...num(4),S[4])+e(e(temple,'','left:44px;top:40px',p(4,1)-.1,'pop',-2)+e('กงสุลรับตำแหน่ง','','left:32px;top:190px;font-size:20px',p(4,1)+.3,'up')+e(arrow,'','left:212px;top:92px',p(4,2)-.2,'pop')+e('<div class=r>มกราคม</div><div>1</div>','cal','right:38px;top:34px',p(4,2),'pop',3)+e('วันเริ่มปี','tag y','right:62px;top:208px;font-size:20px',p(4,3)+.4,'pop',-2),'card','',S[4]+.1,'card',1.5)
+ +e('1 ม.ค. = วันเริ่มต้นปี','t','top:546px;font-size:40px',p(4,3),'hl',-1)+e('ราว 153 ปีก่อนคริสตกาล','tag k','top:622px;font-size:24px',p(4,1)+.6,'pop',1)+e('โรมันโบราณ','tag r','top:678px;font-size:22px',p(4,2)+.4,'pop',-2));
+sc(S[5]-W,0,2,e(...num(5),S[5])+e(e(laurel,'','left:36px;top:62px',p(5,1)-.1,'pop',-2)+e('เดือนธันวาคม','tag b','left:226px;top:36px;font-size:21px',p(5,2),'pop',1)+e('<div style="height:118px;overflow:hidden;font:800 100px/118px N"><div id=roll>29<br>30<br>31</div></div>','','left:216px;top:92px',p(5,3)-.1,'pop')+e('วัน','big','left:350px;top:126px;font-size:46px',p(5,3),'up'),'card','',S[5]+.1,'card',-1.5)
+ +e('ซีซาร์ปฏิรูปปฏิทิน','t','top:546px;font-size:41px',p(5,1)+.4,'hl',-1)+e('ธันวาคม 29 วัน → 31 วัน','tag k','top:622px;font-size:24px',p(5,4),'pop',1)+e('ปีจึงจบวันที่ 31','tag r','top:678px;font-size:22px',p(5,4)+.6,'pop',-2));
+sc(S[6]-W,0,3,e(...num(6),S[6])+e(e('1 เมษายน<i id=strike style="position:absolute;left:-10px;top:50%;height:6px;background:var(--r);transform:rotate(-2deg)"></i>','big','left:0;right:0;margin:auto;width:max-content;top:138px;font-size:60px;color:#999',p(6,1),'up')+e(check+' 1 มกราคม','t','left:0;right:0;margin:auto;width:max-content;top:36px;font-size:52px',p(6,3),'hl',-1),'card','',S[6]+.1,'card',1.5)
+ +e('ไทยเพิ่งเปลี่ยนปี 2484','t','top:546px;font-size:40px',p(6,2),'hl',-1)+e('จาก 1 เม.ย. → 1 ม.ค. ตามสากล','tag k','top:622px;font-size:23px',p(6,3)+.5,'pop',1)+e('เมืองไทย','tag b','top:678px;font-size:22px',p(6,1),'pop',-2));
+sc(S[7]-W,0,3,e(...num(7),S[7])+e([3,4,5,6,7,8,9,10,11,0,1,2].map((m,i)=>e(M[m]+(i>8?`<i class=x style="position:absolute;left:6px;top:28px;width:0;height:5px;background:var(--r);transform:rotate(-14deg)"></i>`:''),'cell',`left:${20+i%4*111}px;top:${30+(i/4|0)*75}px;width:102px;height:66px;font-size:23px;line-height:62px;${i>8?'border-style:dashed;color:#999;background:#fff':''}`,i>8?S[7]+.5:S[7]+.3+i*.12,i>8?'gone':'pop')).join(''),'card','',S[7]+.1,'card',-1.5)
+ +e('ปี 2483 มีแค่ 9 เดือน','t','top:546px;font-size:41px',p(7,1),'hl',-1)+e('ม.ค. – มี.ค. หายไปเลย!','tag k','top:622px;font-size:24px',p(7,3),'pop',1)+e('เมืองไทย','tag b','top:678px;font-size:22px',p(7,1)+.5,'pop',-2));
+const row=(l,c,r,top,t,t2)=>e(`<span>${l}</span>`+e(r,'tag '+c,'',t2,'pop'),'sum',`top:${top}px`,t,'pop',-1);
+sc(S[8]-W,1,4,e('สรุปสั้นๆ','big','top:170px;font-size:60px;color:var(--y)',S[8],'up')+row('31 ธันวาคม','b','ส่งท้ายปีเก่า',306,p(8,1),p(8,2))+row('1 มกราคม','r','เริ่มต้นปีใหม่',412,p(8,3),p(8,4))+e('วันสิ้นปี → วันปีใหม่','tag y','top:532px;font-size:28px',p(8,4)+.6,'pop',-2));
+sc(S[9]-W,0,4,e('สวัสดีปีใหม่','t','top:180px;font-size:66px',S[9]+.1,'hl',-1.5)+e('พ.ศ. 2570','tag k','top:296px;font-size:32px',S[9]+.4,'pop',1)+e(check+' Save คลิปนี้','pill k','top:396px',p(9,1),'pop')+e(check+' Share ให้เพื่อน','pill r','top:476px',p(9,2),'pop')+e(check+' Comment บอกเรา','pill b','top:556px',p(9,2)+.8,'pop'));
+document.fonts;stage.innerHTML=SC.map(s=>`<div class=s>${s.h}</div>`).join('');
+SC.forEach((s,i)=>{s.el=stage.children[i];s.k=[...s.el.querySelectorAll('[data-t]')];s.k.forEach(k=>{const t=+k.dataset.t;if(t>0&&k.dataset.fx!='gone')EV.push([k.dataset.fx,t])});if(i)EV.push(['wipe',s.t])});
+CAPS=T.P.flat();
+let d='M0 60';for(let x=0;x<=576;x+=12)d+=`L${x} ${40+18*Math.sin(x*.9)+12*Math.sin(x*.37)}`;d+='L576 1100';for(let x=576;x>=0;x-=12)d+=`L${x} ${1120+16*Math.sin(x*.7)+12*Math.sin(x*.31)}`;wipe.innerHTML=`<path d="${d}z" fill="#ffe500"/>`;
+let c='';for(let i=0;i<46;i++)c+=`<i class=cf style="position:absolute;width:${9+i%4*4}px;height:${9+i%3*7}px;background:${['#ffe500','#d3202f','#2f45f5','#111','#fff'][i%5]}"></i>`;SC.at(-1).el.insertAdjacentHTML('beforeend',c);
+}
+function draw(t){const W=.28;let k=0;SC.forEach((s,i)=>{if(t>=s.t+W&&i||!i)if(t>=(i?s.t+W-.0:0))k=i});
+SC.forEach((s,i)=>s.el.style.visibility=i==k?'visible':'hidden');const s=SC[k];document.body.className=s.dark?'dark':'';[...nav.children].forEach((n,i)=>n.className=i==s.nav?'on':'');
+let q=null;for(const n of SC.slice(1))if(t>=n.t&&t<n.t+.62)q=(t-n.t)/.62;wipe.style.display=q==null?'none':'';if(q!=null){const v=q<.45?eo(q/.45)*1160-1160:(1-(1-(q-.45)/.55)**1)**2*1200;wipe.style.transform=`translateY(${v-60*(q<.45?1:0)-0}px)`}
+s.k.forEach(el=>{const {t:t0,fx,r}=el.dataset,x=(t-t0)/.38;let o=cl(x*2.5),m='';const age=Math.max(0,t-t0);
+ if(fx=='pop'){m=`scale(${.4+.6*back(x)}) rotate(${+r+(1-eo(x))*-9}deg)`}
+ else if(fx=='spin')m=`scale(${1+.02*Math.sin(t*3)}) rotate(${2*Math.sin(t*1.7)}deg)`
+ else if(fx=='up')m=`translateY(${(1-eo(x))*36}px)`
+ else if(fx=='gone')m=''
+ else if(fx=='card'){m=`translateY(${(1-back(x))*90}px) rotate(${+r+.35*Math.sin(age*1.6)}deg)`}
+ else if(fx=='hl'){el.style.setProperty('--w',eo(x)*100+'%');m=`rotate(${r}deg) translateX(${(1-eo(x))*-18}px)`}
+ el.style.opacity=o;el.style.transform=m});
+const P=T.P,g=id=>document.getElementById(id);
+const ck=eo((t-P[1][2].t)/(P[1][4].t+.5-P[1][2].t));g('mh').setAttribute('transform',`rotate(${-1080*(1-ck)})`);g('hh').setAttribute('transform',`rotate(${-90*(1-ck)})`);
+g('roll').style.transform=`translateY(${-236*eo((t-P[5][4].t)/.7)}px)`;
+g('strike').style.width=eo((t-P[6][2].t)/.35)*106+'%';
+document.querySelectorAll('.x').forEach((x,i)=>x.style.width=eo((t-P[7][2].t-.2-i*.3)/.25)*86+'px');
+const t9=t-T.S[9];document.querySelectorAll('.cf').forEach((c,i)=>{const h=(i*97%576);c.style.left=h+22*Math.sin(t9*2+i)+'px';c.style.margin=0;c.style.zIndex=-1;c.style.top=((i*173%1100)+t9*(110+i%5*28))%1150-60+'px';c.style.transform=`rotate(${t9*120+i*40}deg)`;c.style.opacity=(h<60||h>500||1)?.8*cl(t9*2):0});
+let c=null;for(const x of CAPS)if(t>=x.t)c=x;if(c&&cap.textContent!=c.c)cap.textContent=c.c;const a=c?(t-c.t)/.14:0;cap.style.opacity=cl(a);cap.style.transform=`translateY(${(1-eo(a))*8}px)`}
+async function init(){T=await (await fetch('timing.json')).json();build();await Promise.all(['700','800'].map(w=>document.fonts.load(w+' 20px N','กA')));await document.fonts.ready;draw(0);return EV}
+</script>
