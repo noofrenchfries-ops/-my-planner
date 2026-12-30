@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:Kanit;font-weight:400;src:url(kanit-thai-400-normal.woff2);unicode-range:U+E00-E7F}@font-face{font-family:Kanit;font-weight:400;src:url(kanit-latin-400-normal.woff2);unicode-range:U+0-2FF,U+2000-206F}
+@font-face{font-family:Kanit;font-weight:600;src:url(kanit-thai-600-normal.woff2);unicode-range:U+E00-E7F}@font-face{font-family:Kanit;font-weight:600;src:url(kanit-latin-600-normal.woff2);unicode-range:U+0-2FF,U+2000-206F}
+@font-face{font-family:Kanit;font-weight:800;src:url(kanit-thai-800-normal.woff2);unicode-range:U+E00-E7F}@font-face{font-family:Kanit;font-weight:800;src:url(kanit-latin-800-normal.woff2);unicode-range:U+0-2FF,U+2000-206F}
+*{margin:0}body{background:transparent;overflow:hidden}svg{display:block}.d{filter:drop-shadow(1px 6px 5px #0d082a73)}</style><body><div id=o></div><script src=brand.js></script><script src=comps.js></script>
+<script>
+const GR=(x,y,w,h)=>`<filter id="grain" filterUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .5 0 0 0 0" result="a"/><feColorMatrix in="a" values="0 0 0 -.5 1.12  0 0 0 -.5 1.12  0 0 0 -.5 1.12  0 0 0 0 1" result="g"/><feComposite in="SourceGraphic" in2="g" operator="arithmetic" k1="1"/></filter>`;
+async function init(){await Promise.all([400,600,800].flatMap(w=>['ก','A'].map(x=>document.fonts.load(w+' 20px Kanit',x))));return Object.fromEntries(Object.entries(K).map(([k,v])=>[k,{w:v.w,h:v.h,d:v.d,a:!!v.a}]))}
+function show(n,t=99){_u=0;const k=K[n];o.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="${k.w}" height="${k.h}" viewBox="${k.vb||`0 0 ${k.w} ${k.h}`}"><style>.d{filter:drop-shadow(1px 6px 5px #0d082a73)}</style><defs>${GR(...(k.vb||`0 0 ${k.w} ${k.h}`).split(" "))}</defs><g filter="url(#grain)">${k.f(t,k.w,k.h)}</g></svg>`}
+</script>
